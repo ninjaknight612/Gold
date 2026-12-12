@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>GOLD CARD MATCH | Flip cards, find pairs. More pairs, more gold, Avoid the bombs.</title>
+    <title>GOLD CARD MATCH | Flip, remember, cash out before time runs out.</title>
     <link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&family=Orbitron:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -34,8 +34,10 @@
             --freeze-color: #00e5ff;
             --peek-color: #b388ff;
             --rush-color: #ffab00;
+            --timer-ok: #4caf50;
+            --timer-warn: #ff9800;
+            --timer-crit: #ff4444;
         }
-        /* ── BOARD THEME VARIABLES ── */
         .theme-royal-gold {
             --theme-accent: #ffd966;
             --theme-accent2: #f5b042;
@@ -95,7 +97,6 @@
             overflow-x: hidden;
             transition: background 0.8s ease;
         }
-        /* ── AMBIENT FLOATING CARDS BG ── */
         .ambient-cards-layer {
             position: fixed;
             inset: 0;
@@ -115,25 +116,11 @@
             opacity: 0.5;
         }
         @keyframes floatAmbCard {
-            0%,
-            100% {
-                transform: translateY(0) rotate(0deg);
-                opacity: 0.35;
-            }
-            25% {
-                transform: translateY(-60px) rotate(8deg);
-                opacity: 0.55;
-            }
-            50% {
-                transform: translateY(-20px) rotate(-5deg);
-                opacity: 0.4;
-            }
-            75% {
-                transform: translateY(-80px) rotate(3deg);
-                opacity: 0.5;
-            }
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.35; }
+            25% { transform: translateY(-60px) rotate(8deg); opacity: 0.55; }
+            50% { transform: translateY(-20px) rotate(-5deg); opacity: 0.4; }
+            75% { transform: translateY(-80px) rotate(3deg); opacity: 0.5; }
         }
-        /* ── PARTICLES ── */
         .particles-container {
             position: fixed;
             inset: 0;
@@ -149,24 +136,11 @@
             box-shadow: 0 0 6px var(--theme-accent);
         }
         @keyframes floatUp {
-            0% {
-                transform: translateY(105vh) scale(0);
-                opacity: 0;
-            }
-            12% {
-                opacity: 0.7;
-                transform: scale(1);
-            }
-            45% {
-                transform: translateY(35vh) scale(0.5);
-                opacity: 0.25;
-            }
-            100% {
-                transform: translateY(-25vh) scale(0);
-                opacity: 0;
-            }
+            0% { transform: translateY(105vh) scale(0); opacity: 0; }
+            12% { opacity: 0.7; transform: scale(1); }
+            45% { transform: translateY(35vh) scale(0.5); opacity: 0.25; }
+            100% { transform: translateY(-25vh) scale(0); opacity: 0; }
         }
-        /* ── SPARK BURST ── */
         .spark-burst {
             position: fixed;
             pointer-events: none;
@@ -182,16 +156,9 @@
             box-shadow: 0 0 8px var(--gold-bright);
         }
         @keyframes sparkPop {
-            0% {
-                transform: scale(1);
-                opacity: 1;
-            }
-            100% {
-                transform: scale(3);
-                opacity: 0;
-            }
+            0% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(3); opacity: 0; }
         }
-        /* ── GAME CONTAINER ── */
         .game-container {
             max-width: 780px;
             width: 100%;
@@ -214,10 +181,6 @@
             flex-wrap: wrap;
             gap: 0.4rem;
             transition: all 0.4s ease;
-        }
-        .top-nav.danger-pulse {
-            border-color: var(--danger-color) !important;
-            box-shadow: 0 0 25px rgba(255, 68, 68, 0.4) !important;
         }
         .back-home {
             text-decoration: none;
@@ -248,36 +211,18 @@
             transition: box-shadow 0.3s;
             position: relative;
         }
-        .balance-tag.pulse {
-            animation: balancePulse 0.5s ease-out;
-        }
-        .balance-tag.mega-pulse {
-            animation: megaBalancePulse 0.8s ease-out;
-        }
+        .balance-tag.pulse { animation: balancePulse 0.5s ease-out; }
+        .balance-tag.mega-pulse { animation: megaBalancePulse 0.8s ease-out; }
         @keyframes balancePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(255, 217, 102, 0.5);
-            }
-            100% {
-                box-shadow: 0 0 0 20px rgba(255, 217, 102, 0);
-            }
+            0% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 0.5); }
+            100% { box-shadow: 0 0 0 20px rgba(255, 217, 102, 0); }
         }
         @keyframes megaBalancePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(255, 217, 102, 1);
-                transform: scale(1.08);
-            }
-            60% {
-                box-shadow: 0 0 40px 10px rgba(255, 237, 78, 0.8);
-                transform: scale(1.04);
-            }
-            100% {
-                box-shadow: 0 0 0 60px rgba(255, 217, 102, 0);
-                transform: scale(1);
-            }
+            0% { box-shadow: 0 0 0 0 rgba(255, 217, 102, 1); transform: scale(1.08); }
+            60% { box-shadow: 0 0 40px 10px rgba(255, 237, 78, 0.8); transform: scale(1.04); }
+            100% { box-shadow: 0 0 0 60px rgba(255, 217, 102, 0); transform: scale(1); }
         }
-        .sound-btn,
-        .theme-btn {
+        .sound-btn, .theme-btn {
             background: none;
             border: none;
             font-size: 1.3rem;
@@ -286,12 +231,10 @@
             transition: transform 0.2s, color 0.3s;
             padding: 0.3rem;
         }
-        .sound-btn:hover,
-        .theme-btn:hover {
+        .sound-btn:hover, .theme-btn:hover {
             transform: scale(1.15);
             color: var(--gold-bright);
         }
-        /* ── MAIN CARD ── */
         .main-card {
             background: linear-gradient(145deg, rgba(25, 22, 19, 0.95) 0%, rgba(12, 10, 8, 0.98) 100%);
             backdrop-filter: blur(20px);
@@ -305,31 +248,10 @@
             position: relative;
             overflow: visible;
         }
-        .main-card.danger-zone {
-            border-color: rgba(255, 68, 68, 0.7) !important;
-            box-shadow: 0 0 40px rgba(255, 0, 0, 0.35), 0 30px 50px rgba(0, 0, 0, 0.6) !important;
-            animation: dangerGlow 0.5s ease-in-out infinite;
-        }
-        @keyframes dangerGlow {
-            0%,
-            100% {
-                box-shadow: 0 0 30px rgba(255, 0, 0, 0.25);
-            }
-            50% {
-                box-shadow: 0 0 55px rgba(255, 0, 0, 0.55);
-            }
-        }
         @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
         }
-        /* ── DIFFICULTY ── */
         .difficulty-row {
             display: flex;
             flex-wrap: wrap;
@@ -366,18 +288,8 @@
             box-shadow: 0 0 18px rgba(255, 217, 102, 0.3);
             text-shadow: 0 0 12px rgba(255, 217, 102, 0.4);
         }
-        .diff-btn:disabled {
-            opacity: 0.45;
-            cursor: not-allowed;
-            pointer-events: none;
-        }
-        .diff-label-sm {
-            font-size: 0.7rem;
-            opacity: 0.7;
-            display: block;
-            line-height: 1;
-        }
-        /* ── MULTIPLIER SHOWCASE ── */
+        .diff-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+        .diff-label-sm { font-size: 0.7rem; opacity: 0.7; display: block; line-height: 1; }
         .multiplier-showcase {
             display: flex;
             align-items: center;
@@ -406,36 +318,21 @@
             animation: mythicGlow 0.4s ease-in-out infinite alternate;
         }
         @keyframes multiGlow {
-            from {
-                text-shadow: 0 0 25px rgba(255, 217, 102, 0.6);
-            }
-            to {
-                text-shadow: 0 0 50px rgba(255, 237, 78, 1), 0 0 80px rgba(255, 180, 40, 0.7);
-            }
+            from { text-shadow: 0 0 25px rgba(255, 217, 102, 0.6); }
+            to { text-shadow: 0 0 50px rgba(255, 237, 78, 1), 0 0 80px rgba(255, 180, 40, 0.7); }
         }
         @keyframes mythicGlow {
-            from {
-                text-shadow: 0 0 40px #ffed4e, 0 0 80px #ff8c00;
-            }
-            to {
-                text-shadow: 0 0 80px #fff, 0 0 150px #ffed4e, 0 0 200px #ff4500;
-            }
+            from { text-shadow: 0 0 40px #ffed4e, 0 0 80px #ff8c00; }
+            to { text-shadow: 0 0 80px #fff, 0 0 150px #ffed4e, 0 0 200px #ff4500; }
         }
-        .multiplier-showcase .lock-icon {
-            font-size: 1.3rem;
-            color: var(--theme-accent);
-            opacity: 0.7;
-        }
+        .multiplier-showcase .lock-icon { font-size: 1.3rem; color: var(--theme-accent); opacity: 0.7; }
         .multiplier-showcase .max-mult {
             font-size: 1.1rem;
             font-weight: 700;
             opacity: 0.8;
             color: #c4b998;
         }
-        .multiplier-showcase .max-mult span {
-            color: var(--gold-bright);
-            font-weight: 800;
-        }
+        .multiplier-showcase .max-mult span { color: var(--gold-bright); font-weight: 800; }
         .multiplier-progress {
             height: 6px;
             background: rgba(255, 255, 255, 0.12);
@@ -458,22 +355,26 @@
             animation: progressPulse 0.6s ease-in-out infinite;
         }
         @keyframes progressPulse {
-            0%,
-            100% {
-                box-shadow: 0 0 15px rgba(255, 140, 0, 0.5);
-            }
-            50% {
-                box-shadow: 0 0 30px rgba(255, 200, 40, 0.9);
-            }
+            0%, 100% { box-shadow: 0 0 15px rgba(255, 140, 0, 0.5); }
+            50% { box-shadow: 0 0 30px rgba(255, 200, 40, 0.9); }
         }
-        /* ── STREAK DISPLAY ── */
+        .next-preview {
+            font-size: 0.78rem;
+            color: var(--theme-accent);
+            opacity: 0.85;
+            font-weight: 700;
+            min-height: 1.2rem;
+            margin: 0.25rem 0;
+            letter-spacing: 0.02em;
+        }
+        .next-preview .up-arrow { color: #7bff8b; }
         .streak-display {
             display: flex;
             align-items: center;
             justify-content: center;
             gap: 0.5rem;
             font-weight: 700;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             color: var(--theme-accent);
             min-height: 1.5rem;
             transition: all 0.3s;
@@ -484,45 +385,57 @@
             animation: firePulse 0.5s ease-in-out infinite alternate;
         }
         @keyframes firePulse {
-            from {
-                text-shadow: 0 0 10px #ff8c00;
-            }
-            to {
-                text-shadow: 0 0 25px #ff4500, 0 0 40px #ff8c00;
-            }
+            from { text-shadow: 0 0 10px #ff8c00; }
+            to { text-shadow: 0 0 25px #ff4500, 0 0 40px #ff8c00; }
         }
-        /* ── DANGER METER ── */
-        .danger-meter-container {
-            width: 70%;
-            margin: 0 auto;
-            height: 5px;
-            background: rgba(255, 255, 255, 0.08);
+        .timer-row {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            width: 82%;
+            margin: 0.4rem auto 0.6rem;
+        }
+        .timer-row i { color: var(--theme-accent); font-size: 0.9rem; }
+        .timer-bar {
+            flex: 1;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
             border-radius: 10px;
             overflow: hidden;
-            transition: all 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.06);
         }
-        .danger-meter-fill {
+        .timer-fill {
             height: 100%;
-            background: linear-gradient(90deg, #ffaa00, #ff4444);
+            background: linear-gradient(90deg, var(--timer-ok), #8bc34a);
             border-radius: 10px;
-            width: 0%;
-            transition: width 0.5s ease;
-            box-shadow: 0 0 8px rgba(255, 68, 68, 0.5);
+            width: 100%;
+            transition: width 0.15s linear, background 0.3s ease;
+            box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
         }
-        .danger-meter-fill.critical {
-            animation: dangerMeterPulse 0.3s ease-in-out infinite;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.9);
+        .timer-fill.warning {
+            background: linear-gradient(90deg, var(--timer-warn), #ffc107);
+            box-shadow: 0 0 12px rgba(255, 152, 0, 0.5);
         }
-        @keyframes dangerMeterPulse {
-            0%,
-            100% {
-                box-shadow: 0 0 12px rgba(255, 0, 0, 0.6);
-            }
-            50% {
-                box-shadow: 0 0 28px rgba(255, 0, 0, 1);
-            }
+        .timer-fill.critical {
+            background: linear-gradient(90deg, var(--timer-crit), #ff8888);
+            box-shadow: 0 0 20px rgba(255, 68, 68, 0.8);
+            animation: timerPulse 0.4s ease-in-out infinite alternate;
         }
-        /* ── CARDS GRID ── */
+        @keyframes timerPulse {
+            from { box-shadow: 0 0 12px rgba(255, 0, 0, 0.5); }
+            to { box-shadow: 0 0 26px rgba(255, 0, 0, 1); }
+        }
+        .timer-text {
+            font-size: 0.78rem;
+            font-weight: 800;
+            color: var(--theme-accent);
+            min-width: 46px;
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+            transition: color 0.3s;
+        }
+        .timer-text.critical { color: var(--timer-crit); animation: timerPulse 0.4s ease-in-out infinite alternate; }
+        .timer-text.warning { color: var(--timer-warn); }
         .cards-grid {
             display: grid;
             gap: 0.5rem;
@@ -541,41 +454,22 @@
             min-width: 32px;
             min-height: 32px;
         }
-        .card.flipped {
-            transform: rotateY(180deg);
-        }
+        .card.flipped { transform: rotateY(180deg); }
         .card.matched {
             pointer-events: none;
             opacity: 0.8;
             animation: matchGlow 0.6s ease-out;
         }
-        .card.matched-golden {
-            animation: goldenMatch 0.8s ease-out;
-        }
+        .card.matched-golden { animation: goldenMatch 0.8s ease-out; }
         @keyframes matchGlow {
-            0% {
-                box-shadow: 0 0 0 rgba(76, 175, 80, 0);
-            }
-            50% {
-                box-shadow: 0 0 25px rgba(76, 175, 80, 0.7);
-            }
-            100% {
-                box-shadow: 0 0 10px rgba(76, 175, 80, 0.3);
-            }
+            0% { box-shadow: 0 0 0 rgba(76, 175, 80, 0); }
+            50% { box-shadow: 0 0 25px rgba(76, 175, 80, 0.7); }
+            100% { box-shadow: 0 0 10px rgba(76, 175, 80, 0.3); }
         }
         @keyframes goldenMatch {
-            0% {
-                box-shadow: 0 0 0 rgba(255, 217, 102, 0);
-                transform: rotateY(180deg) scale(1);
-            }
-            40% {
-                box-shadow: 0 0 50px rgba(255, 217, 102, 1), 0 0 100px rgba(255, 180, 40, 0.8);
-                transform: rotateY(180deg) scale(1.15);
-            }
-            100% {
-                box-shadow: 0 0 15px rgba(255, 217, 102, 0.5);
-                transform: rotateY(180deg) scale(1);
-            }
+            0% { box-shadow: 0 0 0 rgba(255, 217, 102, 0); transform: rotateY(180deg) scale(1); }
+            40% { box-shadow: 0 0 50px rgba(255, 217, 102, 1), 0 0 100px rgba(255, 180, 40, 0.8); transform: rotateY(180deg) scale(1.15); }
+            100% { box-shadow: 0 0 15px rgba(255, 217, 102, 0.5); transform: rotateY(180deg) scale(1); }
         }
         .card-face {
             position: absolute;
@@ -591,8 +485,7 @@
         }
         .card-back {
             background: linear-gradient(135deg, var(--theme-card-back-1), var(--theme-card-back-2));
-            background-image: repeating-linear-gradient(45deg, rgba(255, 217, 102, 0.12) 0px, rgba(255, 217, 102, 0.12) 2px,
-                    transparent 2px, transparent 8px);
+            background-image: repeating-linear-gradient(45deg, rgba(255, 217, 102, 0.12) 0px, rgba(255, 217, 102, 0.12) 2px, transparent 2px, transparent 8px);
             color: var(--theme-accent);
         }
         .card-front {
@@ -612,15 +505,8 @@
             animation: specialPulse 0.8s ease-in-out infinite alternate;
         }
         @keyframes specialPulse {
-            from {
-                filter: drop-shadow(0 0 10px rgba(200, 160, 255, 0.7));
-            }
-            to {
-                filter: drop-shadow(0 0 22px rgba(200, 160, 255, 1));
-            }
-        }
-        .bomb-card .card-front {
-            color: #ff6b6b;
+            from { filter: drop-shadow(0 0 10px rgba(200, 160, 255, 0.7)); }
+            to { filter: drop-shadow(0 0 22px rgba(200, 160, 255, 1)); }
         }
         .card:not(.flipped):not(.matched):hover {
             transform: scale(1.07);
@@ -632,78 +518,23 @@
             border-color: var(--theme-accent);
             box-shadow: 0 0 18px var(--theme-bg-glow);
         }
-        /* ── SPECIAL CARD GLOW TRAILS ── */
-        .card.glow-trail {
-            animation: glowTrail 0.6s ease-out;
-        }
+        .card.glow-trail { animation: glowTrail 0.6s ease-out; }
         @keyframes glowTrail {
-            0% {
-                box-shadow: 0 0 0 rgba(255, 217, 102, 0), 0 0 0 rgba(255, 180, 40, 0);
-            }
-            50% {
-                box-shadow: 0 0 40px rgba(255, 217, 102, 1), 0 0 80px rgba(255, 180, 40, 0.7);
-            }
-            100% {
-                box-shadow: 0 0 8px rgba(255, 217, 102, 0.3), 0 0 15px rgba(255, 180, 40, 0.2);
-            }
+            0% { box-shadow: 0 0 0 rgba(255, 217, 102, 0), 0 0 0 rgba(255, 180, 40, 0); }
+            50% { box-shadow: 0 0 40px rgba(255, 217, 102, 1), 0 0 80px rgba(255, 180, 40, 0.7); }
+            100% { box-shadow: 0 0 8px rgba(255, 217, 102, 0.3), 0 0 15px rgba(255, 180, 40, 0.2); }
         }
-        /* ── EXPLOSION OVERLAY ── */
-        .explosion-overlay {
-            position: fixed;
-            inset: 0;
-            background: radial-gradient(circle, rgba(255, 30, 0, 0.5) 0%, rgba(255, 0, 0, 0.25) 40%, transparent 70%);
-            z-index: 999;
-            pointer-events: none;
-            animation: explosionFlash 0.7s ease-out forwards;
-        }
-        @keyframes explosionFlash {
-            0% {
-                opacity: 1;
-                transform: scale(0.8);
-                filter: blur(0px);
-            }
-            30% {
-                opacity: 1;
-                filter: blur(4px);
-                transform: scale(1.05);
-            }
-            100% {
-                opacity: 0;
-                filter: blur(12px);
-                transform: scale(1.3);
-            }
-        }
-        .screen-shake {
-            animation: screenShake 0.5s ease-out;
-        }
+        .screen-shake { animation: screenShake 0.5s ease-out; }
         @keyframes screenShake {
-            0%,
-            100% {
-                transform: translateX(0);
-            }
-            12% {
-                transform: translateX(-10px) translateY(3px);
-            }
-            25% {
-                transform: translateX(10px) translateY(-3px);
-            }
-            37% {
-                transform: translateX(-7px);
-            }
-            50% {
-                transform: translateX(7px);
-            }
-            62% {
-                transform: translateX(-4px);
-            }
-            75% {
-                transform: translateX(4px);
-            }
-            87% {
-                transform: translateX(-1px);
-            }
+            0%, 100% { transform: translateX(0); }
+            12% { transform: translateX(-10px) translateY(3px); }
+            25% { transform: translateX(10px) translateY(-3px); }
+            37% { transform: translateX(-7px); }
+            50% { transform: translateX(7px); }
+            62% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+            87% { transform: translateX(-1px); }
         }
-        /* ── CASHOUT SEQUENCE ── */
         .cashout-overlay {
             position: fixed;
             inset: 0;
@@ -715,18 +546,10 @@
             animation: cashoutFade 2s ease-out forwards;
         }
         @keyframes cashoutFade {
-            0% {
-                opacity: 0;
-            }
-            15% {
-                opacity: 1;
-            }
-            85% {
-                opacity: 1;
-            }
-            100% {
-                opacity: 0;
-            }
+            0% { opacity: 0; }
+            15% { opacity: 1; }
+            85% { opacity: 1; }
+            100% { opacity: 0; }
         }
         .cashout-text {
             font-family: 'Orbitron', sans-serif;
@@ -736,20 +559,12 @@
             text-shadow: 0 0 60px gold, 0 0 120px #ff8c00;
             animation: cashoutPop 1s cubic-bezier(0.34, 1.56, 0.64, 1);
             z-index: 9999;
+            text-align: center;
         }
         @keyframes cashoutPop {
-            0% {
-                transform: scale(0.2);
-                opacity: 0;
-            }
-            60% {
-                transform: scale(1.2);
-                opacity: 1;
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+            0% { transform: scale(0.2); opacity: 0; }
+            60% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
         }
         .coin-rain {
             position: fixed;
@@ -763,19 +578,10 @@
             color: var(--gold-bright);
         }
         @keyframes coinFall {
-            0% {
-                transform: translateY(-10vh) rotate(0deg);
-                opacity: 1;
-            }
-            80% {
-                opacity: 1;
-            }
-            100% {
-                transform: translateY(110vh) rotate(720deg);
-                opacity: 0;
-            }
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            80% { opacity: 1; }
+            100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
         }
-        /* ── NOTIFICATION TOAST ── */
         .notification-toast {
             position: fixed;
             top: 20px;
@@ -793,22 +599,12 @@
             backdrop-filter: blur(10px);
         }
         @keyframes toastIn {
-            from {
-                transform: translateX(120%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
+            from { transform: translateX(120%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
         }
         @keyframes toastOut {
-            to {
-                transform: translateX(120%);
-                opacity: 0;
-            }
+            to { transform: translateX(120%); opacity: 0; }
         }
-        /* ── BET ROW ── */
         .bet-row {
             display: flex;
             flex-wrap: wrap;
@@ -831,13 +627,8 @@
             font-family: 'Inter', sans-serif;
             transition: 0.2s;
         }
-        .bet-input:focus {
-            box-shadow: 0 0 0 4px var(--theme-bg-glow);
-        }
-        .bet-input.invalid {
-            border-color: #ff6b6b;
-        }
-        /* ── BUTTONS ── */
+        .bet-input:focus { box-shadow: 0 0 0 4px var(--theme-bg-glow); }
+        .bet-input.invalid { border-color: #ff6b6b; }
         .btn {
             border: none;
             border-radius: var(--radius-full);
@@ -853,9 +644,7 @@
             position: relative;
             overflow: hidden;
         }
-        .btn:active {
-            transform: translateY(2px);
-        }
+        .btn:active { transform: translateY(2px); }
         .btn-outline {
             background: rgba(255, 217, 102, 0.1);
             border: 1px solid var(--border-gold);
@@ -884,21 +673,10 @@
             font-weight: 800;
         }
         @keyframes collectPulse {
-            0%,
-            100% {
-                box-shadow: 0 4px 0 #2e7d32, 0 0 10px rgba(76, 175, 80, 0.3);
-            }
-            50% {
-                box-shadow: 0 4px 0 #2e7d32, 0 0 28px rgba(76, 175, 80, 0.8);
-            }
+            0%, 100% { box-shadow: 0 4px 0 #2e7d32, 0 0 10px rgba(76, 175, 80, 0.3); }
+            50% { box-shadow: 0 4px 0 #2e7d32, 0 0 28px rgba(76, 175, 80, 0.8); }
         }
-        .btn:disabled {
-            opacity: 0.5;
-            pointer-events: none;
-            transform: none;
-            box-shadow: none;
-        }
-        /* ── RESULT AREA ── */
+        .btn:disabled { opacity: 0.5; pointer-events: none; transform: none; box-shadow: none; }
         .result-area {
             background: rgba(0, 0, 0, 0.5);
             backdrop-filter: blur(10px);
@@ -935,19 +713,10 @@
             font-family: 'Orbitron', sans-serif;
         }
         @keyframes multiPop {
-            0% {
-                transform: scale(0.5);
-                opacity: 0;
-            }
-            80% {
-                transform: scale(1.2);
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); opacity: 1; }
         }
-        /* ── CONFETTI CANVAS ── */
         #confettiCanvas {
             position: fixed;
             top: 0;
@@ -957,7 +726,6 @@
             pointer-events: none;
             z-index: 9999;
         }
-        /* ── THEME SELECTOR ── */
         .theme-mini-row {
             display: flex;
             gap: 0.3rem;
@@ -974,94 +742,37 @@
             transition: all 0.3s;
             box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
         }
-        .theme-dot:hover {
-            transform: scale(1.25);
-            border-color: #fff;
-        }
-        .theme-dot.active-theme {
-            border-color: #fff;
-            box-shadow: 0 0 16px rgba(255, 255, 255, 0.6);
-        }
-        /* ── RESPONSIVE ── */
+        .theme-dot:hover { transform: scale(1.25); border-color: #fff; }
+        .theme-dot.active-theme { border-color: #fff; box-shadow: 0 0 16px rgba(255, 255, 255, 0.6); }
         @media (max-width: 600px) {
-            .cards-grid {
-                gap: 0.35rem;
-            }
-            .multiplier-showcase {
-                font-size: 1.7rem;
-                gap: 0.4rem;
-            }
-            .multiplier-showcase .max-mult {
-                font-size: 0.8rem;
-            }
-            .diff-btn {
-                padding: 0.3rem 0.55rem;
-                font-size: 0.68rem;
-            }
-            .game-container {
-                gap: 0.4rem;
-            }
-            .main-card {
-                padding: 0.9rem 0.7rem 1.1rem;
-            }
-            .top-nav {
-                padding: 0.45rem 0.9rem;
-                gap: 0.25rem;
-            }
-            .cashout-text {
-                font-size: 2rem;
-            }
+            .cards-grid { gap: 0.35rem; }
+            .multiplier-showcase { font-size: 1.7rem; gap: 0.4rem; }
+            .multiplier-showcase .max-mult { font-size: 0.8rem; }
+            .diff-btn { padding: 0.3rem 0.55rem; font-size: 0.68rem; }
+            .game-container { gap: 0.4rem; }
+            .main-card { padding: 0.9rem 0.7rem 1.1rem; }
+            .top-nav { padding: 0.45rem 0.9rem; gap: 0.25rem; }
+            .cashout-text { font-size: 2rem; }
+            .timer-row { width: 92%; }
         }
         @media (max-width: 400px) {
-            .cards-grid {
-                gap: 0.28rem;
-            }
-            .multiplier-showcase {
-                font-size: 1.3rem;
-            }
-            .diff-btn {
-                padding: 0.22rem 0.45rem;
-                font-size: 0.6rem;
-                border-radius: 20px;
-            }
-            .card {
-                border-radius: 0.4rem;
-            }
-            .card-face {
-                border-radius: 0.4rem;
-            }
+            .cards-grid { gap: 0.28rem; }
+            .multiplier-showcase { font-size: 1.3rem; }
+            .diff-btn { padding: 0.22rem 0.45rem; font-size: 0.6rem; border-radius: 20px; }
+            .card { border-radius: 0.4rem; }
+            .card-face { border-radius: 0.4rem; }
         }
         @media (min-width: 1400px) {
-            .game-container {
-                max-width: 900px;
-            }
-            .cards-grid {
-                gap: 0.65rem;
-            }
+            .game-container { max-width: 900px; }
+            .cards-grid { gap: 0.65rem; }
         }
-        /* ── REDUCED MOTION ── */
         @media (prefers-reduced-motion: reduce) {
-            .particle,
-            .floating-amb-card {
-                animation: none !important;
-                display: none;
-            }
-            .card {
-                transition: transform 0.2s ease !important;
-            }
-            .multiplier-showcase .current-mult.high,
-            .multiplier-showcase .current-mult.mythic {
-                animation: none !important;
-            }
-            .btn-collect {
-                animation: none !important;
-            }
-            .danger-meter-fill.critical {
-                animation: none !important;
-            }
-            .main-card.danger-zone {
-                animation: none !important;
-            }
+            .particle, .floating-amb-card { animation: none !important; display: none; }
+            .card { transition: transform 0.2s ease !important; }
+            .multiplier-showcase .current-mult.high, .multiplier-showcase .current-mult.mythic { animation: none !important; }
+            .btn-collect { animation: none !important; }
+            .timer-fill.critical, .timer-text.critical { animation: none !important; }
+            .cashout-text { animation: none !important; }
         }
     </style>
 </head>
@@ -1069,7 +780,6 @@
     <canvas id="confettiCanvas"></canvas>
     <div class="particles-container" id="particlesContainer"></div>
     <div class="ambient-cards-layer" id="ambientCardsLayer"></div>
-    <div id="explosionOverlay" style="display:none;"></div>
     <div id="cashoutOverlay" style="display:none;"></div>
     <div id="notificationContainer" style="position:fixed;top:20px;right:20px;z-index:10000;display:flex;flex-direction:column;gap:8px;"></div>
 
@@ -1077,8 +787,8 @@
         <div class="top-nav" id="topNav">
             <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
             <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD</div>
-            <button id="soundToggleBtn" class="sound-btn"><i class="fas fa-volume-up"></i></button>
-            <button id="themeCycleBtn" class="theme-btn" title="Change Theme"><i class="fas fa-palette"></i></button>
+            <button id="soundToggleBtn" class="sound-btn" aria-label="Toggle sound"><i class="fas fa-volume-up"></i></button>
+            <button id="themeCycleBtn" class="theme-btn" title="Change Theme" aria-label="Cycle theme"><i class="fas fa-palette"></i></button>
         </div>
 
         <div class="main-card" id="mainCard">
@@ -1094,26 +804,30 @@
             </div>
 
             <div class="difficulty-row" id="difficultyRow">
-                <button class="diff-btn active" data-diff="easy">🟢 Easy<span class="diff-label-sm">4×4 · 2x</span></button>
-                <button class="diff-btn" data-diff="medium">🟡 Medium<span class="diff-label-sm">5×4 · 2.5x</span></button>
-                <button class="diff-btn" data-diff="hard">🟠 Hard<span class="diff-label-sm">6×4 · 3x</span></button>
-                <button class="diff-btn" data-diff="expert">🔴 Expert<span class="diff-label-sm">6×6 · 4x</span></button>
-                <button class="diff-btn" data-diff="impossible">💀 Impossible<span class="diff-label-sm">8×8 · 5x</span></button>
+                <button class="diff-btn active" data-diff="easy">🟢 Easy<span class="diff-label-sm">4×4 · max 10x</span></button>
+                <button class="diff-btn" data-diff="medium">🟡 Medium<span class="diff-label-sm">5×4 · max 20x</span></button>
+                <button class="diff-btn" data-diff="hard">🟠 Hard<span class="diff-label-sm">6×4 · max 35x</span></button>
+                <button class="diff-btn" data-diff="expert">🔴 Expert<span class="diff-label-sm">6×5 · max 60x</span></button>
+                <button class="diff-btn" data-diff="impossible">💀 Impossible<span class="diff-label-sm">6×6 · max 100x</span></button>
             </div>
 
             <div class="multiplier-showcase" id="multiplierShowcase">
                 <span class="current-mult" id="currentMultiplierDisplay">1x</span>
                 <i class="fas fa-lock lock-icon"></i>
-                <span class="max-mult">Max: <span id="targetMultiplierDisplay">64x</span></span>
+                <span class="max-mult">Max: <span id="targetMultiplierDisplay">10x</span></span>
             </div>
             <div class="multiplier-progress">
                 <div class="multiplier-progress-fill" id="multiplierProgressFill"></div>
             </div>
+            <div class="next-preview" id="nextPreview">Find your first pair → 1.2x</div>
             <div class="streak-display" id="streakDisplay">
                 <span id="streakText"></span>
             </div>
-            <div class="danger-meter-container" id="dangerMeterContainer">
-                <div class="danger-meter-fill" id="dangerMeterFill"></div>
+
+            <div class="timer-row">
+                <i class="fas fa-clock"></i>
+                <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+                <span class="timer-text" id="timerText">--</span>
             </div>
 
             <div class="cards-grid" id="cardsGrid"></div>
@@ -1141,24 +855,25 @@
 
     <script>
         (function() {
+            'use strict';
             // ═══════════════════════════════════════
-            //  GOLD CARD MATCH | Memory & Risk
-            //  Premium Casino Edition v2.0
+            //  GOLD CARD MATCH | Bomb-Free Edition
+            //  Pure memory · timer pressure · streak gambit
             // ═══════════════════════════════════════
 
-            // ── AUDIO ENGINE (Enhanced Layered Sound Design) ──
+            // ── AUDIO ENGINE ──
             let audioCtx = null;
             let soundEnabled = true;
             let masterGain = null;
-            let heartbeatInterval = null;
-            let heartbeatActive = false;
 
             function initAudio() {
                 if (!audioCtx && soundEnabled) {
-                    audioCtx = new(window.AudioContext || window.webkitAudioContext)();
-                    masterGain = audioCtx.createGain();
-                    masterGain.gain.value = 0.25;
-                    masterGain.connect(audioCtx.destination);
+                    try {
+                        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                        masterGain = audioCtx.createGain();
+                        masterGain.gain.value = 0.25;
+                        masterGain.connect(audioCtx.destination);
+                    } catch (e) { /* noop */ }
                 }
                 if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
             }
@@ -1215,20 +930,13 @@
                             });
                             break;
                         }
-                        case 'bomb': {
-                            const o = createOsc(80, 'sawtooth');
-                            const g = audioCtx.createGain();
-                            g.gain.setValueAtTime(0.2 * intensity, now);
-                            g.gain.linearRampToValueAtTime(0.3, now + 0.1);
-                            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.7);
+                        case 'miss': {
+                            const o = createOsc(220, 'triangle');
+                            o.frequency.linearRampToValueAtTime(140, now + 0.2);
+                            const g = createGain(0.08, 0.3);
                             o.connect(g).connect(masterGain);
                             o.start(now);
-                            o.stop(now + 0.7);
-                            const noise = createOsc(40, 'square');
-                            const gn = createGain(0.06, 0.5);
-                            noise.connect(gn).connect(masterGain);
-                            noise.start(now);
-                            noise.stop(now + 0.5);
+                            o.stop(now + 0.3);
                             break;
                         }
                         case 'win': {
@@ -1266,16 +974,6 @@
                             });
                             break;
                         }
-                        case 'heartbeat': {
-                            const o = createOsc(55, 'sine');
-                            const g = audioCtx.createGain();
-                            g.gain.setValueAtTime(0.04, now);
-                            g.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-                            o.connect(g).connect(masterGain);
-                            o.start(now);
-                            o.stop(now + 0.25);
-                            break;
-                        }
                         case 'special_reveal': {
                             const o = createOsc(1500, 'sine');
                             o.frequency.linearRampToValueAtTime(2400, now + 0.3);
@@ -1294,32 +992,36 @@
                             o.stop(now + 0.3);
                             break;
                         }
-                        default:
+                        case 'timeup': {
+                            [800, 600, 400].forEach((f, i) => {
+                                const o = createOsc(f, 'triangle');
+                                const g = createGain(0.08, 0.3);
+                                o.connect(g).connect(masterGain);
+                                o.start(now + i * 0.15);
+                                o.stop(now + i * 0.15 + 0.25);
+                            });
                             break;
+                        }
+                        case 'tick': {
+                            const o = createOsc(1400, 'sine');
+                            const g = createGain(0.03, 0.05);
+                            o.connect(g).connect(masterGain);
+                            o.start(now);
+                            o.stop(now + 0.06);
+                            break;
+                        }
                     }
-                } catch (e) { /* audio context may not be available */ }
+                } catch (e) { /* audio may not be available */ }
             }
 
-            function startHeartbeat() {
-                if (heartbeatActive || !soundEnabled) return;
-                heartbeatActive = true;
-                heartbeatInterval = setInterval(() => playTone('heartbeat', 0.7), 600);
-            }
-
-            function stopHeartbeat() {
-                heartbeatActive = false;
-                if (heartbeatInterval) clearInterval(heartbeatInterval);
-                heartbeatInterval = null;
-            }
-
-            // ── VFX ENGINE (Particles, Sparks, Coin Rain, Confetti) ──
+            // ── VFX ENGINE ──
             function triggerConfetti(intensity = 1) {
                 const canvas = document.getElementById('confettiCanvas');
                 canvas.width = window.innerWidth;
                 canvas.height = window.innerHeight;
                 const ctx = canvas.getContext('2d');
                 const particles = [];
-                const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#fff', '#ff6b6b', '#bd93f9'];
+                const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#fff', '#bd93f9'];
                 const count = Math.floor(200 * intensity);
                 for (let i = 0; i < count; i++) particles.push({
                     x: Math.random() * canvas.width,
@@ -1337,11 +1039,9 @@
                 let frame;
                 const start = performance.now();
                 const duration = 3000 * intensity;
-
                 function draw(now) {
                     const elapsed = now - start;
-                    if (elapsed > duration) { ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        cancelAnimationFrame(frame); return; }
+                    if (elapsed > duration) { ctx.clearRect(0, 0, canvas.width, canvas.height); cancelAnimationFrame(frame); return; }
                     ctx.clearRect(0, 0, canvas.width, canvas.height);
                     particles.forEach(p => {
                         p.y += p.speedY;
@@ -1356,11 +1056,9 @@
                         if (p.shape === 'star') {
                             ctx.beginPath();
                             for (let i = 0; i < 5; i++) {
-                                const a = i * 72 * Math.PI / 180;
-                                const x1 = Math.cos(a) * p.size / 2,
-                                    y1 = Math.sin(a) * p.size / 2;
-                                if (i === 0) ctx.moveTo(x1, y1);
-                                else ctx.lineTo(x1, y1);
+                                const a = i * 72 * Math.PI / 180 - Math.PI / 2;
+                                const x1 = Math.cos(a) * p.size / 2, y1 = Math.sin(a) * p.size / 2;
+                                if (i === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
                             }
                             ctx.closePath();
                             ctx.fill();
@@ -1390,28 +1088,11 @@
                 setTimeout(() => container.remove(), 800);
             }
 
-            function triggerExplosionEffect() {
-                const overlay = document.getElementById('explosionOverlay');
-                overlay.style.display = 'block';
-                overlay.classList.add('explosion-overlay');
-                document.getElementById('gameContainer').classList.add('screen-shake');
-                const mainCard = document.getElementById('mainCard');
-                mainCard.classList.add('danger-zone');
-                setTimeout(() => {
-                    overlay.style.display = 'none';
-                    overlay.classList.remove('explosion-overlay');
-                    document.getElementById('gameContainer').classList.remove('screen-shake');
-                    mainCard.classList.remove('danger-zone');
-                }, 700);
-            }
-
-            function triggerCashoutSequence(amount, multiplier) {
+            function triggerCashoutSequence(amount, multiplierLabel) {
                 const overlay = document.getElementById('cashoutOverlay');
                 overlay.style.display = 'flex';
                 overlay.classList.add('cashout-overlay');
-                overlay.innerHTML =
-                    `<span class="cashout-text">💰 ${multiplier}<br><small style="font-size:1.2rem;">${amount.toFixed(2)} GOLD</small></span>`;
-                // Coin rain
+                overlay.innerHTML = `<span class="cashout-text">💰 ${multiplierLabel}<br><small style="font-size:1.2rem;">${amount.toFixed(2)} GOLD</small></span>`;
                 const coinContainer = document.createElement('div');
                 coinContainer.className = 'coin-rain';
                 coinContainer.style.cssText = 'position:fixed;inset:0;pointer-events:none;z-index:9997;';
@@ -1443,32 +1124,22 @@
                 setTimeout(() => toast.remove(), 3000);
             }
 
-            // ── DIFFICULTY CONFIG ──
+            // ── DIFFICULTY CONFIG (bomb-free) ──
             const DIFFICULTIES = {
-                easy: { name: 'Easy', gridCols: 4, gridRows: 4, pairs: 6, bombs: 4, baseMultiplier: 2, label: '4×4',
-                    emoji: '🟢', specialCardChance: 0.15, maxSpecials: 1 },
-                medium: { name: 'Medium', gridCols: 5, gridRows: 4, pairs: 8, bombs: 4, baseMultiplier: 2.5,
-                    label: '5×4', emoji: '🟡', specialCardChance: 0.2, maxSpecials: 2 },
-                hard: { name: 'Hard', gridCols: 6, gridRows: 4, pairs: 9, bombs: 6, baseMultiplier: 3, label: '6×4',
-                    emoji: '🟠', specialCardChance: 0.22, maxSpecials: 2 },
-                expert: { name: 'Expert', gridCols: 6, gridRows: 6, pairs: 13, bombs: 10, baseMultiplier: 4,
-                    label: '6×6', emoji: '🔴', specialCardChance: 0.25, maxSpecials: 3 },
-                impossible: { name: 'Impossible', gridCols: 8, gridRows: 8, pairs: 22, bombs: 20, baseMultiplier: 5,
-                    label: '8×8', emoji: '💀', specialCardChance: 0.28, maxSpecials: 4 }
+                easy:       { name: 'Easy',       gridCols: 4, gridRows: 4, pairs: 8,  maxMult: 10,  timeLimit: 90,  label: '4×4', emoji: '🟢', specialCardChance: 0.28, maxSpecials: 2 },
+                medium:     { name: 'Medium',     gridCols: 5, gridRows: 4, pairs: 10, maxMult: 20,  timeLimit: 120, label: '5×4', emoji: '🟡', specialCardChance: 0.30, maxSpecials: 3 },
+                hard:       { name: 'Hard',       gridCols: 6, gridRows: 4, pairs: 12, maxMult: 35,  timeLimit: 150, label: '6×4', emoji: '🟠', specialCardChance: 0.32, maxSpecials: 3 },
+                expert:     { name: 'Expert',     gridCols: 6, gridRows: 5, pairs: 15, maxMult: 60,  timeLimit: 200, label: '6×5', emoji: '🔴', specialCardChance: 0.34, maxSpecials: 4 },
+                impossible: { name: 'Impossible', gridCols: 6, gridRows: 6, pairs: 18, maxMult: 100, timeLimit: 260, label: '6×6', emoji: '💀', specialCardChance: 0.36, maxSpecials: 5 }
             };
 
-            // ── SPECIAL CARD TYPES ──
+            // ── SPECIAL CARD TYPES (all beneficial) ──
             const SPECIAL_TYPES = {
-                shield: { name: 'Shield', icon: 'fa-shield-halved', color: '#4da6ff', rarity: 'Rare',
-                    desc: 'Protects from one bomb' },
-                double: { name: 'Double', icon: 'fa-angles-up', color: '#ff69b4', rarity: 'Epic',
-                    desc: 'Doubles current winnings' },
-                freeze: { name: 'Freeze', icon: 'fa-snowflake', color: '#00e5ff', rarity: 'Rare',
-                desc: 'Slows danger effects' },
-                luckyPeek: { name: 'Lucky Peek', icon: 'fa-eye', color: '#b388ff', rarity: 'Epic',
-                    desc: 'Reveals random cards briefly' },
-                goldRush: { name: 'Gold Rush', icon: 'fa-bolt', color: '#ffab00', rarity: 'Legendary',
-                    desc: 'Multiplier boost on next match' }
+                shield:    { name: 'Steady Hand',   icon: 'fa-shield-halved', color: '#4da6ff', rarity: 'Rare',      desc: 'Next miss does not break your streak' },
+                double:    { name: 'Double Up',     icon: 'fa-angles-up',     color: '#ff69b4', rarity: 'Epic',      desc: 'Instantly doubles current winnings' },
+                freeze:    { name: 'Time Warp',     icon: 'fa-snowflake',     color: '#00e5ff', rarity: 'Rare',      desc: '+15 seconds on the clock' },
+                luckyPeek: { name: 'Vision',        icon: 'fa-eye',           color: '#b388ff', rarity: 'Epic',      desc: 'Reveals 2 random cards briefly' },
+                goldRush:  { name: 'Golden Touch',  icon: 'fa-bolt',          color: '#ffab00', rarity: 'Legendary', desc: 'Next match gives +100% payout' }
             };
 
             // ── SYMBOLS ──
@@ -1480,7 +1151,6 @@
                 'fa-dog', 'fa-crow', 'fa-wand-sparkles', 'fa-hat-wizard', 'fa-meteor'
             ];
 
-            // ── BOARD THEMES ──
             const THEMES = ['royal-gold', 'crimson-inferno', 'emerald-vault', 'void-casino', 'cyber-diamond'];
             let currentTheme = 'royal-gold';
 
@@ -1500,16 +1170,16 @@
             let perfectRunActive = true;
             let shieldActive = false;
             let goldRushActive = false;
-            let goldRushMultiplier = 1;
-            let frozenUntil = 0;
             let peekAvailable = false;
-            let dangerLevel = 0;
-            let nearMissCount = 0;
-            let totalBombsOnBoard = 0;
-            let revealedBombPositions = new Set();
-            let jackpotChance = 0.005;
-            let achievements = [];
-            let dailyRewardClaimed = false;
+            let jackpotChance = 0.008;
+
+            // Timer state
+            let timeLimit = 0;
+            let gameStartTime = 0;
+            let timeRemaining = 0;
+            let timerInterval = null;
+            let lastTickSecond = -1;
+            let gameEnding = false;
 
             // ── DOM REFS ──
             const cardsGrid = document.getElementById('cardsGrid');
@@ -1524,30 +1194,42 @@
             const currentMultiDisplay = document.getElementById('currentMultiplierDisplay');
             const targetMultiDisplay = document.getElementById('targetMultiplierDisplay');
             const multiplierProgressFill = document.getElementById('multiplierProgressFill');
+            const nextPreview = document.getElementById('nextPreview');
             const balanceTag = document.getElementById('balanceTag');
             const difficultyRow = document.getElementById('difficultyRow');
             const streakDisplay = document.getElementById('streakDisplay');
             const streakText = document.getElementById('streakText');
-            const dangerMeterFill = document.getElementById('dangerMeterFill');
-            const dangerMeterContainer = document.getElementById('dangerMeterContainer');
+            const timerFill = document.getElementById('timerFill');
+            const timerText = document.getElementById('timerText');
             const mainCard = document.getElementById('mainCard');
-            const topNav = document.getElementById('topNav');
 
             function getDiffConfig() { return DIFFICULTIES[currentDifficulty]; }
+            function getTotalCards() { return getDiffConfig().pairs * 2; }
 
-            function getTotalCards() { const d = getDiffConfig(); return d.pairs * 2 + d.bombs; }
-
-            function getMaxMultiplier() {
+            // ── MULTIPLIER (base + streak) ──
+            function getBaseMultiplier() {
                 const d = getDiffConfig();
-                if (d.pairs === 0) return d.baseMultiplier;
-                return d.baseMultiplier * Math.pow(2, d.pairs - 1);
+                if (pairsFound === 0) return 1;
+                return 1 + (d.maxMult - 1) * (pairsFound / d.pairs);
+            }
+
+            function getStreakMultiplier() {
+                // +5% per consecutive match, uncapped but soft (linear)
+                return 1 + comboStreak * 0.05;
             }
 
             function getCurrentMultiplier() {
-                if (pairsFound === 0) return goldRushActive ? goldRushMultiplier : 1;
+                return getBaseMultiplier() * getStreakMultiplier();
+            }
+
+            function getNextMultiplier() {
                 const d = getDiffConfig();
-                const base = d.baseMultiplier * Math.pow(2, pairsFound - 1);
-                return goldRushActive ? base * goldRushMultiplier : base;
+                if (pairsFound >= d.pairs) return getCurrentMultiplier();
+                const nextPairs = pairsFound + 1;
+                const nextStreak = comboStreak + 1;
+                const base = 1 + (d.maxMult - 1) * (nextPairs / d.pairs);
+                const streak = 1 + nextStreak * 0.05;
+                return base * streak;
             }
 
             function formatMultiplier(val) {
@@ -1555,14 +1237,13 @@
                 if (val >= 1e6) return (val / 1e6).toFixed(1) + 'Mx';
                 if (val >= 1e4) return Math.round(val).toLocaleString() + 'x';
                 if (Number.isInteger(val)) return val + 'x';
-                return val.toFixed(1) + 'x';
+                return val.toFixed(2) + 'x';
             }
 
-            // ── USER DATA ──
+            // ── USER ──
             function initializeUserStats(user) {
                 const defaults = {
-                    globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0,
-                        bestStreak: 0, lastGameWin: null, totalWins: 0 },
+                    globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0, bestStreak: 0, lastGameWin: null, totalWins: 0 },
                     transactions: [],
                     gameOutcomes: [],
                     gamePlayCount: {},
@@ -1575,8 +1256,11 @@
                     autoTransfer: false,
                     earnedAchievements: [],
                     dailyBalanceSnapshots: [],
-                    cardMatchStats: { gamesPlayed: 0, totalBet: 0, totalWin: 0, biggestWin: 0, pairsFound: 0,
-                        bombsHit: 0, bestCombo: 0, perfectRuns: 0, specialsFound: 0, jackpotsHit: 0 },
+                    cardMatchStats: {
+                        gamesPlayed: 0, totalBet: 0, totalWin: 0, biggestWin: 0, pairsFound: 0,
+                        bombsHit: 0, wrongMatches: 0, bestCombo: 0, perfectRuns: 0,
+                        specialsFound: 0, jackpotsHit: 0, bestTimeUsed: null
+                    },
                     unlockedThemes: ['royal-gold'],
                     lastDailyReward: null,
                     prestigeLevel: 0,
@@ -1592,35 +1276,35 @@
                 if (!user.prestigeLevel) user.prestigeLevel = 0;
                 return user;
             }
+
             async function loadUser() {
                 const sess = sessionStorage.getItem('gold_current_user');
                 if (!sess) { window.location.href = '../../sign-in.html'; return false; }
                 const sessionUser = JSON.parse(sess);
                 const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
                 const user = users[sessionUser.username];
-                if (!user) { sessionStorage.removeItem('gold_current_user');
-                    window.location.href = '../../sign-in.html'; return false; }
+                if (!user) { sessionStorage.removeItem('gold_current_user'); window.location.href = '../../sign-in.html'; return false; }
                 currentUser = initializeUserStats(user);
                 if (currentUser.balance === undefined || currentUser.balance === 0) currentUser.balance = 1000;
                 sessionUser.balance = currentUser.balance;
                 sessionStorage.setItem('gold_current_user', JSON.stringify(sessionUser));
-                // Load saved theme
-                if (currentUser.theme && THEMES.includes(currentUser.theme)) {
-                    currentTheme = currentUser.theme;
-                }
+                if (currentUser.theme && THEMES.includes(currentUser.theme)) currentTheme = currentUser.theme;
                 applyTheme(currentTheme);
-                // Check daily reward
                 checkDailyReward();
                 return true;
             }
+
             async function saveUser() {
+                if (!currentUser) return;
                 const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
                 currentUser.theme = currentTheme;
                 users[currentUser.username] = currentUser;
                 localStorage.setItem('gold_users', JSON.stringify(users));
-                const sess = JSON.parse(sessionStorage.getItem('gold_current_user'));
-                if (sess) { sess.balance = currentUser.balance;
-                    sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
+                const sess = JSON.parse(sessionStorage.getItem('gold_current_user') || 'null');
+                if (sess) {
+                    sess.balance = currentUser.balance;
+                    sessionStorage.setItem('gold_current_user', JSON.stringify(sess));
+                }
             }
 
             function updateBalanceDisplay() {
@@ -1631,9 +1315,7 @@
                     animateNumber(balEl, prev, next, 400);
                     if (next > prev) {
                         balanceTag.classList.add(next - prev > 500 ? 'mega-pulse' : 'pulse');
-                        setTimeout(() => {
-                            balanceTag.classList.remove('pulse', 'mega-pulse');
-                        }, 600);
+                        setTimeout(() => balanceTag.classList.remove('pulse', 'mega-pulse'), 600);
                     }
                 } else balEl.textContent = next.toLocaleString();
                 validateBet();
@@ -1643,7 +1325,6 @@
                 if (start === end) { el.textContent = end.toLocaleString(); return; }
                 const range = end - start;
                 const startTime = performance.now();
-
                 function step(now) {
                     const progress = Math.min((now - startTime) / duration, 1);
                     const eased = 1 - Math.pow(1 - progress, 3);
@@ -1656,121 +1337,82 @@
 
             function validateBet() {
                 const b = parseFloat(betInput.value);
-                const invalid = b <= 0 || b > (currentUser?.balance || 0);
+                const invalid = !b || b <= 0 || b > (currentUser?.balance || 0);
                 betInput.classList.toggle('invalid', invalid);
                 playBtn.disabled = gameActive || invalid;
             }
 
             function checkDailyReward() {
                 const today = new Date().toDateString();
-                if (currentUser.lastDailyReward === today) {
-                    dailyRewardClaimed = true;
-                } else {
-                    dailyRewardClaimed = false;
-                    // Auto-claim daily reward on first load of the day
-                    if (currentUser.lastDailyReward !== today && currentUser.lastDailyReward !== null) {
-                        claimDailyReward();
-                    }
-                }
-            }
-
-            function claimDailyReward() {
-                const today = new Date().toDateString();
                 if (currentUser.lastDailyReward === today) return;
                 const reward = 25 + Math.floor(Math.random() * 50) + (currentUser.prestigeBoosts?.goldBoost || 0) * 10;
                 currentUser.balance += reward;
                 currentUser.lastDailyReward = today;
-                dailyRewardClaimed = true;
                 saveUser().then(() => updateBalanceDisplay());
                 showNotification(`Daily Reward: +${reward} GOLD! 🎁`, '📅');
                 triggerConfetti(0.5);
             }
 
-            // ── THEME SYSTEM ──
+            // ── THEMES ──
             function applyTheme(themeName) {
                 currentTheme = themeName;
                 document.body.className = '';
                 document.body.classList.add('theme-' + themeName);
                 updateThemeDots();
-                if (currentUser) {
-                    currentUser.theme = themeName;
-                    saveUser();
-                }
+                if (currentUser) { currentUser.theme = themeName; saveUser(); }
             }
 
             function cycleTheme() {
                 const currentIdx = THEMES.indexOf(currentTheme);
                 const nextIdx = (currentIdx + 1) % THEMES.length;
                 const nextTheme = THEMES[nextIdx];
-                // Check if unlocked
                 if (currentUser?.unlockedThemes?.includes(nextTheme) || nextTheme === 'royal-gold') {
                     applyTheme(nextTheme);
                     showNotification(`Theme: ${nextTheme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}`, '🎨');
+                } else if (currentUser && currentUser.cardMatchStats.gamesPlayed >= 10 * (nextIdx + 1)) {
+                    currentUser.unlockedThemes.push(nextTheme);
+                    applyTheme(nextTheme);
+                    showNotification(`Theme Unlocked: ${nextTheme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}!`, '🔓');
                 } else {
-                    // Try to unlock
-                    if (currentUser && currentUser.cardMatchStats.gamesPlayed >= 10 * (nextIdx + 1)) {
-                        currentUser.unlockedThemes.push(nextTheme);
-                        applyTheme(nextTheme);
-                        showNotification(`Theme Unlocked: ${nextTheme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}!`,
-                            '🔓');
-                    } else {
-                        showNotification(
-                            `Locked! Play ${10*(nextIdx+1)} games to unlock.`,
-                            '🔒');
-                    }
+                    showNotification(`Locked! Play ${10*(nextIdx+1)} games to unlock.`, '🔒');
                 }
             }
 
             function updateThemeDots() {
-                const dots = document.querySelectorAll('.theme-dot');
-                dots.forEach(dot => {
-                    const theme = dot.dataset.theme;
-                    dot.classList.toggle('active-theme', theme === currentTheme);
+                document.querySelectorAll('.theme-dot').forEach(dot => {
+                    dot.classList.toggle('active-theme', dot.dataset.theme === currentTheme);
                 });
             }
 
-            // ── CARDS ──
+            // ── CARDS (no bombs) ──
             function generateCards() {
                 const d = getDiffConfig();
                 let deck = [];
-                // Symbol pairs
                 for (let i = 0; i < d.pairs; i++) {
-                    deck.push({ type: 'symbol', symbolIndex: i, matched: false, flipped: false, bomb: false,
-                        specialType: null });
-                    deck.push({ type: 'symbol', symbolIndex: i, matched: false, flipped: false, bomb: false,
-                        specialType: null });
+                    deck.push({ type: 'symbol', symbolIndex: i, matched: false, flipped: false, specialType: null });
+                    deck.push({ type: 'symbol', symbolIndex: i, matched: false, flipped: false, specialType: null });
                 }
-                // Bombs
-                for (let i = 0; i < d.bombs; i++) {
-                    deck.push({ type: 'bomb', matched: false, flipped: false, bomb: true, specialType: null });
-                }
-                totalBombsOnBoard = d.bombs;
-                // Inject special cards (replace random non-bomb cards)
-                const specialCount = Math.min(d.maxSpecials, Math.floor(Math.random() * d.maxSpecials + 1));
-                const nonBombIndices = [];
-                deck.forEach((card, idx) => { if (!card.bomb) nonBombIndices.push(idx); });
-                // Shuffle non-bomb indices
-                for (let i = nonBombIndices.length - 1; i > 0; i--) {
-                    const j = Math.floor(Math.random() * (i + 1));
-                    [nonBombIndices[i], nonBombIndices[j]] = [nonBombIndices[j], nonBombIndices[i]];
-                }
+                // Inject special cards — at most one per pair
                 const specialKeys = Object.keys(SPECIAL_TYPES);
-                for (let i = 0; i < Math.min(specialCount, nonBombIndices.length); i++) {
+                const usedPairIndices = new Set();
+                const shuffledIndices = [...Array(deck.length).keys()].sort(() => Math.random() - 0.5);
+                let specialsPlaced = 0;
+                for (const idx of shuffledIndices) {
+                    if (specialsPlaced >= d.maxSpecials) break;
+                    const card = deck[idx];
+                    if (usedPairIndices.has(card.symbolIndex)) continue;
                     if (Math.random() < d.specialCardChance) {
-                        const idx = nonBombIndices[i];
                         const sType = specialKeys[Math.floor(Math.random() * specialKeys.length)];
-                        deck[idx].specialType = sType;
-                        deck[idx].type = 'special';
+                        card.specialType = sType;
+                        usedPairIndices.add(card.symbolIndex);
+                        specialsPlaced++;
                     }
                 }
-                // Shuffle entire deck
+                // Shuffle
                 for (let i = deck.length - 1; i > 0; i--) {
                     const j = Math.floor(Math.random() * (i + 1));
                     [deck[i], deck[j]] = [deck[j], deck[i]];
                 }
-                // Track bomb positions
-                revealedBombPositions = new Set();
-                deck.forEach((card, idx) => { if (card.bomb) revealedBombPositions.add(idx); });
                 return deck;
             }
 
@@ -1778,42 +1420,21 @@
                 const d = getDiffConfig();
                 cardsGrid.style.gridTemplateColumns = `repeat(${d.gridCols}, 1fr)`;
                 cardsGrid.innerHTML = '';
-                const iconSize = d.gridCols >= 8 ? '0.85rem' : d.gridCols >= 6 ? '1.2rem' : d.gridCols >= 5 ? '1.4rem' :
-                    '1.7rem';
-                const backIconSize = d.gridCols >= 8 ? '0.7rem' : d.gridCols >= 6 ? '0.9rem' : d.gridCols >= 5 ? '1.1rem' :
-                    '1.4rem';
+                const iconSize = d.gridCols >= 6 ? '1.2rem' : d.gridCols >= 5 ? '1.4rem' : '1.7rem';
+                const backIconSize = d.gridCols >= 6 ? '0.9rem' : d.gridCols >= 5 ? '1.1rem' : '1.4rem';
                 cards.forEach((card, index) => {
                     const cardDiv = document.createElement('div');
                     cardDiv.className = 'card';
                     if (card.flipped) cardDiv.classList.add('flipped');
                     if (card.matched) cardDiv.classList.add('matched');
-                    if (card.bomb) cardDiv.classList.add('bomb-card');
                     if (card.specialType) cardDiv.classList.add('special-card');
                     cardDiv.dataset.index = index;
-                    let frontContent = '';
-                    if (card.bomb) {
-                        frontContent = '<i class="fas fa-bomb" style="color:#ff6b6b;"></i>';
-                    } else if (card.specialType && card.flipped) {
-                        const sInfo = SPECIAL_TYPES[card.specialType];
-                        frontContent =
-                            `<i class="fas ${sInfo.icon}" style="color:${sInfo.color};font-size:${parseFloat(iconSize)*1.3}rem;"></i>`;
-                    } else if (card.specialType && !card.flipped) {
-                        frontContent =
-                            `<i class="fas ${SYMBOLS[card.symbolIndex] || 'fa-star'}" style="color:var(--theme-accent);"></i>`;
-                    } else {
-                        frontContent =
-                            `<i class="fas ${SYMBOLS[card.symbolIndex] || 'fa-star'}" style="color:var(--theme-accent);"></i>`;
-                    }
                     cardDiv.innerHTML = `
-                    <div class="card-face card-back" style="font-size:${backIconSize};"><i class="fas fa-question"></i></div>
-                    <div class="card-face card-front" style="font-size:${iconSize};">${frontContent}</div>
-                `;
+                        <div class="card-face card-back" style="font-size:${backIconSize};"><i class="fas fa-question"></i></div>
+                        <div class="card-face card-front" style="font-size:${iconSize};"><i class="fas ${SYMBOLS[card.symbolIndex] || 'fa-star'}" style="color:var(--theme-accent);"></i></div>
+                    `;
                     cardDiv.addEventListener('click', () => handleCardClick(index));
-                    // Touch support
-                    cardDiv.addEventListener('touchend', (e) => {
-                        e.preventDefault();
-                        handleCardClick(index);
-                    });
+                    cardDiv.addEventListener('touchend', (e) => { e.preventDefault(); handleCardClick(index); }, { passive: false });
                     cardsGrid.appendChild(cardDiv);
                 });
             }
@@ -1831,61 +1452,120 @@
                 if (cards[index].matched && cards[index].specialType) {
                     cardDiv.classList.add('matched-golden');
                 }
-                // Update front face for special cards
                 if (cards[index].flipped && cards[index].specialType) {
                     const frontFace = cardDiv.querySelector('.card-front');
                     if (frontFace) {
                         const sInfo = SPECIAL_TYPES[cards[index].specialType];
                         const d = getDiffConfig();
-                        const iconSize = d.gridCols >= 8 ? '0.85rem' : d.gridCols >= 6 ? '1.2rem' : '1.7rem';
-                        frontFace.innerHTML =
-                            `<i class="fas ${sInfo.icon}" style="color:${sInfo.color};font-size:${parseFloat(iconSize)*1.3}rem;filter:drop-shadow(0 0 14px ${sInfo.color});"></i>`;
+                        const iconSize = d.gridCols >= 6 ? '1.2rem' : d.gridCols >= 5 ? '1.4rem' : '1.7rem';
+                        frontFace.innerHTML = `<i class="fas ${sInfo.icon}" style="color:${sInfo.color};font-size:${parseFloat(iconSize)*1.3}rem;filter:drop-shadow(0 0 14px ${sInfo.color});"></i>`;
                     }
                 }
             }
 
-            // ── DANGER METER ──
-            function updateDangerMeter() {
+            // ── TIMER ──
+            function addTime(seconds) {
+                // positive seconds = bonus; negative = penalty
+                gameStartTime -= seconds * 1000;
+                refreshTimerDisplay();
+            }
+
+            function startTimer() {
+                stopTimer();
                 const d = getDiffConfig();
-                const totalCards = getTotalCards();
-                const flippedCount = cards.filter(c => c.flipped && !c.matched && !c.bomb).length;
-                const bombProximity = totalBombsOnBoard / Math.max(1, totalCards - flippedCount - pairsFound * 2);
-                dangerLevel = Math.min(100, bombProximity * 100 * 3 + flippedCount * 2);
-                dangerMeterFill.style.width = dangerLevel + '%';
-                if (dangerLevel > 70) {
-                    dangerMeterFill.classList.add('critical');
-                    mainCard.classList.add('danger-zone');
-                    topNav.classList.add('danger-pulse');
-                    startHeartbeat();
-                } else {
-                    dangerMeterFill.classList.remove('critical');
-                    mainCard.classList.remove('danger-zone');
-                    topNav.classList.remove('danger-pulse');
-                    stopHeartbeat();
+                timeLimit = d.timeLimit;
+                timeRemaining = timeLimit;
+                gameStartTime = performance.now();
+                lastTickSecond = -1;
+                gameEnding = false;
+                refreshTimerDisplay();
+                timerInterval = setInterval(tickTimer, 100);
+            }
+
+            function stopTimer() {
+                if (timerInterval) clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            function tickTimer() {
+                if (!gameActive) { stopTimer(); return; }
+                const elapsed = (performance.now() - gameStartTime) / 1000;
+                timeRemaining = Math.max(0, timeLimit - elapsed);
+                refreshTimerDisplay();
+                const sec = Math.ceil(timeRemaining);
+                if (sec !== lastTickSecond) {
+                    lastTickSecond = sec;
+                    if (sec <= 5 && sec > 0) playTone('tick');
+                }
+                if (timeRemaining <= 0) {
+                    stopTimer();
+                    handleTimeUp();
                 }
             }
 
-            // ── MULTIPLIER UI ──
+            function refreshTimerDisplay() {
+                const pct = timeLimit > 0 ? Math.max(0, (timeRemaining / timeLimit) * 100) : 0;
+                timerFill.style.width = pct + '%';
+                timerText.textContent = Math.ceil(timeRemaining) + 's';
+                timerFill.classList.toggle('warning', timeRemaining <= timeLimit * 0.3 && timeRemaining > 10);
+                timerFill.classList.toggle('critical', timeRemaining <= 10);
+                timerText.classList.toggle('warning', timeRemaining <= timeLimit * 0.3 && timeRemaining > 10);
+                timerText.classList.toggle('critical', timeRemaining <= 10);
+            }
+
+            function handleTimeUp() {
+                if (gameEnding) return;
+                gameEnding = true;
+                playTone('timeup', 1.2);
+                if (pairsFound === 0) {
+                    // No pairs found — no winnings
+                    gameActive = false;
+                    canFlip = false;
+                    resultMessage.innerHTML = '<span style="color:#ff9c9c;font-size:1.05rem;">⏰ Time\'s up — no pairs found.</span>';
+                    bigWinDisplay.style.display = 'none';
+                    recordGame(false, 0);
+                    saveUser().then(() => updateBalanceDisplay());
+                    updateSessionDisplay();
+                    resetAfterDelay();
+                } else {
+                    // Auto-cashout at current multiplier
+                    resultMessage.innerHTML = '<span style="color:#ffe478;font-size:1.05rem;">⏰ Time\'s up! Auto-collecting...</span>';
+                    const winAmount = getCurrentMultiplier() * bet;
+                    winnings = winAmount;
+                    cashout(true, 'Time\'s up');
+                }
+            }
+
+            // ── UI: multiplier, streak, preview ──
             function updateMultiplierDisplay() {
                 const d = getDiffConfig();
                 const currentMult = getCurrentMultiplier();
-                const maxMult = getMaxMultiplier();
+                const nextMult = getNextMultiplier();
                 currentMultiDisplay.textContent = formatMultiplier(currentMult);
                 const highThreshold = Math.ceil(d.pairs * 0.5);
                 currentMultiDisplay.classList.toggle('high', pairsFound >= highThreshold && pairsFound < d.pairs);
-                currentMultiDisplay.classList.toggle('mythic', pairsFound >= d.pairs - 1 && d.pairs > 2 && pairsFound < d
-                    .pairs);
-                targetMultiDisplay.textContent = formatMultiplier(maxMult);
+                currentMultiDisplay.classList.toggle('mythic', pairsFound >= d.pairs - 1 && pairsFound < d.pairs);
+                targetMultiDisplay.textContent = formatMultiplier(d.maxMult);
                 const progress = d.pairs > 0 ? (pairsFound / d.pairs) * 100 : 0;
                 multiplierProgressFill.style.width = progress + '%';
-                multiplierProgressFill.classList.toggle('near-max', pairsFound >= d.pairs - 1 && d.pairs > 1 && pairsFound < d
-                    .pairs);
-                // Update streak display
+                multiplierProgressFill.classList.toggle('near-max', pairsFound >= d.pairs - 1 && pairsFound < d.pairs);
+                if (pairsFound >= d.pairs) {
+                    nextPreview.innerHTML = '<span style="color:#aaffaa;">🎉 ALL PAIRS FOUND!</span>';
+                } else {
+                    nextPreview.innerHTML = `<span class="up-arrow">▲</span> Next pair → ${formatMultiplier(nextMult)}`;
+                }
+                updateStreakDisplay();
+            }
+
+            function updateStreakDisplay() {
                 if (comboStreak >= 3) {
-                    streakText.textContent = `🔥 ${comboStreak} STREAK! +${comboStreak*5}% XP`;
-                    streakDisplay.classList.toggle('on-fire', comboStreak >= 5);
+                    streakText.textContent = `🔥 ${comboStreak} MATCH STREAK! +${(comboStreak*5)}% multiplier`;
+                    streakDisplay.classList.add('on-fire');
                 } else if (comboStreak > 0) {
-                    streakText.textContent = `✨ ${comboStreak} streak`;
+                    streakText.textContent = `✨ ${comboStreak} streak (+${comboStreak*5}%)`;
+                    streakDisplay.classList.remove('on-fire');
+                } else if (shieldActive) {
+                    streakText.textContent = '🛡️ Steady Hand active';
                     streakDisplay.classList.remove('on-fire');
                 } else {
                     streakText.textContent = '';
@@ -1893,39 +1573,33 @@
                 }
             }
 
-            function updateMaxMultiplierDisplay() {
-                targetMultiDisplay.textContent = formatMultiplier(getMaxMultiplier());
-            }
-
             function pulseWinnings() {
                 winningsDisplay.classList.add('pulse');
                 setTimeout(() => winningsDisplay.classList.remove('pulse'), 250);
             }
 
-            // ── DIFFICULTY SELECTION ──
+            // ── DIFFICULTY ──
             function setDifficulty(diffKey) {
                 if (gameActive) return;
                 if (!DIFFICULTIES[diffKey]) return;
                 currentDifficulty = diffKey;
                 updateDifficultyButtons();
-                updateMaxMultiplierDisplay();
-                updateMultiplierDisplay();
                 resetGameState();
                 cardsGrid.innerHTML = '';
                 cardsGrid.style.gridTemplateColumns = `repeat(${getDiffConfig().gridCols}, 1fr)`;
-                multiplierProgressFill.style.width = '0%';
-                multiplierProgressFill.classList.remove('near-max');
-                currentMultiDisplay.textContent = '1x';
-                currentMultiDisplay.classList.remove('high', 'mythic');
-                dangerMeterFill.style.width = '0%';
-                dangerMeterFill.classList.remove('critical');
-                mainCard.classList.remove('danger-zone');
-                topNav.classList.remove('danger-pulse');
-                stopHeartbeat();
-                streakText.textContent = '';
-                streakDisplay.classList.remove('on-fire');
-                peekBtn.style.display = 'none';
+                updateMultiplierDisplay();
+                refreshTimerDisplayForIdle();
                 validateBet();
+            }
+
+            function refreshTimerDisplayForIdle() {
+                const d = getDiffConfig();
+                timeLimit = d.timeLimit;
+                timeRemaining = d.timeLimit;
+                timerFill.style.width = '100%';
+                timerFill.classList.remove('warning', 'critical');
+                timerText.textContent = d.timeLimit + 's';
+                timerText.classList.remove('warning', 'critical');
             }
 
             function resetGameState() {
@@ -1939,11 +1613,9 @@
                 perfectRunActive = true;
                 shieldActive = false;
                 goldRushActive = false;
-                goldRushMultiplier = 1;
-                frozenUntil = 0;
                 peekAvailable = false;
-                dangerLevel = 0;
-                nearMissCount = 0;
+                gameEnding = false;
+                stopTimer();
                 updateWinningsDisplay();
                 updateSessionDisplay();
                 collectBtn.style.display = 'none';
@@ -1953,14 +1625,11 @@
                 playBtn.disabled = false;
                 betInput.disabled = false;
                 updateMultiplierDisplay();
-                updateDangerMeter();
             }
 
             function updateDifficultyButtons() {
-                const buttons = difficultyRow.querySelectorAll('.diff-btn');
-                buttons.forEach(btn => {
-                    const diff = btn.dataset.diff;
-                    btn.classList.toggle('active', diff === currentDifficulty);
+                difficultyRow.querySelectorAll('.diff-btn').forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.diff === currentDifficulty);
                     btn.disabled = gameActive;
                 });
             }
@@ -1968,8 +1637,7 @@
             difficultyRow.addEventListener('click', (e) => {
                 const btn = e.target.closest('.diff-btn');
                 if (!btn || gameActive) return;
-                const diff = btn.dataset.diff;
-                if (diff && diff !== currentDifficulty) setDifficulty(diff);
+                if (btn.dataset.diff && btn.dataset.diff !== currentDifficulty) setDifficulty(btn.dataset.diff);
             });
 
             // ── GAME FLOW ──
@@ -1996,80 +1664,43 @@
                 perfectRunActive = true;
                 shieldActive = false;
                 goldRushActive = false;
-                goldRushMultiplier = 1;
-                frozenUntil = 0;
                 peekAvailable = false;
-                dangerLevel = 0;
-                nearMissCount = 0;
-                totalBombsOnBoard = getDiffConfig().bombs;
-                revealedBombPositions = new Set();
-                cards.forEach((c, i) => { if (c.bomb) revealedBombPositions.add(i); });
-
+                gameEnding = false;
                 renderCards();
                 updateWinningsDisplay();
                 updateMultiplierDisplay();
-                updateDangerMeter();
                 updateDifficultyButtons();
-                resultMessage.innerHTML = '🔍 Find pairs, avoid bombs!';
+                resultMessage.innerHTML = '🔍 Find pairs! Match fast for streak bonus.';
                 bigWinDisplay.style.display = 'none';
                 collectBtn.style.display = 'none';
                 peekBtn.style.display = 'none';
                 playBtn.disabled = true;
                 betInput.disabled = true;
-                mainCard.classList.remove('danger-zone');
-                topNav.classList.remove('danger-pulse');
-                stopHeartbeat();
                 streakText.textContent = '';
                 streakDisplay.classList.remove('on-fire');
-                dangerMeterFill.style.width = '0%';
-                dangerMeterFill.classList.remove('critical');
+                startTimer();
                 playTone('flip', 0.6);
             }
 
             function handleCardClick(index) {
-                if (!gameActive || !canFlip) return;
-                if (frozenUntil > Date.now()) {
-                    resultMessage.innerHTML = '❄️ Board is frozen! Wait...';
-                    return;
-                }
+                if (!gameActive || !canFlip || gameEnding) return;
                 const card = cards[index];
                 if (card.flipped || card.matched) return;
                 card.flipped = true;
                 updateCardVisual(index);
                 flippedIndices.push(index);
                 playTone('flip');
-                updateDangerMeter();
-                // Near-miss detection: check if adjacent to bomb
-                checkNearMiss(index);
                 if (flippedIndices.length === 2) {
                     canFlip = false;
-                    const delay = frozenUntil > Date.now() ? 1000 : 450;
-                    setTimeout(() => evaluateTwoCards(), delay);
-                }
-            }
-
-            function checkNearMiss(index) {
-                const d = getDiffConfig();
-                const cols = d.gridCols;
-                const row = Math.floor(index / cols);
-                const col = index % cols;
-                const adjacentIndices = [];
-                for (let dr = -1; dr <= 1; dr++) {
-                    for (let dc = -1; dc <= 1; dc++) {
-                        if (dr === 0 && dc === 0) continue;
-                        const nr = row + dr;
-                        const nc = col + dc;
-                        if (nr >= 0 && nr < d.gridRows && nc >= 0 && nc < cols) {
-                            adjacentIndices.push(nr * cols + nc);
+                    setTimeout(() => {
+                        if (gameActive) evaluateTwoCards();
+                        else {
+                            // Game ended mid-flip; ensure cards get reset
+                            cards.forEach((c, i) => {
+                                if (!c.matched) { c.flipped = false; updateCardVisual(i); }
+                            });
                         }
-                    }
-                }
-                const nearBomb = adjacentIndices.some(ai => cards[ai] && cards[ai].bomb && !cards[ai].flipped);
-                if (nearBomb && !cards[index].bomb) {
-                    nearMissCount++;
-                    dangerLevel = Math.min(100, dangerLevel + 15);
-                    updateDangerMeter();
-                    if (nearMissCount >= 3) startHeartbeat();
+                    }, 450);
                 }
             }
 
@@ -2077,79 +1708,42 @@
                 const [idx1, idx2] = flippedIndices;
                 const card1 = cards[idx1];
                 const card2 = cards[idx2];
-                const d = getDiffConfig();
+                if (!card1 || !card2) { flippedIndices = []; canFlip = true; return; }
 
-                // ── SPECIAL CARD HANDLING ──
-                const specialsInFlip = [];
-                if (card1.specialType) specialsInFlip.push({ card: card1, index: idx1 });
-                if (card2.specialType) specialsInFlip.push({ card: card2, index: idx2 });
+                // Specials trigger as soon as a card is revealed (one per pair)
+                if (card1.specialType && !card1._specialUsed) { processSpecialCard(card1, idx1); }
+                if (card2.specialType && !card2._specialUsed) { processSpecialCard(card2, idx2); }
 
-                // Process special cards that are revealed (even if not matched)
-                for (const sp of specialsInFlip) {
-                    processSpecialCard(sp.card, sp.index);
-                }
+                const isMatch = card1.symbolIndex === card2.symbolIndex && card1.symbolIndex !== undefined;
 
-                // ── BOMB CHECK ──
-                if (card1.bomb || card2.bomb) {
-                    if (shieldActive) {
-                        // Shield protects
-                        shieldActive = false;
-                        const bombIdx = card1.bomb ? idx1 : idx2;
-                        cards[bombIdx].matched = true;
-                        cards[bombIdx].flipped = true;
-                        updateCardVisual(bombIdx);
-                        playTone('shield_activate');
-                        resultMessage.innerHTML = '🛡️ SHIELD BLOCKED A BOMB! You\'re safe.';
-                        showNotification('Shield absorbed a bomb! 🛡️', '🛡️');
-                        flippedIndices = [];
-                        canFlip = true;
-                        updateDangerMeter();
-                        if (pairsFound > 0) collectBtn.style.display = 'inline-flex';
-                        return;
-                    }
-                    // Bomb explodes
-                    gameActive = false;
-                    canFlip = false;
-                    playTone('bomb', 1.5);
-                    triggerExplosionEffect();
-                    comboStreak = 0;
-                    perfectRunActive = false;
-                    resultMessage.innerHTML =
-                        '<span style="color:#ff6b6b;font-size:1.2rem;">💣 BOMB! You lost your bet.</span>';
-                    bigWinDisplay.style.display = 'none';
-                    revealAllCards();
-                    recordGame(false, 0);
-                    stopHeartbeat();
-                    resetAfterDelay();
-                    return;
-                }
-
-                // ── MATCH CHECK ──
-                const isSymbolMatch = card1.type === 'symbol' && card2.type === 'symbol' && card1.symbolIndex === card2
-                    .symbolIndex;
-                const isSpecialMatch = card1.specialType && card2.specialType && card1.specialType === card2.specialType;
-                const isValidMatch = isSymbolMatch || (card1.specialType && card2.specialType && isSpecialMatch) || (
-                    isSymbolMatch && (card1.specialType || card2.specialType));
-
-                if (isSymbolMatch || (card1.type !== 'bomb' && card2.type !== 'bomb' && card1.symbolIndex === card2
-                        .symbolIndex)) {
-                    // Successful match
+                if (isMatch) {
                     card1.matched = true;
                     card2.matched = true;
+                    card1._specialUsed = true;
+                    card2._specialUsed = true;
                     pairsFound++;
                     comboStreak++;
                     if (comboStreak > bestComboStreak) bestComboStreak = comboStreak;
-                    if (comboStreak > (currentUser.cardMatchStats.bestCombo || 0)) {
-                        currentUser.cardMatchStats.bestCombo = comboStreak;
+                    if (comboStreak > (currentUser.cardMatchStats.bestCombo || 0)) currentUser.cardMatchStats.bestCombo = comboStreak;
+
+                    let mult = getCurrentMultiplier();
+                    let boosted = false;
+                    if (goldRushActive) {
+                        mult *= 2;
+                        boosted = true;
+                        goldRushActive = false;
                     }
-                    winnings = getCurrentMultiplier() * bet;
-                    // Jackpot check (rare huge payout)
+                    winnings = mult * bet;
+
+                    // Jackpot (rare huge multiplier late in the run)
                     let jackpotTriggered = false;
-                    if (pairsFound >= d.pairs - 1 && Math.random() < jackpotChance && comboStreak >= 3) {
+                    const d = getDiffConfig();
+                    if (pairsFound >= d.pairs - 1 && comboStreak >= 3 && Math.random() < jackpotChance) {
                         jackpotTriggered = true;
-                        winnings *= (5 + Math.floor(Math.random() * 15));
+                        winnings *= (3 + Math.floor(Math.random() * 8));
                         currentUser.cardMatchStats.jackpotsHit = (currentUser.cardMatchStats.jackpotsHit || 0) + 1;
                     }
+
                     playTone(comboStreak >= 4 ? 'golden_match' : 'match');
                     if (jackpotTriggered) playTone('jackpot', 1.8);
                     updateWinningsDisplay();
@@ -2157,111 +1751,142 @@
                     updateMultiplierDisplay();
                     updateCardVisual(idx1);
                     updateCardVisual(idx2);
-                    // Spark burst at card positions
-                    const cardEl1 = cardsGrid.querySelector(`[data-index="${idx1}"]`);
-                    const cardEl2 = cardsGrid.querySelector(`[data-index="${idx2}"]`);
-                    if (cardEl1) {
-                        const rect = cardEl1.getBoundingClientRect();
-                        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
-                    }
-                    if (cardEl2 && idx1 !== idx2) {
-                        const rect = cardEl2.getBoundingClientRect();
-                        triggerSparkBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12);
-                    }
+
+                    // Sparks
+                    [idx1, idx2].forEach(idx => {
+                        const el = cardsGrid.querySelector(`[data-index="${idx}"]`);
+                        if (el) {
+                            const r = el.getBoundingClientRect();
+                            triggerSparkBurst(r.left + r.width / 2, r.top + r.height / 2, 12);
+                        }
+                    });
+
                     flippedIndices = [];
                     canFlip = true;
-                    dangerLevel = Math.max(0, dangerLevel - 8);
-                    updateDangerMeter();
+
                     if (pairsFound > 0) collectBtn.style.display = 'inline-flex';
-                    // Check for peek availability
                     if (comboStreak >= 3 && !peekAvailable && pairsFound < d.pairs) {
                         peekAvailable = true;
                         peekBtn.style.display = 'inline-flex';
                     }
+
                     if (pairsFound === d.pairs) {
-                        // All pairs found!
+                        // COMPLETE! Apply perfect run + speed bonuses
                         gameActive = false;
+                        canFlip = false;
+                        stopTimer();
                         perfectRunActive = true;
-                        playTone('win', 1.3);
-                        triggerConfetti(1.5);
-                        if (jackpotTriggered) triggerCashoutSequence(winnings, formatMultiplier(getCurrentMultiplier()));
-                        resultMessage.innerHTML =
-                            '<span style="color:#aaffaa;font-size:1.1rem;">🎉 ALL PAIRS FOUND! Perfect!</span>';
-                        bigWinDisplay.style.display = 'block';
-                        bigWinDisplay.textContent = formatMultiplier(getCurrentMultiplier());
+
+                        let finalMult = getCurrentMultiplier();
+                        const bonuses = [];
                         if (perfectRunActive) {
+                            finalMult *= 1.5;
+                            bonuses.push('Perfect Run ×1.5');
                             currentUser.cardMatchStats.perfectRuns = (currentUser.cardMatchStats.perfectRuns || 0) + 1;
-                            showNotification('PERFECT RUN! 🏆 Extra XP awarded!', '🏆');
                         }
-                        cashoutWinnings();
-                        stopHeartbeat();
+                        if (timeRemaining > 0) {
+                            const timeBonus = 1 + (timeRemaining / d.timeLimit) * 0.25;
+                            finalMult *= timeBonus;
+                            bonuses.push(`Time Bonus ×${timeBonus.toFixed(2)}`);
+                        }
+                        winnings = finalMult * bet;
+
+                        playTone('win', 1.3);
+                        triggerConfetti(1.8);
+                        resultMessage.innerHTML = `<span style="color:#aaffaa;font-size:1.05rem;">🎉 ALL PAIRS! ${bonuses.join(' + ')}</span>`;
+                        bigWinDisplay.style.display = 'block';
+                        bigWinDisplay.textContent = formatMultiplier(finalMult);
+                        // Track best time used
+                        const timeUsed = d.timeLimit - timeRemaining;
+                        if (!currentUser.cardMatchStats.bestTimeUsed || timeUsed < currentUser.cardMatchStats.bestTimeUsed) {
+                            currentUser.cardMatchStats.bestTimeUsed = timeUsed;
+                        }
+                        if (jackpotTriggered) showNotification('🎰 JACKPOT! Massive payout!', '🎰');
+                        cashout(false, bonuses.join(' · '));
                     } else {
-                        const nextMult = getCurrentMultiplier() * 2;
-                        resultMessage.innerHTML =
-                            `✅ Pair! <b>${formatMultiplier(getCurrentMultiplier())}</b> · Next: ${formatMultiplier(nextMult)}. Collect or keep going!`;
-                        if (jackpotTriggered) {
-                            showNotification('🎰 JACKPOT TRIGGERED! Massive payout!', '🎰');
-                        }
+                        resultMessage.innerHTML = `✅ Pair! <b>${formatMultiplier(getCurrentMultiplier())}</b> · Next: ${formatMultiplier(getNextMultiplier())}. Collect or keep going!`;
+                        if (jackpotTriggered) showNotification('🎰 JACKPOT! Massive payout!', '🎰');
                     }
                 } else {
-                    // No match – flip back
-                    comboStreak = 0;
-                    perfectRunActive = false;
-                    playTone('flip', 0.5);
-                    updateMultiplierDisplay();
-                    setTimeout(() => {
-                        card1.flipped = false;
-                        card2.flipped = false;
-                        updateCardVisual(idx1);
-                        updateCardVisual(idx2);
-                        flippedIndices = [];
-                        canFlip = true;
-                        updateDangerMeter();
-                    }, 750);
+                    // MISS
+                    if (shieldActive) {
+                        shieldActive = false;
+                        card1.matched = false;
+                        card2.matched = false;
+                        playTone('shield_activate');
+                        showNotification('🛡️ Steady Hand absorbed the miss! Streak preserved.', '🛡️');
+                        resultMessage.innerHTML = '🛡️ Steady Hand blocked the miss — streak saved!';
+                        setTimeout(() => {
+                            if (gameActive) {
+                                card1.flipped = false;
+                                card2.flipped = false;
+                                updateCardVisual(idx1);
+                                updateCardVisual(idx2);
+                                flippedIndices = [];
+                                canFlip = true;
+                            }
+                        }, 650);
+                    } else {
+                        comboStreak = 0;
+                        perfectRunActive = false;
+                        currentUser.cardMatchStats.wrongMatches = (currentUser.cardMatchStats.wrongMatches || 0) + 1;
+                        addTime(-5);
+                        playTone('miss', 1);
+                        shakeElement(mainCard);
+                        updateMultiplierDisplay();
+                        resultMessage.innerHTML = '<span style="color:#ffb3b3;">❌ Miss! −5s, streak reset.</span>';
+                        setTimeout(() => {
+                            if (gameActive) {
+                                card1.flipped = false;
+                                card2.flipped = false;
+                                updateCardVisual(idx1);
+                                updateCardVisual(idx2);
+                                flippedIndices = [];
+                                canFlip = true;
+                                resultMessage.innerHTML = '🔍 Find pairs!';
+                            }
+                        }, 750);
+                    }
                 }
             }
 
             function processSpecialCard(card, index) {
-                if (!card.specialType) return;
+                if (!card.specialType || card._specialUsed) return;
+                card._specialUsed = true;
                 const sType = card.specialType;
                 playTone('special_reveal');
                 currentUser.cardMatchStats.specialsFound = (currentUser.cardMatchStats.specialsFound || 0) + 1;
+                const info = SPECIAL_TYPES[sType];
                 switch (sType) {
                     case 'shield':
                         shieldActive = true;
-                        showNotification('🛡️ Shield Activated! Next bomb is blocked.', '🛡️');
-                        resultMessage.innerHTML = '🛡️ SHIELD found! You\'re protected from one bomb.';
+                        showNotification(`🛡️ ${info.name}! Next miss won't break streak.`, '🛡️');
+                        resultMessage.innerHTML = `🛡️ ${info.name}! Streak protected from next miss.`;
                         break;
                     case 'double':
                         winnings *= 2;
                         updateWinningsDisplay();
                         pulseWinnings();
-                        showNotification('💎 DOUBLE! Winnings multiplied by 2!', '💎');
-                        resultMessage.innerHTML = '💎 DOUBLE CARD! Current winnings doubled!';
+                        showNotification(`💎 ${info.name}! Winnings doubled.`, '💎');
+                        resultMessage.innerHTML = `💎 ${info.name}! Current winnings ×2.`;
                         break;
                     case 'freeze':
-                        frozenUntil = Date.now() + 4000;
-                        dangerLevel = Math.max(0, dangerLevel - 30);
-                        updateDangerMeter();
-                        stopHeartbeat();
-                        showNotification('❄️ FREEZE! Danger reduced, bombs slowed.', '❄️');
-                        resultMessage.innerHTML = '❄️ Board frozen! Danger reduced for 4 seconds.';
+                        addTime(15);
+                        showNotification(`❄️ ${info.name}! +15 seconds.`, '❄️');
+                        resultMessage.innerHTML = `❄️ ${info.name}! +15 seconds on the clock.`;
                         break;
                     case 'luckyPeek':
-                        revealRandomCards(3);
-                        showNotification('👁️ LUCKY PEEK! Random cards revealed briefly.', '👁️');
-                        resultMessage.innerHTML = '👁️ Peek! Some cards revealed temporarily.';
+                        revealRandomCards(2);
+                        showNotification(`👁️ ${info.name}! 2 cards revealed.`, '👁️');
+                        resultMessage.innerHTML = `👁️ ${info.name}! Peeking at 2 cards.`;
                         break;
                     case 'goldRush':
                         goldRushActive = true;
-                        goldRushMultiplier = 2 + Math.floor(Math.random() * 3);
-                        showNotification(`⚡ GOLD RUSH! Next match gets ${goldRushMultiplier}x boost!`, '⚡');
-                        resultMessage.innerHTML = `⚡ GOLD RUSH! ${goldRushMultiplier}x multiplier on next match!`;
+                        showNotification(`⚡ ${info.name}! Next match ×2 payout.`, '⚡');
+                        resultMessage.innerHTML = `⚡ ${info.name}! Next match doubles.`;
                         break;
                 }
-                // Special card is consumed (treated as matched/flipped for cleanup)
-                card.specialType = null;
-                updateCardVisual(index);
+                updateStreakDisplay();
             }
 
             function revealRandomCards(count) {
@@ -2274,17 +1899,10 @@
                     const randIdx = unrevealed[Math.floor(Math.random() * unrevealed.length)];
                     if (!toReveal.includes(randIdx)) toReveal.push(randIdx);
                 }
-                toReveal.forEach(idx => {
-                    cards[idx].flipped = true;
-                    updateCardVisual(idx);
-                });
-                // Hide after delay
+                toReveal.forEach(idx => { cards[idx].flipped = true; updateCardVisual(idx); });
                 setTimeout(() => {
                     toReveal.forEach(idx => {
-                        if (!cards[idx].matched) {
-                            cards[idx].flipped = false;
-                            updateCardVisual(idx);
-                        }
+                        if (!cards[idx].matched) { cards[idx].flipped = false; updateCardVisual(idx); }
                     });
                 }, 1500);
             }
@@ -2294,18 +1912,15 @@
                 for (let i = 0; i < cards.length; i++) updateCardVisual(i);
             }
 
-            function cashoutWinnings() {
-                if (!gameActive && winnings === 0 && pairsFound === 0) return;
+            // ── CASHOUT ──
+            function cashout(auto = false, reason = '') {
                 const winAmount = winnings > 0 ? winnings : (pairsFound > 0 ? getCurrentMultiplier() * bet : 0);
-                const actualWin = winAmount > 0 ? winAmount : 0;
+                const actualWin = Math.max(0, winAmount);
                 if (actualWin > 0) {
                     currentUser.balance += actualWin;
                     sessionProfit += actualWin;
-                    // XP bonus from combos
-                    const xpBonus = Math.floor(actualWin * 0.1 * (1 + comboStreak * 0.05) * (1 + (currentUser
-                        .prestigeBoosts?.xpBoost || 0) * 0.1));
+                    const xpBonus = Math.floor(actualWin * 0.1 * (1 + comboStreak * 0.05) * (1 + (currentUser.prestigeBoosts?.xpBoost || 0) * 0.1));
                     currentUser.xp = (currentUser.xp || 0) + xpBonus;
-                    // Level up check
                     const newLevel = Math.floor(Math.sqrt(currentUser.xp / 100)) + 1;
                     if (newLevel > (currentUser.level || 1)) {
                         currentUser.level = newLevel;
@@ -2313,14 +1928,11 @@
                         triggerConfetti(0.8);
                     }
                     recordGame(true, actualWin);
-                    if (actualWin >= bet * 10) {
-                        triggerCashoutSequence(actualWin, formatMultiplier(actualWin / bet));
-                    } else if (actualWin >= bet * 5) {
-                        triggerConfetti(1.2);
-                        playTone('collect', 1.2);
-                    } else {
-                        playTone('collect');
-                    }
+                    if (actualWin >= bet * 10) triggerCashoutSequence(actualWin, formatMultiplier(actualWin / bet));
+                    else if (actualWin >= bet * 5) { triggerConfetti(1.2); playTone('collect', 1.2); }
+                    else playTone('collect');
+                } else {
+                    recordGame(false, 0);
                 }
                 saveUser().then(() => updateBalanceDisplay());
                 updateSessionDisplay();
@@ -2329,30 +1941,28 @@
                 collectBtn.style.display = 'none';
                 peekBtn.style.display = 'none';
                 gameActive = false;
+                canFlip = false;
                 betInput.disabled = false;
                 playBtn.disabled = false;
                 updateDifficultyButtons();
                 validateBet();
                 updateMultiplierDisplay();
-                updateDangerMeter();
-                stopHeartbeat();
-                // Check achievements
+                stopTimer();
                 checkAchievements();
+                revealAllCards();
+                resetAfterDelay();
             }
 
             function collectManually() {
                 if (!gameActive || pairsFound === 0) return;
-                const d = getDiffConfig();
+                stopTimer();
                 const winAmount = getCurrentMultiplier() * bet;
                 winnings = winAmount;
-                cashoutWinnings();
-                resultMessage.innerHTML =
-                    `<span style="color:#aaffaa;">💰 Cashed out: ${winAmount.toFixed(2)} GOLD (${formatMultiplier(getCurrentMultiplier())})</span>`;
+                resultMessage.innerHTML = `<span style="color:#aaffaa;">💰 Cashed out: ${winAmount.toFixed(2)} GOLD (${formatMultiplier(getCurrentMultiplier())})</span>`;
                 bigWinDisplay.style.display = 'block';
                 bigWinDisplay.textContent = formatMultiplier(getCurrentMultiplier());
                 triggerConfetti(1);
-                revealAllCards();
-                resetAfterDelay();
+                cashout(false, 'Manual cash-out');
             }
 
             function resetAfterDelay() {
@@ -2370,23 +1980,22 @@
                         multiplierProgressFill.classList.remove('near-max');
                         currentMultiDisplay.textContent = '1x';
                         currentMultiDisplay.classList.remove('high', 'mythic');
-                        dangerMeterFill.style.width = '0%';
-                        dangerMeterFill.classList.remove('critical');
-                        mainCard.classList.remove('danger-zone');
-                        topNav.classList.remove('danger-pulse');
-                        stopHeartbeat();
                         streakText.textContent = '';
                         streakDisplay.classList.remove('on-fire');
                         comboStreak = 0;
                         shieldActive = false;
                         goldRushActive = false;
-                        goldRushMultiplier = 1;
-                        frozenUntil = 0;
                         peekAvailable = false;
+                        gameEnding = false;
+                        cards = [];
+                        cardsGrid.innerHTML = '';
+                        updateMultiplierDisplay();
+                        refreshTimerDisplayForIdle();
                     }
                 }, 2500);
             }
 
+            // ── RECORD / ACHIEVEMENTS ──
             function recordGame(won, winAmount) {
                 const net = winAmount - bet;
                 currentUser.globalStats.totalGames++;
@@ -2394,8 +2003,7 @@
                 currentUser.globalStats.totalWon += winAmount;
                 if (net > 0) {
                     currentUser.globalStats.currentStreak = (currentUser.globalStats.currentStreak || 0) + 1;
-                    if (currentUser.globalStats.currentStreak > currentUser.globalStats.bestStreak) currentUser.globalStats
-                        .bestStreak = currentUser.globalStats.currentStreak;
+                    if (currentUser.globalStats.currentStreak > currentUser.globalStats.bestStreak) currentUser.globalStats.bestStreak = currentUser.globalStats.currentStreak;
                     currentUser.globalStats.totalWins = (currentUser.globalStats.totalWins || 0) + 1;
                 } else if (net < 0) {
                     currentUser.globalStats.currentStreak = 0;
@@ -2409,8 +2017,6 @@
                 cs.totalWin += winAmount;
                 if (winAmount > cs.biggestWin) cs.biggestWin = winAmount;
                 cs.pairsFound += pairsFound;
-                if (!won) cs.bombsHit++;
-                if (comboStreak > (cs.bestCombo || 0)) cs.bestCombo = comboStreak;
                 currentUser.gameOutcomes.unshift({
                     game: 'CardMatch',
                     result: net > 0 ? 'win' : (net < 0 ? 'loss' : 'push'),
@@ -2426,19 +2032,18 @@
                 });
                 if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.pop();
                 currentUser.transactions.unshift({
-                    desc: `🃏 CardMatch [${getDiffConfig().label}] | Bet ${bet} → ${winAmount>0?'Won '+winAmount.toFixed(2):'Bombed'} | Streak: ${comboStreak}`,
+                    desc: `🃏 CardMatch [${getDiffConfig().label}] | Bet ${bet} → ${winAmount>0?'Won '+winAmount.toFixed(2):'No pairs'} | Streak: ${comboStreak}`,
                     amount: net,
                     type: net > 0 ? 'game_win' : 'game_loss',
                     date: new Date().toISOString()
                 });
                 if (currentUser.transactions.length > 30) currentUser.transactions.shift();
-                // Prestige check
                 if (currentUser.level >= 50 && currentUser.prestigeLevel === 0) {
                     currentUser.prestigeLevel = 1;
                     currentUser.prestigeBoosts = { xpBoost: 1, goldBoost: 1 };
                     currentUser.level = 1;
                     currentUser.xp = 0;
-                    showNotification('🌟 PRESTIGE! You\'ve ascended! Permanent boosts unlocked!', '🌟');
+                    showNotification('🌟 PRESTIGE! Permanent boosts unlocked!', '🌟');
                     triggerConfetti(2);
                     playTone('jackpot', 2);
                 }
@@ -2449,20 +2054,14 @@
                 const cs = currentUser.cardMatchStats;
                 const newAchievements = [];
                 const achievementDefs = [
-                    { id: 'first_win', name: 'First Win', desc: 'Win your first game', check: () => cs.totalWin > 0,
-                        icon: '🏅' },
-                    { id: '10_games', name: 'Card Shark', desc: 'Play 10 games', check: () => cs.gamesPlayed >= 10,
-                        icon: '🃏' },
-                    { id: 'big_win_500', name: 'High Roller', desc: 'Win 500+ GOLD in one game', check: () => cs
-                            .biggestWin >= 500, icon: '💎' },
-                    { id: 'combo_5', name: 'On Fire', desc: 'Get a 5+ combo streak', check: () => cs.bestCombo >= 5,
-                        icon: '🔥' },
-                    { id: 'perfect_run', name: 'Flawless', desc: 'Complete a perfect run', check: () => cs
-                            .perfectRuns > 0, icon: '🏆' },
-                    { id: 'specials_10', name: 'Specialist', desc: 'Find 10 special cards', check: () => cs
-                            .specialsFound >= 10, icon: '✨' },
-                    { id: 'jackpot', name: 'Jackpot!', desc: 'Hit a jackpot', check: () => (cs.jackpotsHit || 0) > 0,
-                        icon: '🎰' },
+                    { id: 'first_win', name: 'First Win', desc: 'Win your first game', check: () => cs.totalWin > 0, icon: '🏅' },
+                    { id: '10_games', name: 'Card Shark', desc: 'Play 10 games', check: () => cs.gamesPlayed >= 10, icon: '🃏' },
+                    { id: 'big_win_500', name: 'High Roller', desc: 'Win 500+ GOLD in one game', check: () => cs.biggestWin >= 500, icon: '💎' },
+                    { id: 'combo_5', name: 'On Fire', desc: 'Get a 5+ combo streak', check: () => cs.bestCombo >= 5, icon: '🔥' },
+                    { id: 'combo_10', name: 'Unstoppable', desc: 'Get a 10+ combo streak', check: () => cs.bestCombo >= 10, icon: '⚡' },
+                    { id: 'perfect_run', name: 'Flawless', desc: 'Complete a perfect run', check: () => cs.perfectRuns > 0, icon: '🏆' },
+                    { id: 'specials_10', name: 'Specialist', desc: 'Find 10 special cards', check: () => cs.specialsFound >= 10, icon: '✨' },
+                    { id: 'jackpot', name: 'Jackpot!', desc: 'Hit a jackpot', check: () => (cs.jackpotsHit || 0) > 0, icon: '🎰' },
                 ];
                 achievementDefs.forEach(ach => {
                     if (!currentUser.earnedAchievements.includes(ach.id) && ach.check()) {
@@ -2470,29 +2069,27 @@
                         newAchievements.push(ach);
                     }
                 });
-                newAchievements.forEach(ach => {
-                    showNotification(`${ach.icon} Achievement: ${ach.name} - ${ach.desc}`, ach.icon);
-                });
+                newAchievements.forEach(ach => showNotification(`${ach.icon} Achievement: ${ach.name} — ${ach.desc}`, ach.icon));
                 if (newAchievements.length > 0) saveUser();
             }
 
+            // ── UI ──
             function updateWinningsDisplay() {
                 winningsDisplay.textContent = `💰 Current win: ${winnings.toFixed(2)} GOLD`;
             }
 
             function updateSessionDisplay() {
-                sessionDisplay.textContent =
-                    `📊 Session P/L: ${sessionProfit>=0?'+':''}${sessionProfit.toFixed(2)} GOLD | Level ${currentUser?.level||1}`;
+                sessionDisplay.textContent = `📊 Session P/L: ${sessionProfit>=0?'+':''}${sessionProfit.toFixed(2)} GOLD | Level ${currentUser?.level||1}`;
             }
 
             function shakeElement(el) {
                 el.style.animation = 'none';
-                el.offsetHeight;
+                void el.offsetHeight;
                 el.style.animation = 'screenShake 0.4s ease-out';
                 setTimeout(() => el.style.animation = '', 400);
             }
 
-            // ── AMBIENT PARTICLES & FLOATING CARDS ──
+            // ── AMBIENT ──
             function initParticles() {
                 const container = document.getElementById('particlesContainer');
                 container.innerHTML = '';
@@ -2524,7 +2121,7 @@
                 }
             }
 
-            // ── EVENT BINDINGS ──
+            // ── EVENTS ──
             playBtn.addEventListener('click', startGame);
             collectBtn.addEventListener('click', collectManually);
             peekBtn.addEventListener('click', () => {
@@ -2538,48 +2135,33 @@
             betInput.addEventListener('input', validateBet);
             document.getElementById('soundToggleBtn').addEventListener('click', () => {
                 soundEnabled = !soundEnabled;
-                document.getElementById('soundToggleBtn').innerHTML = soundEnabled ?
-                    '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+                document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
                 localStorage.setItem('gold_sound_enabled', soundEnabled);
-                if (!soundEnabled) stopHeartbeat();
             });
             document.getElementById('themeCycleBtn').addEventListener('click', cycleTheme);
-            // Theme dot clicks
             document.getElementById('themeMiniRow').addEventListener('click', (e) => {
                 const dot = e.target.closest('.theme-dot');
                 if (!dot || gameActive) return;
                 const theme = dot.dataset.theme;
                 if (theme && (currentUser?.unlockedThemes?.includes(theme) || theme === 'royal-gold')) {
                     applyTheme(theme);
-                    showNotification(
-                        `Theme: ${theme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}`, '🎨');
-                } else if (theme && currentUser && currentUser.cardMatchStats.gamesPlayed >= 10 * (THEMES.indexOf(
-                        theme) + 1)) {
+                    showNotification(`Theme: ${theme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}`, '🎨');
+                } else if (theme && currentUser && currentUser.cardMatchStats.gamesPlayed >= 10 * (THEMES.indexOf(theme) + 1)) {
                     currentUser.unlockedThemes.push(theme);
                     applyTheme(theme);
                     saveUser();
-                    showNotification(
-                        `Theme Unlocked: ${theme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}!`, '🔓');
+                    showNotification(`Theme Unlocked: ${theme.replace(/-/g,' ').replace(/\b\w/g,l=>l.toUpperCase())}!`, '🔓');
                 } else if (theme) {
                     showNotification(`Locked! Play more games to unlock.`, '🔒');
                 }
             });
-            window.addEventListener('focus', async () => {
-                if (currentUser) { await loadUser();
-                    updateBalanceDisplay();
-                    updateSessionDisplay(); }
-            });
-            window.addEventListener('resize', () => {
-                if (gameActive) renderCards();
-            });
-            // Keyboard shortcut for collect
+            window.addEventListener('resize', () => { if (gameActive) renderCards(); });
             window.addEventListener('keydown', (e) => {
-                if (e.key === 'c' && gameActive && pairsFound > 0 && collectBtn.style.display !== 'none') {
-                    collectManually();
-                }
-                if (e.key === 'Enter' && !gameActive && !playBtn.disabled) {
-                    startGame();
-                }
+                if (e.key === 'c' && gameActive && pairsFound > 0 && collectBtn.style.display !== 'none') collectManually();
+                if (e.key === 'Enter' && !gameActive && !playBtn.disabled) startGame();
+            });
+            window.addEventListener('beforeunload', (e) => {
+                if (gameActive) { e.preventDefault(); e.returnValue = ''; }
             });
 
             // ── INIT ──
@@ -2591,32 +2173,23 @@
                 updateSessionDisplay();
                 validateBet();
                 updateMultiplierDisplay();
-                updateMaxMultiplierDisplay();
                 updateDifficultyButtons();
-                updateDangerMeter();
+                refreshTimerDisplayForIdle();
                 cardsGrid.style.gridTemplateColumns = `repeat(${getDiffConfig().gridCols}, 1fr)`;
                 const savedSound = localStorage.getItem('gold_sound_enabled');
                 if (savedSound === 'false') {
                     soundEnabled = false;
                     document.getElementById('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
                 }
-                // Show welcome back if returning
                 if (currentUser.cardMatchStats.gamesPlayed > 0) {
-                    setTimeout(() => {
-                        showNotification(
-                            `Welcome back! ${currentUser.cardMatchStats.gamesPlayed} games played · Best combo: ${currentUser.cardMatchStats.bestCombo||0}`,
-                            '👋');
-                    }, 800);
+                    setTimeout(() => showNotification(`Welcome back! ${currentUser.cardMatchStats.gamesPlayed} games · Best combo: ${currentUser.cardMatchStats.bestCombo||0}`, '👋'), 800);
                 }
-                // Auto-claim daily if not claimed
-                if (!dailyRewardClaimed) claimDailyReward();
                 updateThemeDots();
             }
             init();
 
-            console.log('🃏 GOLD CARD MATCH v2.0 | Premium Casino Edition');
-            console.log('   Systems: Audio | VFX | Streaks | Specials | Themes | Danger | Achievements | Prestige');
-            console.log('   Ready. Place your bet and play!');
+            console.log('🃏 GOLD CARD MATCH v3.0 | Bomb-Free Memory Edition');
+            console.log('   Mechanics: Timer · Streak · Specials · Perfect Run · Speed Bonus');
         })();
     </script>
 </body>
