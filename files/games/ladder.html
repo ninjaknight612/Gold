@@ -1,949 +1,1870 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>GOLD LADDER | Each step adds more risk with increasing probability. Cash out when necessary.</title>
-    <link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --gold: #ffd966;
-            --gold-bright: #ffed4e;
-            --gold-deep: #c9a840;
-            --bg-deep: #0a0908;
-            --card-bg: rgba(20, 18, 16, 0.8);
-            --border-gold: rgba(255, 217, 102, 0.3);
-            --border-active: rgba(255, 217, 102, 0.6);
-            --danger: #ff6b6b;
-            --success: #4caf50;
-            --text-muted: #9a9484;
-            --radius-xl: 2.2rem;
-            --radius-lg: 1.5rem;
-            --radius-md: 1.2rem;
-            --radius-full: 60px;
-            --transition-fast: 0.15s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-            --ladder-width: 160px;
-            --step-height: 44px;
-            --step-gap: 4px;
-        }
-        * { margin:0; padding:0; box-sizing:border-box; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 20% 30%, #14110c 0%, #030202 100%);
-            color: #f5f0e6;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 1.5rem;
-            overflow-x: hidden;
-            position: relative;
-        }
-        .bg-particles {
-            position: fixed; inset:0; pointer-events:none; z-index:0;
-        }
-        .sparkle {
-            position: absolute; width:4px; height:4px; background:var(--gold);
-            border-radius:50%; animation:sparkleFloat 4s infinite ease-in; opacity:0;
-        }
-        .sparkle:nth-child(odd){ animation-delay:2s; background:var(--gold-bright); }
-        .sparkle:nth-child(3n){ animation-delay:1.3s; width:6px; height:6px; }
-        @keyframes sparkleFloat {
-            0% { transform:translateY(0) translateX(0) scale(0); opacity:0; }
-            15% { opacity:0.9; transform:scale(1.2); }
-            40% { transform:translateY(-160px) translateX(30px) scale(1); opacity:0.4; }
-            70% { transform:translateY(-320px) translateX(-20px) scale(0.3); opacity:0.06; }
-            100% { transform:translateY(-480px) translateX(15px) scale(0); opacity:0; }
-        }
-        .game-container {
-            width:100%; max-width:620px; display:flex; flex-direction:column; gap:1.2rem;
-            position:relative; z-index:1;
-        }
-        .top-nav {
-            display:flex; justify-content:space-between; align-items:center;
-            background:rgba(15,13,11,0.8); backdrop-filter:blur(20px);
-            border-radius:var(--radius-full); padding:0.7rem 2rem;
-            border:1px solid var(--border-gold); box-shadow:0 10px 30px rgba(0,0,0,0.5);
-            animation:slideDown 0.6s var(--transition-bounce);
-        }
-        @keyframes slideDown { from{ opacity:0; transform:translateY(-20px); } to{ opacity:1; transform:translateY(0); } }
-        .back-home { text-decoration:none; color:var(--gold); font-weight:600; background:rgba(255,217,102,0.08); padding:0.4rem 1.2rem; border-radius:40px; transition:0.3s; display:flex; align-items:center; gap:0.5rem; }
-        .back-home:hover { background:rgba(255,217,102,0.2); transform:translateX(-3px); }
-        .balance-tag { background:rgba(31,28,24,0.9); padding:0.3rem 1.2rem; border-radius:40px; font-weight:700; border:1px solid rgba(255,217,102,0.4); display:flex; align-items:center; gap:0.5rem; transition:box-shadow 0.3s; }
-        .balance-tag.pulse { animation:balancePulse 0.5s ease-out; }
-        @keyframes balancePulse { 0% { box-shadow:0 0 0 0 rgba(255,217,102,0.5); } 100% { box-shadow:0 0 0 20px rgba(255,217,102,0); } }
-        .sound-btn { background:none; border:none; font-size:1.3rem; cursor:pointer; color:var(--gold); transition:transform 0.2s; }
-        .sound-btn:hover { transform:scale(1.1); }
-        .game-card {
-            background:linear-gradient(145deg, rgba(28,25,21,0.95), rgba(10,9,7,0.98));
-            backdrop-filter:blur(20px); border-radius:var(--radius-xl); padding:1.8rem;
-            border:1px solid var(--border-gold); box-shadow:0 30px 50px rgba(0,0,0,0.7), 0 0 80px -10px rgba(255,217,102,0.1);
-            display:flex; flex-direction:column; gap:1.2rem;
-            animation:slideUp 0.6s var(--transition-bounce);
-        }
-        @keyframes slideUp { from{ opacity:0; transform:translateY(30px); } to{ opacity:1; transform:translateY(0); } }
-        .game-title { text-align:center; font-size:1.6rem; font-weight:800; color:var(--gold); }
-        .game-title i { margin:0 0.3rem; }
-        .ladder-area {
-            background:rgba(0,0,0,0.3); border-radius:var(--radius-lg); padding:1rem 0.5rem;
-            border:1px solid rgba(255,217,102,0.2); position:relative;
-            display:flex; flex-direction:column; align-items:center;
-        }
-        .ladder-container {
-            display:flex; flex-direction:column-reverse; gap:var(--step-gap);
-            align-items:stretch; width:var(--ladder-width); position:relative;
-        }
-        .ladder-step {
-            height:var(--step-height); display:flex; align-items:center; justify-content:center;
-            border-radius:12px; background:rgba(255,255,255,0.05); border:2px solid transparent;
-            font-weight:700; color:var(--text-muted); transition:all 0.3s; position:relative;
-            font-size:1rem; letter-spacing:0.5px;
-        }
-        .ladder-step.active {
-            border-color:var(--gold); background:rgba(255,217,102,0.15); color:var(--gold);
-            box-shadow:0 0 20px rgba(255,217,102,0.4); transform:scale(1.02);
-            z-index:2; font-weight:800;
-        }
-        .ladder-step.reached {
-            border-color:rgba(255,217,102,0.3); color:#ddd; background:rgba(255,217,102,0.06);
-        }
-        .ladder-step.crashed {
-            border-color:var(--danger); background:rgba(255,107,107,0.15); color:var(--danger);
-            animation:shake 0.4s ease;
-        }
-        @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-5px);} 75%{transform:translateX(5px);} }
-        .ladder-step .multiplier-label {
-            font-size:0.9rem; font-weight:700;
-        }
-        .climber {
-            position:absolute; left:50%; transform:translateX(-50%); z-index:5;
-            font-size:2rem; color:var(--gold-bright); filter:drop-shadow(0 0 10px rgba(255,217,102,0.8));
-            transition:top 0.4s var(--transition-bounce);
-            pointer-events:none; display:none;
-        }
-        .timer-area {
-            display:flex; align-items:center; gap:0.5rem; width:100%; margin-top:0.5rem;
-            padding:0 0.5rem;
-        }
-        .timer-bar {
-            flex:1; height:6px; background:rgba(255,255,255,0.1); border-radius:10px; overflow:hidden;
-        }
-        .timer-fill {
-            height:100%; background:var(--gold); border-radius:10px;
-            width:0%; transition:width 0.1s linear;
-        }
-        .timer-fill.warning { background:#ffaa00; }
-        .timer-fill.danger { background:var(--danger); }
-        .timer-text { font-size:0.7rem; color:var(--text-muted); white-space:nowrap; }
-        .big-multiplier-display {
-            text-align:center; font-size:2.8rem; font-weight:900; color:var(--gold);
-            text-shadow:0 0 20px rgba(255,217,102,0.6); min-height:3.5rem;
-            line-height:3.5rem; transition:color 0.3s, transform 0.2s;
-        }
-        .big-multiplier-display.high { color:#ffed4e; text-shadow:0 0 30px gold; }
-        .big-multiplier-display.pulse-scale { animation:popScale 0.3s ease-out; }
-        @keyframes popScale {
-            0% { transform:scale(1); } 50% { transform:scale(1.12); } 100% { transform:scale(1); }
-        }
-        .bet-row { display:flex; align-items:center; gap:0.8rem; flex-wrap:wrap; }
-        .bet-row label { font-weight:600; color:var(--gold); }
-        .bet-input {
-            background:#1f1b17; border:2px solid rgba(255,217,102,0.2); border-radius:var(--radius-full);
-            padding:0.65rem 1.2rem; color:white; font-weight:700; width:110px; text-align:center;
-            font-size:1rem; transition:var(--transition-fast); outline:none;
-        }
-        .bet-input:focus { border-color:var(--border-active); box-shadow:0 0 0 4px rgba(255,217,102,0.1); }
-        .bet-input.invalid { border-color:var(--danger); }
-        .quick-bets { display:flex; gap:0.4rem; flex-wrap:wrap; }
-        .quick-bet {
-            background:rgba(255,217,102,0.08); border:1px solid rgba(255,217,102,0.3);
-            border-radius:40px; padding:0.35rem 0.9rem; color:var(--gold); font-weight:600;
-            cursor:pointer; transition:all var(--transition-fast); font-size:0.8rem;
-        }
-        .quick-bet:hover { background:rgba(255,217,102,0.2); transform:scale(1.05); }
-        .action-btn {
-            width:100%; border:none; border-radius:var(--radius-full); font-weight:800;
-            font-size:1.15rem; padding:0.95rem; cursor:pointer; transition:all 0.15s;
-            text-transform:uppercase; letter-spacing:1px;
-            background:linear-gradient(135deg, #f5b042 0%, #ffd966 40%, #ffed4e 100%);
-            color:#1a150e; box-shadow:0 5px 0 #a05f15, 0 8px 20px rgba(255,180,40,0.3);
-            position:relative; overflow:hidden;
-        }
-        .action-btn:hover:not(:disabled) { transform:translateY(-3px); box-shadow:0 8px 0 #a05f15, 0 14px 30px rgba(255,180,40,0.45); }
-        .action-btn:disabled { opacity:0.5; cursor:not-allowed; transform:none; box-shadow:0 2px 0 #555; }
-        .action-btn.cashout {
-            background:linear-gradient(135deg, #2e7d32, #1b5e20); color:white;
-            box-shadow:0 5px 0 #0a3a0a, 0 8px 20px rgba(76,175,80,0.25);
-        }
-        .action-btn.cashout:hover:not(:disabled) { box-shadow:0 8px 0 #0a3a0a, 0 14px 30px rgba(76,175,80,0.45); }
-        .action-btn .ripple {
-            position:absolute; border-radius:50%; background:rgba(255,255,255,0.4);
-            transform:scale(0); animation:rippleEffect 0.7s ease-out; pointer-events:none;
-        }
-        @keyframes rippleEffect { to { transform:scale(4); opacity:0; } }
-        .result-panel {
-            background:rgba(0,0,0,0.5); border-radius:var(--radius-md); padding:0.6rem 1rem;
-            text-align:center; font-weight:600; font-size:0.9rem; backdrop-filter:blur(10px);
-            min-height:40px; display:flex; align-items:center; justify-content:center; gap:0.5rem;
-        }
-        .result-panel.win { color:#a5d6a7; }
-        .result-panel.loss { color:#ffab91; }
-        .stats-grid {
-            display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem;
-            background:rgba(0,0,0,0.4); border-radius:var(--radius-md); padding:0.8rem;
-        }
-        .stat-cell { text-align:center; }
-        .stat-value { font-weight:800; font-size:1.2rem; color:var(--gold); }
-        .stat-label { font-size:0.65rem; color:var(--text-muted); text-transform:uppercase; }
-        .win-bubble {
-            position:fixed; left:50%; top:50%; transform:translate(-50%,-50%);
-            font-weight:900; font-size:2.8rem; color:var(--gold-bright);
-            text-shadow:0 0 30px gold; pointer-events:none; z-index:100;
-            animation:bubbleUp 1.8s ease-out forwards;
-        }
-        @keyframes bubbleUp {
-            0% { opacity:1; transform:translate(-50%,-50%) scale(0.5); }
-            30% { opacity:1; transform:translate(-50%,-50%) scale(1.2); }
-            100% { opacity:0; transform:translate(-50%,-150%) scale(1); }
-        }
-        #confettiCanvas { position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:999; }
-        @media (max-width:500px) {
-            :root { --ladder-width:130px; --step-height:38px; }
-            .game-card { padding:1.2rem; }
-            .big-multiplier-display { font-size:2.2rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>GOLD LADDER | Each step adds more risk with increasing probability. Cash out when necessary.</title>
+<link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ffd966;
+  --gold-bright:#ffed4e;
+  --gold-deep:#c9a840;
+  --green:#4caf50;
+  --green-bright:#81c784;
+  --red:#ff6b6b;
+  --amber:#ffaa00;
+  --text:#f5f0e6;
+  --muted:#9a9484;
+  --faint:#6f6a5c;
+  --panel:rgba(20,18,16,.72);
+  --line:rgba(255,217,102,.18);
+  --line-strong:rgba(255,217,102,.4);
+  --radius:18px;
+  --radius-sm:12px;
+  --ease:.25s cubic-bezier(.4,0,.2,1);
+  --bounce:.45s cubic-bezier(.34,1.56,.64,1);
+  --step-h:46px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{
+  font-family:'Inter',sans-serif;
+  background:radial-gradient(circle at 20% 25%,#14110c 0%,#030202 100%);
+  color:var(--text);
+  min-height:100vh;
+  padding:1.2rem;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  overflow-x:hidden;
+  position:relative;
+  -webkit-font-smoothing:antialiased;
+}
+.bg-particles{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.sparkle{position:absolute;width:4px;height:4px;background:var(--gold);border-radius:50%;opacity:0;animation:sparkleFloat 5s infinite ease-in}
+.sparkle:nth-child(odd){background:var(--gold-bright)}
+.sparkle:nth-child(3n){width:6px;height:6px}
+@keyframes sparkleFloat{
+  0%{transform:translateY(0) translateX(0) scale(0);opacity:0}
+  15%{opacity:.85;transform:scale(1.2)}
+  45%{transform:translateY(-160px) translateX(26px) scale(1);opacity:.35}
+  75%{transform:translateY(-320px) translateX(-18px) scale(.3);opacity:.05}
+  100%{transform:translateY(-460px) translateX(12px) scale(0);opacity:0}
+}
+#confettiCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+
+/* ─────────────── layout ─────────────── */
+.game-container{width:100%;max-width:960px;display:flex;flex-direction:column;gap:.9rem;position:relative;z-index:1}
+
+.top-nav{
+  display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;
+  background:rgba(15,13,11,.82);
+  backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-radius:60px;padding:.55rem 1.1rem;
+  border:1px solid var(--line-strong);
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  animation:slideDown .5s var(--bounce);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+.back-home{
+  text-decoration:none;color:var(--gold);font-weight:600;font-size:.85rem;
+  background:rgba(255,217,102,.1);padding:.42rem 1rem;border-radius:40px;
+  display:flex;align-items:center;gap:.45rem;transition:var(--ease);white-space:nowrap;
+}
+.back-home:hover{background:rgba(255,217,102,.2);transform:translateX(-3px)}
+.balance-tag{
+  background:rgba(31,28,24,.9);padding:.36rem 1.1rem;border-radius:40px;
+  font-weight:700;font-size:.88rem;border:1px solid rgba(255,217,102,.4);
+  display:flex;align-items:center;gap:.45rem;white-space:nowrap;transition:box-shadow var(--ease);
+}
+.balance-tag.pulse{animation:balancePulse .55s ease-out}
+@keyframes balancePulse{0%{box-shadow:0 0 0 0 rgba(255,217,102,.5)}100%{box-shadow:0 0 0 18px rgba(255,217,102,0)}}
+.sound-btn{
+  background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--gold);
+  padding:.35rem .45rem;border-radius:50%;line-height:1;transition:var(--ease);
+}
+.sound-btn:hover{transform:scale(1.12);background:rgba(255,217,102,.12)}
+.sound-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+
+.game-card{
+  background:linear-gradient(150deg,rgba(28,25,21,.96),rgba(10,9,7,.99));
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:26px;padding:1.25rem;
+  border:1px solid var(--line-strong);
+  box-shadow:0 30px 60px rgba(0,0,0,.7),0 0 80px -20px rgba(255,217,102,.16);
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(280px,320px);
+  grid-template-areas:"title title" "left right" "details details";
+  gap:1rem;
+  animation:cardIn .5s var(--bounce);
+}
+@keyframes cardIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+.title-row{grid-area:title;display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.game-title{
+  font-size:1.22rem;font-weight:900;letter-spacing:.06em;color:var(--gold);
+  display:flex;align-items:center;gap:.5rem;margin-right:auto;
+}
+.game-title i{color:var(--gold-bright)}
+.info-btn{
+  background:rgba(255,217,102,.1);border:1px solid var(--line);color:var(--gold);
+  width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:.9rem;
+  display:flex;align-items:center;justify-content:center;transition:var(--ease);
+}
+.info-btn:hover{background:rgba(255,217,102,.22)}
+.mode-switch{
+  display:flex;background:rgba(0,0,0,.45);border:1px solid var(--line);
+  border-radius:40px;padding:3px;gap:2px;
+}
+.mode-btn{
+  background:none;border:none;font-family:inherit;font-weight:700;font-size:.7rem;
+  letter-spacing:.08em;color:var(--muted);padding:.4rem .8rem;border-radius:30px;
+  cursor:pointer;transition:var(--ease);
+}
+.mode-btn.active{background:linear-gradient(135deg,#c98d20,#e6b840);color:#1a150e;font-weight:800}
+.mode-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:1px}
+
+.col-left{grid-area:left;display:flex;flex-direction:column;gap:.75rem;min-width:0}
+.col-right{grid-area:right;display:flex;flex-direction:column;gap:.7rem;min-width:0}
+.full{grid-area:details;display:flex;flex-direction:column;gap:.6rem}
+
+@media (max-width:860px){
+  .game-card{grid-template-columns:1fr;grid-template-areas:"title" "left" "right" "details"}
+}
+@media (max-width:520px){
+  :root{--step-h:40px}
+  body{padding:.6rem}
+  .game-card{padding:.95rem;border-radius:20px}
+  .title-row{gap:.5rem}
+  .game-title{font-size:1.02rem}
+}
+
+/* ─────────────── multiplier panel ─────────────── */
+.multiplier-panel{
+  background:radial-gradient(ellipse at 50% 0%,rgba(255,217,102,.13),transparent 70%),rgba(0,0,0,.32);
+  border:1px solid var(--line);border-radius:var(--radius);
+  padding:.9rem 1rem .75rem;text-align:center;
+}
+.big-multiplier{
+  font-size:clamp(2.3rem,7vw,3.1rem);font-weight:900;line-height:1;
+  color:var(--gold);text-shadow:0 0 28px rgba(255,217,102,.45);
+  transition:color .25s,text-shadow .25s;
+  font-variant-numeric:tabular-nums;
+}
+.big-multiplier.high{color:var(--gold-bright);text-shadow:0 0 36px rgba(255,237,78,.75)}
+.big-multiplier.crashed{color:var(--red);text-shadow:0 0 26px rgba(255,107,107,.65)}
+.big-multiplier.pulse{animation:popScale .35s ease-out}
+@keyframes popScale{0%{transform:scale(1)}45%{transform:scale(1.1)}100%{transform:scale(1)}}
+.payout-line{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:.4rem;
+  margin-top:.65rem;padding-top:.6rem;border-top:1px solid rgba(255,255,255,.06);
+}
+.p-item span{display:block;font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:.12rem}
+.p-item strong{font-size:.92rem;font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.p-item strong.gold{color:var(--gold-bright)}
+.p-item strong.pos{color:var(--green-bright)}
+.p-item strong.neg{color:var(--red)}
+
+/* ─────────────── ladder ─────────────── */
+.ladder-area{
+  position:relative;display:flex;justify-content:center;
+  padding:1rem .8rem 1rem 3rem;
+  background:radial-gradient(ellipse at 50% 100%,rgba(255,217,102,.07),transparent 70%),rgba(0,0,0,.34);
+  border:1px solid rgba(255,217,102,.15);
+  border-radius:var(--radius);overflow:hidden;
+}
+.ladder-area::before{
+  content:'';position:absolute;left:calc(1rem + .95rem);top:1.5rem;bottom:1.5rem;width:2px;
+  background:linear-gradient(180deg,transparent,rgba(255,217,102,.22),rgba(255,217,102,.22),transparent);
+  border-radius:2px;
+}
+.ladder-area.shake{animation:ladderShake .45s ease}
+@keyframes ladderShake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}54%{transform:translateX(-4px)}72%{transform:translateX(3px)}}
+.ladder-container{
+  position:relative;display:flex;flex-direction:column-reverse;gap:6px;
+  width:min(100%,270px);
+}
+.ladder-step{
+  position:relative;display:flex;align-items:center;justify-content:space-between;
+  height:var(--step-h);padding:0 .8rem;border-radius:11px;
+  background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(0,0,0,.28));
+  border:1px solid rgba(255,217,102,.14);
+  color:var(--muted);font-weight:700;font-size:.95rem;
+  transition:border-color .22s,background .22s,color .22s,box-shadow .22s,transform .22s;
+  overflow:hidden;
+}
+.ladder-step::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,rgba(255,217,102,.14),transparent 55%);
+  opacity:0;transition:opacity .22s;
+}
+.ladder-step .step-mult{position:relative;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.ladder-step .step-meta{
+  position:relative;font-size:.6rem;font-weight:600;letter-spacing:.05em;
+  color:var(--faint);transition:opacity .18s;
+}
+.ladder-step.reached{
+  border-color:rgba(255,217,102,.42);color:#f2e8cf;
+  background:linear-gradient(180deg,rgba(255,217,102,.14),rgba(255,217,102,.02));
+}
+.ladder-step.reached::before{opacity:.7}
+.ladder-step.reached .step-meta{opacity:0}
+.step-check{
+  position:absolute;right:.7rem;top:50%;transform:translateY(-50%) scale(.5);
+  color:var(--gold-bright);font-size:.72rem;opacity:0;transition:var(--bounce);
+}
+.ladder-step.reached .step-check{opacity:1;transform:translateY(-50%) scale(1)}
+.ladder-step.active{
+  border-color:var(--gold);color:#fff;font-weight:800;
+  background:linear-gradient(180deg,rgba(255,217,102,.3),rgba(255,217,102,.08));
+  box-shadow:0 0 26px rgba(255,217,102,.45),inset 0 0 16px rgba(255,217,102,.18);
+  transform:scale(1.025);z-index:2;
+  animation:activePulse 2.2s ease-in-out infinite;
+}
+@keyframes activePulse{
+  0%,100%{box-shadow:0 0 20px rgba(255,217,102,.35),inset 0 0 12px rgba(255,217,102,.14)}
+  50%{box-shadow:0 0 32px rgba(255,217,102,.6),inset 0 0 20px rgba(255,217,102,.26)}
+}
+.ladder-step.active .step-meta{color:rgba(255,240,200,.75)}
+.ladder-step.pending{
+  border-color:rgba(255,217,102,.75);
+  animation:pendingPulse .3s ease-in-out infinite alternate;
+}
+@keyframes pendingPulse{from{transform:scale(1)}to{transform:scale(1.035)}}
+.ladder-step.crashed{
+  border-color:var(--red);color:#ffb3b3;
+  background:linear-gradient(180deg,rgba(255,107,107,.22),rgba(255,107,107,.05));
+  box-shadow:0 0 24px rgba(255,107,107,.4);
+}
+.ladder-step.celebrate{animation:celebrateGlow .85s ease}
+@keyframes celebrateGlow{
+  0%{box-shadow:0 0 0 rgba(255,217,102,0)}
+  45%{box-shadow:0 0 30px rgba(255,217,102,.95);background:rgba(255,217,102,.36);color:#fff}
+  100%{box-shadow:0 0 0 rgba(255,217,102,0)}
+}
+.step-crown{
+  position:absolute;top:-6px;right:-4px;font-size:.6rem;color:var(--gold-bright);
+  background:#15120d;border-radius:50%;width:16px;height:16px;
+  display:flex;align-items:center;justify-content:center;
+  border:1px solid rgba(255,217,102,.5);
+}
+
+.climber{
+  position:absolute;left:calc(1rem + .95rem);transform:translate(-50%,-50%);
+  font-size:1.55rem;line-height:1;z-index:5;pointer-events:none;
+  transition:top var(--bounce),opacity .3s;
+  filter:drop-shadow(0 0 10px rgba(255,217,102,.85));
+  display:none;
+}
+.climber.bounce{animation:coinBounce .42s cubic-bezier(.34,1.56,.64,1)}
+@keyframes coinBounce{
+  0%{transform:translate(-50%,-50%) scale(1)}
+  40%{transform:translate(-50%,-72%) scale(1.18)}
+  100%{transform:translate(-50%,-50%) scale(1)}
+}
+.climber.falling{transition:top .55s cubic-bezier(.55,0,.85,.4),opacity .55s;opacity:0;animation:coinSpin .55s linear}
+@keyframes coinSpin{to{transform:translate(-50%,-50%) rotate(400deg)}}
+
+/* ─────────────── risk + timer ─────────────── */
+.risk-panel{
+  background:rgba(0,0,0,.32);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:.6rem .8rem;
+}
+.risk-top{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;flex-wrap:wrap;margin-bottom:.4rem}
+.risk-label{font-size:.68rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);font-weight:700}
+.risk-label strong{color:var(--gold-bright)}
+.risk-text{font-size:.74rem;font-weight:700;color:var(--text)}
+.risk-text .ok{color:var(--green-bright)}
+.risk-text .bad{color:var(--red)}
+.risk-bar{height:7px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.risk-fill{height:100%;width:0%;border-radius:6px;transition:width .35s var(--ease),background .35s}
+
+.timer-wrap{display:flex;align-items:center;gap:.55rem}
+.timer-bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.timer-fill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#c98d20,var(--gold-bright));transition:width .1s linear,background .2s}
+.timer-fill.warning{background:linear-gradient(90deg,#ffaa00,#ffc107)}
+.timer-fill.danger{background:linear-gradient(90deg,#ff6b6b,#ff8a65)}
+.timer-text{font-size:.68rem;color:var(--muted);white-space:nowrap;min-width:88px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ─────────────── bet panel ─────────────── */
+.bet-panel{
+  background:rgba(0,0,0,.32);border:1px solid var(--line);
+  border-radius:var(--radius-sm);padding:.75rem .8rem;
+}
+.bet-head{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;margin-bottom:.5rem}
+.bet-head label{font-weight:800;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.bet-limits{font-size:.66rem;color:var(--faint)}
+.bet-limits strong{color:var(--gold-bright)}
+.bet-input-row{display:flex;align-items:stretch;gap:.4rem}
+.step-btn{
+  width:40px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,217,102,.08);color:var(--gold);font-weight:800;font-size:1rem;
+  cursor:pointer;transition:var(--ease);font-family:inherit;
+}
+.step-btn:hover:not(:disabled){background:rgba(255,217,102,.2)}
+.step-btn:disabled{opacity:.4;cursor:not-allowed}
+.bet-input{
+  flex:1;min-width:0;background:#0f0d0b;border:2px solid rgba(255,217,102,.3);
+  border-radius:12px;padding:.6rem .7rem;text-align:center;font-family:inherit;
+  font-size:1.05rem;font-weight:800;color:var(--gold-bright);outline:none;
+  transition:var(--ease);font-variant-numeric:tabular-nums;
+}
+.bet-input:focus{border-color:var(--gold);box-shadow:0 0 0 4px rgba(255,217,102,.12)}
+.bet-input.invalid{border-color:var(--red);color:#ffb3b3}
+.bet-input:disabled{opacity:.55;cursor:not-allowed}
+.preset-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.35rem;margin-top:.5rem}
+.preset{
+  border-radius:9px;border:1px solid rgba(255,217,102,.2);
+  background:rgba(255,217,102,.06);color:var(--gold);font-family:inherit;
+  font-weight:700;font-size:.76rem;padding:.42rem .2rem;cursor:pointer;transition:var(--ease);
+}
+.preset:hover:not(:disabled){background:rgba(255,217,102,.18)}
+.preset.active{background:rgba(255,217,102,.28);border-color:var(--gold);color:#fff}
+.preset:disabled{opacity:.4;cursor:not-allowed}
+.preset.wide{grid-column:span 2}
+.bet-error{font-size:.7rem;color:var(--red);min-height:1em;margin-top:.4rem;font-weight:600}
+
+/* ─────────────── actions ─────────────── */
+.actions{display:flex;flex-direction:column;gap:.5rem}
+.action-btn{
+  position:relative;overflow:hidden;border:none;border-radius:16px;cursor:pointer;
+  font-family:inherit;padding:.72rem 1rem;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:.12rem;line-height:1.15;
+  transition:transform .14s,box-shadow .14s,filter .14s;
+}
+.action-btn .ab-main{font-size:1.02rem;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+.action-btn .ab-sub{font-size:.68rem;font-weight:700;letter-spacing:.03em;opacity:.8;font-variant-numeric:tabular-nums}
+.action-btn.gold{
+  background:linear-gradient(135deg,#f5b042,#ffd966 45%,#ffed4e);
+  color:#1a150e;box-shadow:0 5px 0 #a05f15,0 10px 24px rgba(255,180,40,.25);
+}
+.action-btn.gold:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #a05f15,0 16px 30px rgba(255,180,40,.4)}
+.action-btn.green{
+  background:linear-gradient(135deg,#3f9e44,#2e7d32 55%,#256b2a);
+  color:#fff;box-shadow:0 5px 0 #0d3f13,0 10px 24px rgba(76,175,80,.25);
+}
+.action-btn.green:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #0d3f13,0 16px 30px rgba(76,175,80,.4)}
+.action-btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important;box-shadow:0 3px 0 rgba(0,0,0,.4)!important;filter:grayscale(.25)}
+.action-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:3px}
+.action-btn .ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.45);transform:scale(0);animation:rippleEffect .6s ease-out;pointer-events:none}
+@keyframes rippleEffect{to{transform:scale(4);opacity:0}}
+
+/* ─────────────── result + summary ─────────────── */
+.result-panel{
+  background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:12px;
+  padding:.6rem .8rem;font-size:.8rem;font-weight:600;text-align:center;
+  min-height:42px;display:flex;align-items:center;justify-content:center;gap:.45rem;
+  transition:border-color .25s,background .25s,color .25s;
+}
+.result-panel.neutral{color:var(--muted)}
+.result-panel.win{color:#a8e6a8;border-color:rgba(76,175,80,.4);background:rgba(24,44,26,.35)}
+.result-panel.loss{color:#ff9c9c;border-color:rgba(255,107,107,.35);background:rgba(40,20,20,.3)}
+.result-panel.push{color:var(--gold-bright);border-color:rgba(255,217,102,.35);background:rgba(40,34,20,.3)}
+
+.summary{
+  background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:14px;
+  padding:.75rem .85rem;animation:summaryIn .35s ease-out;
+}
+@keyframes summaryIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.summary.is-win{border-color:rgba(76,175,80,.45);background:rgba(22,40,24,.42)}
+.summary.is-loss{border-color:rgba(255,107,107,.35);background:rgba(40,20,20,.36)}
+.summary.is-push{border-color:rgba(255,217,102,.35);background:rgba(40,34,20,.34)}
+.summary-head{font-size:.85rem;font-weight:800;letter-spacing:.02em;margin-bottom:.55rem;color:var(--text)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.s-item{background:rgba(255,255,255,.04);border-radius:8px;padding:.35rem .5rem;min-width:0}
+.s-item span{display:block;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.s-item strong{font-size:.82rem;font-weight:800;font-variant-numeric:tabular-nums;display:block;overflow:hidden;text-overflow:ellipsis}
+.s-item.wide{grid-column:span 2}
+.s-item strong.pos{color:var(--green-bright)}
+.s-item strong.neg{color:var(--red)}
+
+/* ─────────────── session stats ─────────────── */
+.session-stats{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.sstat{background:rgba(0,0,0,.32);border:1px solid var(--line);border-radius:10px;padding:.42rem .55rem}
+.sstat span{display:block;font-size:.57rem;letter-spacing:.07em;text-transform:uppercase;color:var(--faint)}
+.sstat strong{font-size:.9rem;font-weight:800;font-variant-numeric:tabular-nums;color:var(--gold-bright)}
+.sstat strong.pos{color:var(--green-bright)}
+.sstat strong.neg{color:var(--red)}
+
+/* ─────────────── collapsibles ─────────────── */
+details.info{
+  background:rgba(0,0,0,.28);border:1px solid var(--line);
+  border-radius:14px;padding:.1rem .9rem;
+}
+details.info summary{
+  cursor:pointer;padding:.7rem 0;font-weight:700;color:var(--gold);font-size:.8rem;
+  list-style:none;display:flex;align-items:center;gap:.5rem;
+}
+details.info summary::-webkit-details-marker{display:none}
+details.info summary::after{content:'▾';margin-left:auto;color:var(--faint);transition:transform var(--ease)}
+details.info[open] summary::after{transform:rotate(180deg)}
+details.info summary:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;border-radius:6px}
+.info-body{padding:0 0 .85rem;font-size:.76rem;color:var(--muted);line-height:1.6}
+.info-body strong{color:var(--gold-bright)}
+.info-body ul{margin:.3rem 0 .3rem 1.1rem}
+.info-body li{margin-bottom:.25rem}
+.info-body code{background:rgba(255,217,102,.1);padding:.05rem .3rem;border-radius:4px;color:var(--gold-bright);font-size:.72rem}
+
+/* odds table */
+.odds{display:flex;flex-direction:column;gap:3px;margin-top:.2rem}
+.odds-row{
+  display:grid;grid-template-columns:.55fr .9fr .9fr .8fr 1fr;gap:.4rem;align-items:center;
+  font-size:.72rem;padding:.32rem .45rem;border-radius:7px;
+  background:rgba(255,255,255,.035);font-variant-numeric:tabular-nums;
+}
+.odds-row.head{background:transparent;color:var(--faint);font-size:.58rem;letter-spacing:.07em;text-transform:uppercase;padding-top:0;padding-bottom:.05rem}
+.odds-row .o-step{color:var(--faint);font-weight:700}
+.odds-row .o-mult{font-weight:800;color:var(--gold-bright)}
+.odds-row .o-chance,.odds-row .o-reach{color:var(--muted)}
+.odds-row .o-pay{text-align:right;font-weight:800;color:var(--green-bright)}
+.odds-row.head .o-pay{text-align:right;color:var(--faint);font-weight:600}
+
+/* lifetime stats grid */
+.life-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:.4rem}
+.life-item{background:rgba(255,255,255,.04);border-radius:8px;padding:.4rem .5rem}
+.life-item span{display:block;font-size:.57rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+.life-item strong{font-size:.84rem;font-weight:800;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+
+/* toast */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:10000;max-width:min(340px,88vw);
+  background:rgba(22,20,17,.96);border-left:4px solid var(--gold);
+  padding:.75rem 1rem;border-radius:12px;font-size:.8rem;font-weight:600;
+  box-shadow:0 12px 34px rgba(0,0,0,.6);
+  opacity:0;transform:translateX(28px);transition:opacity .3s,transform .3s;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.err{border-left-color:var(--red)}
+
+/* floating bubble */
+.win-bubble{
+  position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);
+  font-size:2.4rem;font-weight:900;color:var(--gold-bright);
+  text-shadow:0 0 30px rgba(255,217,102,.9);pointer-events:none;z-index:1000;
+  animation:bubbleUp 1.6s ease-out forwards;
+}
+@keyframes bubbleUp{
+  0%{opacity:1;transform:translate(-50%,-50%) scale(.5)}
+  30%{opacity:1;transform:translate(-50%,-50%) scale(1.15)}
+  100%{opacity:0;transform:translate(-50%,-140%) scale(1)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .bg-particles{display:none}
+}
+</style>
 </head>
 <body>
-<canvas id="confettiCanvas"></canvas>
-<div class="bg-particles" id="bgParticles"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="bg-particles" id="bgParticles" aria-hidden="true"></div>
 
 <div class="game-container">
-    <div class="top-nav">
-        <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
-        <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span></div>
-        <button id="soundToggleBtn" class="sound-btn"><i class="fas fa-volume-up"></i></button>
+  <header class="top-nav">
+    <a href="../home.html" class="back-home"><i class="fas fa-arrow-left" aria-hidden="true"></i> Lobby</a>
+    <div class="balance-tag" id="balanceTag">
+      <i class="fas fa-coins" aria-hidden="true"></i> <span id="headerBalance">0.00</span> GOLD
+    </div>
+    <button id="soundToggleBtn" class="sound-btn" type="button" aria-label="Sound enabled" aria-pressed="true">
+      <i class="fas fa-volume-up" aria-hidden="true"></i>
+    </button>
+  </header>
+
+  <main class="game-card">
+
+    <div class="title-row">
+      <h1 class="game-title"><i class="fas fa-stairs" aria-hidden="true"></i> GOLD LADDER</h1>
+      <button class="info-btn" id="infoBtn" type="button" aria-label="Open rules">
+        <i class="fas fa-question" aria-hidden="true"></i>
+      </button>
+      <div class="mode-switch" role="group" aria-label="Climb mode">
+        <button class="mode-btn" data-mode="auto" type="button" aria-pressed="true">AUTO</button>
+        <button class="mode-btn" data-mode="manual" type="button" aria-pressed="false">MANUAL</button>
+      </div>
     </div>
 
-    <div class="game-card">
-        <div class="game-title"><i class="fas fa-arrow-up-short-wide"></i> LADDER GAMBLE</div>
+    <!-- ══════════ LEFT : LADDER ══════════ -->
+    <section class="col-left" aria-label="Ladder board">
 
-        <div class="big-multiplier-display" id="bigMultiplierDisplay">1.0x</div>
-
-        <div class="ladder-area">
-            <div class="ladder-container" id="ladderContainer"></div>
-            <div class="climber" id="climberIcon">🪙</div>
+      <div class="multiplier-panel">
+        <div class="big-multiplier" id="bigMultiplier">1.00×</div>
+        <div class="payout-line">
+          <div class="p-item"><span>Payout</span><strong id="potentialPayout" class="gold">0.00</strong></div>
+          <div class="p-item"><span>Net</span><strong id="potentialProfit">0.00</strong></div>
+          <div class="p-item"><span>Position</span><strong id="levelDisplay">Base</strong></div>
         </div>
+      </div>
 
-        <div class="timer-area">
-            <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
-            <span class="timer-text" id="timerText"></span>
+      <div class="ladder-area" id="ladderArea">
+        <div class="climber" id="climber" aria-hidden="true">🪙</div>
+        <div class="ladder-container" id="ladderContainer"></div>
+      </div>
+
+      <div class="risk-panel">
+        <div class="risk-top">
+          <span class="risk-label">Next step <strong id="nextStepName">1 of 10</strong></span>
+          <span class="risk-text" id="riskText">—</span>
         </div>
+        <div class="risk-bar"><div class="risk-fill" id="riskFill"></div></div>
+      </div>
 
-        <div class="bet-row">
-            <label><i class="fas fa-coins"></i> Bet</label>
-            <input type="number" id="betAmount" class="bet-input" value="25" step="1" min="1">
-            <div class="quick-bets">
-                <button class="quick-bet" data-bet="10">+10</button>
-                <button class="quick-bet" data-bet="25">+25</button>
-                <button class="quick-bet" data-bet="50">+50</button>
-                <button class="quick-bet" data-bet="100">+100</button>
-                <button class="quick-bet" id="halfBetBtn">½</button>
-                <button class="quick-bet" id="maxBetBtn">MAX</button>
-            </div>
+      <div class="timer-wrap" id="timerWrap">
+        <div class="timer-bar"><div class="timer-fill" id="timerFill"></div></div>
+        <span class="timer-text" id="timerText"></span>
+      </div>
+
+    </section>
+
+    <!-- ══════════ RIGHT : CONTROLS ══════════ -->
+    <aside class="col-right" aria-label="Betting and controls">
+
+      <div class="bet-panel">
+        <div class="bet-head">
+          <label for="betAmount">Bet amount</label>
+          <span class="bet-limits">Min <strong>1</strong> · Max <strong id="maxBetLabel">0</strong></span>
         </div>
-
-        <button id="mainActionBtn" class="action-btn"><i class="fas fa-play"></i> START CLIMB</button>
-
-        <div class="result-panel" id="resultMessage"><i class="fas fa-info-circle"></i> Set your bet and start climbing!</div>
-
-        <div class="stats-grid">
-            <div class="stat-cell"><div class="stat-value" id="climbsStat">0</div><div class="stat-label">Climbs</div></div>
-            <div class="stat-cell"><div class="stat-value" id="bestMultStat">1.0x</div><div class="stat-label">Best Multi</div></div>
-            <div class="stat-cell"><div class="stat-value" id="sessionPL">0</div><div class="stat-label">Session P/L</div></div>
+        <div class="bet-input-row">
+          <button class="step-btn" id="betMinus" type="button" aria-label="Decrease bet">−</button>
+          <input type="number" id="betAmount" class="bet-input" value="25" min="1" step="1" inputmode="numeric" aria-label="Bet amount in gold">
+          <button class="step-btn" id="betPlus" type="button" aria-label="Increase bet">+</button>
         </div>
+        <div class="preset-grid">
+          <button class="preset" type="button" data-bet="10">10</button>
+          <button class="preset" type="button" data-bet="25">25</button>
+          <button class="preset" type="button" data-bet="50">50</button>
+          <button class="preset" type="button" data-bet="100">100</button>
+          <button class="preset wide" type="button" id="halfBetBtn">½ HALF</button>
+          <button class="preset wide" type="button" id="maxBetBtn">MAX</button>
+        </div>
+        <div class="bet-error" id="betError" role="alert"></div>
+      </div>
+
+      <div class="actions">
+        <button class="action-btn green" id="cashoutBtn" type="button" hidden>
+          <span class="ab-main">CASH OUT</span>
+          <span class="ab-sub" id="cashoutSub">—</span>
+        </button>
+        <button class="action-btn gold" id="climbBtn" type="button" hidden>
+          <span class="ab-main">CLIMB</span>
+          <span class="ab-sub" id="climbSub">—</span>
+        </button>
+        <button class="action-btn gold" id="mainActionBtn" type="button">
+          <span class="ab-main">START CLIMB</span>
+          <span class="ab-sub" id="mainSub">10 steps · up to 8.10×</span>
+        </button>
+      </div>
+
+      <div class="result-panel neutral" id="resultMessage" role="status" aria-live="polite">
+        Set a bet and start climbing.
+      </div>
+
+      <div class="summary" id="summaryPanel" hidden>
+        <div class="summary-head" id="summaryTitle">Round complete</div>
+        <div class="summary-grid">
+          <div class="s-item"><span>Bet</span><strong id="sumBet">—</strong></div>
+          <div class="s-item"><span>Reached</span><strong id="sumLevel">—</strong></div>
+          <div class="s-item"><span>Multiplier</span><strong id="sumMult">—</strong></div>
+          <div class="s-item"><span>Payout</span><strong id="sumPayout">—</strong></div>
+          <div class="s-item wide"><span>Net result</span><strong id="sumNet">—</strong></div>
+        </div>
+      </div>
+
+      <div class="session-stats" aria-label="Session statistics">
+        <div class="sstat"><span>Session P/L</span><strong id="sessionPL">+0.00</strong></div>
+        <div class="sstat"><span>Rounds</span><strong id="sessionRounds">0</strong></div>
+        <div class="sstat"><span>Win rate</span><strong id="sessionWinRate">—</strong></div>
+        <div class="sstat"><span>Best mult</span><strong id="sessionBest">—</strong></div>
+      </div>
+
+    </aside>
+
+    <!-- ══════════ DETAILS ══════════ -->
+    <div class="full">
+
+      <details class="info" id="oddsDetails">
+        <summary><i class="fas fa-table-list" aria-hidden="true"></i> Ladder odds &amp; payouts</summary>
+        <div class="info-body">
+          <div class="odds" id="oddsBody"></div>
+          <p style="margin-top:.55rem">
+            <strong>Step chance</strong> is the probability of surviving that individual step.
+            <strong>Reach</strong> is the cumulative probability of getting that far from the base.
+            Payouts assume whole GOLD bets and are rounded to two decimals. Every step keeps a
+            <strong>~92% expected return</strong> relative to its risk.
+          </p>
+        </div>
+      </details>
+
+      <details class="info" id="statsDetails">
+        <summary><i class="fas fa-chart-line" aria-hidden="true"></i> Lifetime statistics</summary>
+        <div class="info-body">
+          <div class="life-grid" id="lifeGrid"></div>
+        </div>
+      </details>
+
+      <details class="info" id="rulesDetails">
+        <summary><i class="fas fa-book" aria-hidden="true"></i> How GOLD LADDER works</summary>
+        <div class="info-body">
+          <ul>
+            <li><strong>Start.</strong> Your stake is taken when you press START CLIMB. You begin at the base (1.00×).</li>
+            <li><strong>Climb.</strong> Each successful step moves you to the next multiplier and raises the risk of the following step.
+                In <strong>AUTO</strong> mode steps resolve automatically on the countdown; in <strong>MANUAL</strong> mode you press CLIMB yourself.
+                You can also press CLIMB early in auto mode.</li>
+            <li><strong>Cash out.</strong> At any point you can take the payout shown on the cash-out button. Cashing out at the base simply refunds your stake.</li>
+            <li><strong>Crash.</strong> If a step fails, the round ends and the stake is lost. Reaching the top step (8.10×) cashes you out automatically.</li>
+            <li><strong>Payout vs profit.</strong> The <em>payout</em> is the gold returned to your balance; the <em>net</em> is payout minus stake.</li>
+            <li><strong>Fairness.</strong> Each step uses its own published success probability. The multipliers are tuned so that every
+                cash-out point returns roughly 92% of the stake in expectation.</li>
+            <li><strong>Interruptions.</strong> If you leave mid-climb, the round is resolved on your return: a climb with no completed
+                steps is refunded, and a climb with completed steps is cashed out at the last reached multiplier.</li>
+            <li><strong>Shortcuts.</strong> <code>Space</code> cashes out, <code>Enter</code> climbs, <code>C</code> clears a focused input.</li>
+          </ul>
+        </div>
+      </details>
+
     </div>
+  </main>
 </div>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
 <script>
-    (() => {
-        // ────────────────────────── CONSTANTS ──────────────────────────
-        const MULTIPLIERS = [1.1, 1.3, 1.6, 2.0, 2.5, 3.1, 3.8, 4.6, 5.5, 6.5];
-        const PAUSE_DURATION = 2000; // ms between steps
-        const MAX_TRANSACTIONS = 30;
-        const MAX_OUTCOMES = 50;
-        const SPARKLE_COUNT = 40;
-        const CONFETTI_DURATION = 2800;
-        const BALANCE_ANIM_DURATION = 400;
+(function () {
+  'use strict';
 
-        // Game state machine
-        const GameState = Object.freeze({
-            IDLE: 'IDLE',
-            ACTIVE: 'ACTIVE',
-            CASHING_OUT: 'CASHING_OUT',
-            CRASHING: 'CRASHING',
-            FINISHED: 'FINISHED'
+  /* ════════════════════════════════════════════════════════════
+     CONSTANTS
+  ════════════════════════════════════════════════════════════ */
+  const STEPS = [
+    { mult: 1.10, success: 0.85 },
+    { mult: 1.30, success: 0.84 },
+    { mult: 1.55, success: 0.83 },
+    { mult: 1.90, success: 0.82 },
+    { mult: 2.35, success: 0.81 },
+    { mult: 2.90, success: 0.80 },
+    { mult: 3.70, success: 0.79 },
+    { mult: 4.75, success: 0.78 },
+    { mult: 6.15, success: 0.77 },
+    { mult: 8.10, success: 0.76 }
+  ];
+  const REACH = (function () {
+    let c = 1;
+    return STEPS.map(function (s) { c *= s.success; return c; });
+  })();
+
+  const AUTO_DELAY = 2000;
+  const MIN_BET = 1;
+  const LS_MODE = 'gold_ladder_mode';
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ════════════════════════════════════════════════════════════
+     SMALL HELPERS
+  ════════════════════════════════════════════════════════════ */
+  const $ = function (id) { return document.getElementById(id); };
+  const round2 = function (v) { return Math.round((v + Number.EPSILON) * 100) / 100; };
+  const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+  const fmt = function (v) {
+    return round2(Number(v) || 0).toLocaleString(undefined, {
+      minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+  };
+  const fmtMult = function (m) { return (Number(m) || 0).toFixed(2) + '×'; };
+  const pct = function (p) { return Math.round(p * 100) + '%'; };
+  const sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+
+  function safeParse(raw, fallback) {
+    if (!raw) return fallback;
+    try {
+      const v = JSON.parse(raw);
+      return (v === null || v === undefined) ? fallback : v;
+    } catch (e) { return fallback; }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     STORAGE
+  ════════════════════════════════════════════════════════════ */
+  const Store = {
+    getUsers: function () { return safeParse(localStorage.getItem('gold_users'), {}); },
+    setUsers: function (u) { try { localStorage.setItem('gold_users', JSON.stringify(u)); } catch (e) {} },
+    getSession: function () { return safeParse(sessionStorage.getItem('gold_current_user'), null); },
+    setSession: function (u) { try { sessionStorage.setItem('gold_current_user', JSON.stringify(u)); } catch (e) {} },
+    clearSession: function () { try { sessionStorage.removeItem('gold_current_user'); } catch (e) {} },
+    getMode: function () { try { return localStorage.getItem(LS_MODE); } catch (e) { return null; } },
+    setMode: function (m) { try { localStorage.setItem(LS_MODE, m); } catch (e) {} },
+    getSound: function () { try { return localStorage.getItem('gold_sound_enabled') !== 'false'; } catch (e) { return true; } },
+    setSound: function (v) { try { localStorage.setItem('gold_sound_enabled', v ? 'true' : 'false'); } catch (e) {} }
+  };
+
+  /* ════════════════════════════════════════════════════════════
+     AUDIO
+  ════════════════════════════════════════════════════════════ */
+  const Audio = {
+    ctx: null,
+    enabled: Store.getSound(),
+    ensure: function () {
+      if (!this.enabled) return null;
+      try {
+        if (!this.ctx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          this.ctx = new Ctx();
+        }
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        return this.ctx;
+      } catch (e) { return null; }
+    },
+    tone: function (opt) {
+      if (!this.enabled) return;
+      const ctx = this.ensure();
+      if (!ctx) return;
+      try {
+        const t = ctx.currentTime;
+        const dur = opt.dur || 0.12;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = opt.type || 'sine';
+        osc.frequency.setValueAtTime(opt.freq || 440, t);
+        if (opt.slideTo) osc.frequency.exponentialRampToValueAtTime(opt.slideTo, t + dur);
+        gain.gain.setValueAtTime(opt.vol || 0.07, t);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur + 0.03);
+      } catch (e) {}
+    },
+    play: function (name, level) {
+      level = level || 0;
+      switch (name) {
+        case 'click': this.tone({ freq: 480, dur: 0.05, vol: 0.03 }); break;
+        case 'start':
+          this.tone({ freq: 440, dur: 0.16, vol: 0.08, slideTo: 720, type: 'triangle' });
+          setTimeout(() => this.tone({ freq: 720, dur: 0.14, vol: 0.06, type: 'triangle' }), 140);
+          break;
+        case 'tick': this.tone({ freq: 340, dur: 0.05, vol: 0.035 }); break;
+        case 'step':
+          this.tone({ freq: 520 + level * 55, dur: 0.1, vol: 0.07, type: 'sine' });
+          setTimeout(() => this.tone({ freq: 780 + level * 55, dur: 0.1, vol: 0.05 }), 55);
+          break;
+        case 'crash':
+          this.tone({ freq: 240, dur: 0.5, vol: 0.1, slideTo: 60, type: 'sawtooth' });
+          break;
+        case 'cashout':
+          [660, 880, 1100].forEach((f, i) => setTimeout(() => this.tone({ freq: f, dur: 0.14, vol: 0.08 }), i * 90));
+          break;
+        case 'top':
+          [660, 880, 1100, 1320, 1760].forEach((f, i) => setTimeout(() => this.tone({ freq: f, dur: 0.18, vol: 0.08 }), i * 85));
+          break;
+        case 'refund': this.tone({ freq: 520, dur: 0.14, vol: 0.06, slideTo: 400 }); break;
+      }
+    }
+  };
+
+  /* ════════════════════════════════════════════════════════════
+     CONFETTI
+  ════════════════════════════════════════════════════════════ */
+  const Confetti = {
+    canvas: null, ctx: null, raf: null, parts: [],
+    init: function () {
+      this.canvas = $('confettiCanvas');
+      this.ctx = this.canvas.getContext('2d');
+    },
+    stop: function () {
+      if (this.raf) { cancelAnimationFrame(this.raf); this.raf = null; }
+      if (this.ctx) this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    },
+    fire: function () {
+      if (reduceMotion || !this.ctx) return;
+      this.stop();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth, h = window.innerHeight;
+      this.canvas.width = w * dpr;
+      this.canvas.height = h * dpr;
+      this.canvas.style.width = w + 'px';
+      this.canvas.style.height = h + 'px';
+      this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#81c784'];
+      const count = clamp(Math.round(w / 6), 80, 220);
+      this.parts = [];
+      for (let i = 0; i < count; i++) {
+        this.parts.push({
+          x: Math.random() * w,
+          y: -30 - Math.random() * 120,
+          size: Math.random() * 7 + 3,
+          vy: Math.random() * 6 + 4,
+          vx: (Math.random() - 0.5) * 6,
+          color: colors[(Math.random() * colors.length) | 0],
+          rot: Math.random() * 360,
+          vr: (Math.random() - 0.5) * 14
         });
-
-        // ──────────────────── UTILITY MODULES ─────────────────────────
-        class StorageService {
-            static getUsers() { return JSON.parse(localStorage.getItem('gold_users') || '{}'); }
-            static setUsers(users) { localStorage.setItem('gold_users', JSON.stringify(users)); }
-            static getSessionUser() { return JSON.parse(sessionStorage.getItem('gold_current_user')); }
-            static setSessionUser(user) { sessionStorage.setItem('gold_current_user', JSON.stringify(user)); }
-            static removeSessionUser() { sessionStorage.removeItem('gold_current_user'); }
-            static getSoundEnabled() { return localStorage.getItem('gold_sound_enabled') !== 'false'; }
-            static setSoundEnabled(enabled) { localStorage.setItem('gold_sound_enabled', enabled); }
+      }
+      const start = performance.now();
+      const self = this;
+      function draw(now) {
+        if (now - start > 2600) { self.stop(); return; }
+        self.ctx.clearRect(0, 0, w, h);
+        for (let i = 0; i < self.parts.length; i++) {
+          const p = self.parts[i];
+          p.y += p.vy;
+          p.x += p.vx;
+          p.rot += p.vr;
+          self.ctx.save();
+          self.ctx.globalAlpha = Math.max(0, 1 - (now - start) / 2600);
+          self.ctx.translate(p.x, p.y);
+          self.ctx.rotate(p.rot * Math.PI / 180);
+          self.ctx.fillStyle = p.color;
+          self.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          self.ctx.restore();
         }
+        self.raf = requestAnimationFrame(draw);
+      }
+      this.raf = requestAnimationFrame(draw);
+    }
+  };
 
-        // ──────────────────── AUDIO CONTROLLER ────────────────────────
-        class AudioController {
-            constructor() {
-                this.audioCtx = null;
-                this.soundEnabled = StorageService.getSoundEnabled();
-            }
+  /* ════════════════════════════════════════════════════════════
+     USER DATA
+  ════════════════════════════════════════════════════════════ */
+  const DEFAULT_LADDER = {
+    climbs: 0, cashouts: 0, crashes: 0, refunds: 0,
+    totalBet: 0, totalWin: 0, bestMultiplier: 1, totalSteps: 0
+  };
+  const DEFAULT_GLOBAL = {
+    totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0,
+    currentStreak: 0, bestStreak: 0, totalWins: 0
+  };
 
-            init() {
-                if (!this.audioCtx && this.soundEnabled) {
-                    try {
-                        this.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                    } catch (e) { /* no audio available */ }
-                }
-            }
+  let user = null;
 
-            play(type) {
-                if (!this.soundEnabled || !this.audioCtx) return;
-                try {
-                    const now = this.audioCtx.currentTime;
-                    const osc = this.audioCtx.createOscillator();
-                    const gain = this.audioCtx.createGain();
-                    osc.connect(gain);
-                    gain.connect(this.audioCtx.destination);
+  function mergeDefaults(target, defaults) {
+    if (!target || typeof target !== 'object' || Array.isArray(target)) {
+      return Object.assign({}, defaults);
+    }
+    for (const k in defaults) {
+      if (!Object.prototype.hasOwnProperty.call(target, k) || target[k] === undefined) {
+        target[k] = defaults[k];
+      }
+    }
+    return target;
+  }
 
-                    switch (type) {
-                        case 'start':
-                            osc.type = 'triangle';
-                            osc.frequency.setValueAtTime(500, now);
-                            osc.frequency.exponentialRampToValueAtTime(800, now + 0.2);
-                            gain.gain.setValueAtTime(0.1, now);
-                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-                            osc.start(now); osc.stop(now + 0.35);
-                            break;
-                        case 'step':
-                            osc.type = 'sine';
-                            osc.frequency.setValueAtTime(660, now);
-                            gain.gain.setValueAtTime(0.07, now);
-                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
-                            osc.start(now); osc.stop(now + 0.12);
-                            break;
-                        case 'cashout':
-                            osc.type = 'sine';
-                            osc.frequency.setValueAtTime(660, now);
-                            osc.frequency.setValueAtTime(880, now + 0.15);
-                            osc.frequency.setValueAtTime(1100, now + 0.3);
-                            gain.gain.setValueAtTime(0.12, now);
-                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
-                            osc.start(now); osc.stop(now + 0.6);
-                            break;
-                        case 'crash':
-                            osc.type = 'sawtooth';
-                            osc.frequency.setValueAtTime(200, now);
-                            osc.frequency.exponentialRampToValueAtTime(60, now + 0.5);
-                            gain.gain.setValueAtTime(0.1, now);
-                            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
-                            osc.start(now); osc.stop(now + 0.7);
-                            break;
-                    }
-                } catch (e) { /* audio play error */ }
-            }
-        }
+  function initUserDefaults(u) {
+    if (!u || typeof u !== 'object') return null;
+    u.globalStats = mergeDefaults(u.globalStats, DEFAULT_GLOBAL);
+    u.ladderStats = mergeDefaults(u.ladderStats, DEFAULT_LADDER);
+    if (!Array.isArray(u.transactions)) u.transactions = [];
+    if (!Array.isArray(u.gameOutcomes)) u.gameOutcomes = [];
+    if (!u.gamePlayCount || typeof u.gamePlayCount !== 'object') u.gamePlayCount = {};
+    u.balance = Number(u.balance);
+    if (!isFinite(u.balance) || u.balance < 0) u.balance = 0;
+    u.balance = round2(u.balance);
+    u.xp = Number(u.xp) || 0;
+    return u;
+  }
 
-        // ──────────────────── CONFETTI MANAGER ────────────────────────
-        class ConfettiManager {
-            constructor(canvasId) {
-                this.canvas = document.getElementById(canvasId);
-                this.ctx = this.canvas.getContext('2d');
-                this.animationFrame = null;
-                this.particles = [];
-                this.colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00'];
-            }
+  async function saveUser() {
+    if (!user) return false;
+    try {
+      const users = Store.getUsers();
+      users[user.username] = user;
+      Store.setUsers(users);
+      const sess = Store.getSession();
+      if (sess) { sess.balance = user.balance; Store.setSession(sess); }
+      return true;
+    } catch (e) {
+      console.error('Save failed', e);
+      return false;
+    }
+  }
 
-            fire() {
-                this.canvas.width = window.innerWidth;
-                this.canvas.height = window.innerHeight;
-                this.particles = [];
-                for (let i = 0; i < 200; i++) {
-                    this.particles.push({
-                        x: Math.random() * this.canvas.width,
-                        y: -30 - Math.random() * 100,
-                        size: Math.random() * 8 + 3,
-                        speedY: Math.random() * 6 + 5,
-                        speedX: (Math.random() - 0.5) * 7,
-                        color: this.colors[Math.floor(Math.random() * this.colors.length)],
-                        rotation: Math.random() * 360,
-                        rotSpeed: (Math.random() - 0.5) * 14,
-                        opacity: 1
-                    });
-                }
-                const start = performance.now();
-                const animate = (now) => {
-                    if (now - start > CONFETTI_DURATION) {
-                        this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                        cancelAnimationFrame(this.animationFrame);
-                        this.animationFrame = null;
-                        return;
-                    }
-                    this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-                    this.particles.forEach(p => {
-                        p.y += p.speedY;
-                        p.x += p.speedX;
-                        p.rotation += p.rotSpeed;
-                        p.opacity = Math.max(0, 1 - (now - start) / CONFETTI_DURATION);
-                        this.ctx.save();
-                        this.ctx.globalAlpha = p.opacity;
-                        this.ctx.translate(p.x, p.y);
-                        this.ctx.rotate(p.rotation * Math.PI / 180);
-                        this.ctx.fillStyle = p.color;
-                        this.ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-                        this.ctx.restore();
-                    });
-                    this.animationFrame = requestAnimationFrame(animate);
-                };
-                this.animationFrame = requestAnimationFrame(animate);
-            }
-        }
+  async function loadUser() {
+    const sess = Store.getSession();
+    if (!sess || !sess.username) { window.location.href = '../../sign-in.html'; return false; }
+    const users = Store.getUsers();
+    const u = users && users[sess.username];
+    if (!u) { Store.clearSession(); window.location.href = '../../sign-in.html'; return false; }
+    user = initUserDefaults(u);
+    if (!user) { Store.clearSession(); window.location.href = '../../sign-in.html'; return false; }
+    return true;
+  }
 
-        // ──────────────────── LADDER RENDERER ─────────────────────────
-        class LadderRenderer {
-            constructor() {
-                this.ladderContainer = document.getElementById('ladderContainer');
-                this.climberIcon = document.getElementById('climberIcon');
-                this.timerFill = document.getElementById('timerFill');
-                this.timerText = document.getElementById('timerText');
-                this.bigMultiDisplay = document.getElementById('bigMultiplierDisplay');
-                this.stepElements = null; // will be NodeList after build
-                this.timerAnimFrame = null;
-            }
+  /* ════════════════════════════════════════════════════════════
+     GAME STATE
+  ════════════════════════════════════════════════════════════ */
+  let state = 'IDLE';           // IDLE | ACTIVE | SETTLING | RESULT
+  let mode = 'auto';            // auto | manual
+  let level = -1;               // -1 = base, 0..9 = reached step index
+  let bet = 0;
+  let outcome = null;           // { kind, mult, payout, net } after settle
+  let sessionProfit = 0;
+  let session = { rounds: 0, cashouts: 0, crashes: 0, refunds: 0, staked: 0, returned: 0, bestMult: 0 };
 
-            build() {
-                this.ladderContainer.innerHTML = '';
-                MULTIPLIERS.forEach((mult, idx) => {
-                    const step = document.createElement('div');
-                    step.className = 'ladder-step';
-                    step.innerHTML = `<span class="multiplier-label">${mult.toFixed(1)}x</span>`;
-                    step.dataset.index = idx;
-                    this.ladderContainer.appendChild(step);
-                });
-                this.stepElements = this.ladderContainer.querySelectorAll('.ladder-step');
-            }
+  let attemptToken = 0;
+  let attemptInFlight = false;
+  let countdownRAF = null;
+  let attemptTimeout = null;
+  let toastTimer = null;
 
-            resetVisuals() {
-                this.stepElements.forEach(s => s.classList.remove('active', 'reached', 'crashed'));
-                this.climberIcon.style.display = 'none';
-                this._stopTimerAnimation();
-                this.timerFill.style.width = '0';
-                this.timerFill.classList.remove('warning', 'danger');
-                this.timerText.textContent = '';
-                this.setMultiplierDisplay(1.0, false);
-            }
+  /* ════════════════════════════════════════════════════════════
+     DOM
+  ════════════════════════════════════════════════════════════ */
+  const headerBalance = $('headerBalance');
+  const balanceTag = $('balanceTag');
+  const ladderArea = $('ladderArea');
+  const ladderContainer = $('ladderContainer');
+  const climber = $('climber');
+  const bigMult = $('bigMultiplier');
+  const potentialPayout = $('potentialPayout');
+  const potentialProfit = $('potentialProfit');
+  const levelDisplay = $('levelDisplay');
+  const nextStepName = $('nextStepName');
+  const riskText = $('riskText');
+  const riskFill = $('riskFill');
+  const timerFill = $('timerFill');
+  const timerText = $('timerText');
 
-            setActiveStep(index) {
-                this.stepElements.forEach((s, i) => {
-                    s.classList.remove('active', 'reached', 'crashed');
-                    if (i < index) s.classList.add('reached');
-                });
-                const activeEl = this.stepElements[index];
-                if (activeEl) {
-                    activeEl.classList.add('active');
-                    this.climberIcon.style.display = 'block';
-                    const stepRect = activeEl.getBoundingClientRect();
-                    const containerRect = this.ladderContainer.getBoundingClientRect();
-                    const top = stepRect.top - containerRect.top + stepRect.height / 2;
-                    this.climberIcon.style.top = (top - 15) + 'px';
-                }
-                this.setMultiplierDisplay(MULTIPLIERS[index]);
-            }
+  const betInput = $('betAmount');
+  const betMinus = $('betMinus');
+  const betPlus = $('betPlus');
+  const halfBetBtn = $('halfBetBtn');
+  const maxBetBtn = $('maxBetBtn');
+  const maxBetLabel = $('maxBetLabel');
+  const betError = $('betError');
+  const presetBtns = Array.prototype.slice.call(document.querySelectorAll('.preset[data-bet]'));
 
-            markCrashed(index) {
-                if (this.stepElements[index]) {
-                    this.stepElements[index].classList.add('crashed');
-                }
-            }
+  const cashBtn = $('cashoutBtn');
+  const climbBtn = $('climbBtn');
+  const mainBtn = $('mainActionBtn');
+  const cashoutSub = $('cashoutSub');
+  const climbSub = $('climbSub');
+  const mainSub = $('mainSub');
 
-            setMultiplierDisplay(multiplier, pulse = true) {
-                const text = multiplier.toFixed(1) + 'x';
-                this.bigMultiDisplay.textContent = text;
-                this.bigMultiDisplay.classList.toggle('high', multiplier >= 3.0);
-                if (pulse) {
-                    this.bigMultiDisplay.classList.add('pulse-scale');
-                    setTimeout(() => this.bigMultiDisplay.classList.remove('pulse-scale'), 300);
-                }
-            }
+  const resultMessage = $('resultMessage');
+  const summaryPanel = $('summaryPanel');
+  const summaryTitle = $('summaryTitle');
+  const sumBet = $('sumBet');
+  const sumLevel = $('sumLevel');
+  const sumMult = $('sumMult');
+  const sumPayout = $('sumPayout');
+  const sumNet = $('sumNet');
 
-            startTimerAnimation() {
-                const startTime = Date.now();
-                const update = () => {
-                    const elapsed = Date.now() - startTime;
-                    const progress = Math.min(elapsed / PAUSE_DURATION, 1);
-                    this.timerFill.style.width = (progress * 100) + '%';
-                    this.timerFill.classList.remove('warning', 'danger');
-                    this.timerText.textContent = ((PAUSE_DURATION - elapsed) / 1000).toFixed(1) + 's';
-                    if (progress > 0.5) this.timerFill.classList.add('warning');
-                    if (progress > 0.8) this.timerFill.classList.add('danger');
-                    if (progress < 1) {
-                        this.timerAnimFrame = requestAnimationFrame(update);
-                    }
-                };
-                this.timerAnimFrame = requestAnimationFrame(update);
-            }
+  const sessionPL = $('sessionPL');
+  const sessionRounds = $('sessionRounds');
+  const sessionWinRate = $('sessionWinRate');
+  const sessionBest = $('sessionBest');
 
-            _stopTimerAnimation() {
-                if (this.timerAnimFrame) {
-                    cancelAnimationFrame(this.timerAnimFrame);
-                    this.timerAnimFrame = null;
-                }
-            }
-        }
+  const modeBtns = Array.prototype.slice.call(document.querySelectorAll('.mode-btn'));
+  const oddsBody = $('oddsBody');
+  const lifeGrid = $('lifeGrid');
 
-        // ──────────────────── USER ACCOUNT MANAGER ────────────────────
-        class UserAccount {
-            constructor() {
-                this.currentUser = null;
-                this.sessionProfit = 0;
-            }
+  let steps = [];
 
-            async load() {
-                const sess = StorageService.getSessionUser();
-                if (!sess) { window.location.href = '../../sign-in.html'; return false; }
-                const users = StorageService.getUsers();
-                let user = users[sess.username];
-                if (!user) { StorageService.removeSessionUser(); window.location.href = '../../sign-in.html'; return false; }
-                this.currentUser = this._initDefaults(user);
-                this._updateDisplayedBalance(true);
-                return true;
-            }
+  /* ════════════════════════════════════════════════════════════
+     BALANCE
+  ════════════════════════════════════════════════════════════ */
+  let displayedBalance = null;
 
-            _initDefaults(user) {
-                const defaults = {
-                    globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0, bestStreak: 0, totalWins: 0 },
-                    transactions: [],
-                    gameOutcomes: [],
-                    gamePlayCount: {},
-                    balance: 0,
-                    xp: 0,
-                    avatar: 'fas fa-crown',
-                    theme: 'theme-gold',
-                    autoTransfer: false,
-                    earnedAchievements: [],
-                    lastInterestDate: null,
-                    lastDailyBonusDate: null,
-                    lastWheelSpinDate: null,
-                    dailyBalanceSnapshots: [],
-                    ladderStats: {
-                        climbs: 0,
-                        wins: 0,
-                        crashes: 0,
-                        totalBet: 0,
-                        totalWin: 0,
-                        bestMultiplier: 1.0
-                    }
-                };
-                for (let [key, val] of Object.entries(defaults)) {
-                    if (user[key] === undefined) user[key] = val;
-                }
-                if (!user.ladderStats) user.ladderStats = { ...defaults.ladderStats };
-                return user;
-            }
+  function refreshBalance(instant) {
+    if (!user) return;
+    const next = round2(user.balance);
+    if (displayedBalance === null || instant || reduceMotion) {
+      headerBalance.textContent = fmt(next);
+    } else if (displayedBalance !== next) {
+      const prev = displayedBalance;
+      const range = next - prev;
+      const start = performance.now();
+      (function step(now) {
+        const p = Math.min((now - start) / 380, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        headerBalance.textContent = fmt(prev + range * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else headerBalance.textContent = fmt(next);
+      })(performance.now());
+      if (next > prev) {
+        balanceTag.classList.add('pulse');
+        setTimeout(function () { balanceTag.classList.remove('pulse'); }, 520);
+      }
+    } else {
+      headerBalance.textContent = fmt(next);
+    }
+    displayedBalance = next;
+    maxBetLabel.textContent = Math.floor(user.balance);
+    if (state === 'IDLE' || state === 'RESULT') validateBet();
+  }
 
-            get balance() { return this.currentUser.balance; }
-            set balance(val) { this.currentUser.balance = val; }
+  /* ════════════════════════════════════════════════════════════
+     BET
+  ════════════════════════════════════════════════════════════ */
+  function parseBet() {
+    const v = parseFloat(betInput.value);
+    if (!isFinite(v)) return 0;
+    return Math.floor(v);
+  }
 
-            async save() {
-                const users = StorageService.getUsers();
-                users[this.currentUser.username] = this.currentUser;
-                StorageService.setUsers(users);
-                const sess = StorageService.getSessionUser();
-                if (sess) {
-                    sess.balance = this.currentUser.balance;
-                    StorageService.setSessionUser(sess);
-                }
-            }
+  function validateBet() {
+    const v = parseBet();
+    let err = '';
+    const max = user ? Math.floor(user.balance) : 0;
+    if (max < MIN_BET) err = 'You need at least ' + MIN_BET + ' GOLD to climb.';
+    else if (v < MIN_BET) err = 'Minimum bet is ' + MIN_BET + ' GOLD.';
+    else if (v > max) err = 'Bet exceeds your balance (' + max + ' GOLD).';
 
-            validateBet(amount) {
-                return amount > 0 && amount <= this.balance;
-            }
+    betError.textContent = err;
+    betInput.classList.toggle('invalid', !!err);
 
-            updateStats() {
-                const s = this.currentUser.ladderStats;
-                document.getElementById('climbsStat').textContent = s.climbs || 0;
-                document.getElementById('bestMultStat').textContent = (s.bestMultiplier || 1.0).toFixed(2) + 'x';
-                const pl = document.getElementById('sessionPL');
-                pl.textContent = (this.sessionProfit >= 0 ? '+' : '') + this.sessionProfit.toFixed(2);
-                pl.style.color = this.sessionProfit >= 0 ? 'var(--success)' : 'var(--danger)';
-            }
+    if (state === 'IDLE' || state === 'RESULT') {
+      mainBtn.disabled = !!err;
+    }
+    return !err;
+  }
 
-            _updateDisplayedBalance(instant = false) {
-                const el = document.getElementById('headerBalance');
-                const prev = parseInt(el.textContent.replace(/,/g, '')) || 0;
-                const next = this.balance;
-                if (prev !== next) {
-                    if (instant) {
-                        el.textContent = next.toLocaleString();
-                    } else {
-                        this._animateNumber(el, prev, next, BALANCE_ANIM_DURATION);
-                    }
-                    if (next > prev) {
-                        const tag = document.getElementById('balanceTag');
-                        tag.classList.add('pulse');
-                        setTimeout(() => tag.classList.remove('pulse'), 500);
-                    }
-                } else {
-                    el.textContent = next.toLocaleString();
-                }
-            }
+  function syncPresets() {
+    const v = parseBet();
+    presetBtns.forEach(function (b) {
+      b.classList.toggle('active', parseInt(b.dataset.bet, 10) === v);
+    });
+  }
 
-            _animateNumber(el, start, end, dur) {
-                if (start === end) { el.textContent = end.toLocaleString(); return; }
-                const range = end - start;
-                const st = performance.now();
-                const step = (now) => {
-                    const p = Math.min((now - st) / dur, 1);
-                    const eased = 1 - Math.pow(1 - p, 3);
-                    el.textContent = Math.floor(start + range * eased).toLocaleString();
-                    if (p < 1) requestAnimationFrame(step);
-                    else el.textContent = end.toLocaleString();
-                };
-                requestAnimationFrame(step);
-            }
+  function onBetChanged() {
+    syncPresets();
+    validateBet();
+    updateMultiplierPanel();
+    renderOddsPayouts();
+    updateMainSub();
+  }
 
-            addTransaction(desc, amount, type) {
-                this.currentUser.transactions.unshift({
-                    desc, amount,
-                    type,
-                    date: new Date().toISOString()
-                });
-                if (this.currentUser.transactions.length > MAX_TRANSACTIONS) this.currentUser.transactions.pop();
-            }
+  function setBet(v) {
+    const max = user ? Math.floor(user.balance) : MIN_BET;
+    let n = Math.floor(v);
+    if (!isFinite(n)) n = MIN_BET;
+    n = clamp(n, MIN_BET, Math.max(MIN_BET, max));
+    betInput.value = n;
+    onBetChanged();
+  }
 
-            addGameOutcome(game, result, profit, multiplier, bet) {
-                this.currentUser.gameOutcomes.unshift({
-                    game,
-                    result,
-                    profit,
-                    multiplier: multiplier || 0,
-                    bet,
-                    date: new Date().toISOString()
-                });
-                if (this.currentUser.gameOutcomes.length > MAX_OUTCOMES) this.currentUser.gameOutcomes.pop();
-            }
+  /* ════════════════════════════════════════════════════════════
+     LADDER RENDER
+  ════════════════════════════════════════════════════════════ */
+  function renderLadder() {
+    ladderContainer.innerHTML = '';
+    steps = [];
+    STEPS.forEach(function (s, i) {
+      const el = document.createElement('div');
+      el.className = 'ladder-step';
+      el.dataset.index = String(i);
+      el.setAttribute('title', 'Step ' + (i + 1) + ' · ' + fmtMult(s.mult) + ' · ' + pct(s.success) + ' step chance · ' + pct(REACH[i]) + ' reach chance');
+      el.innerHTML =
+        '<span class="step-mult">' + fmtMult(s.mult) + '</span>' +
+        '<span class="step-meta">' + pct(REACH[i]) + ' reach</span>' +
+        '<span class="step-check"><i class="fas fa-check" aria-hidden="true"></i></span>' +
+        (i === STEPS.length - 1 ? '<span class="step-crown"><i class="fas fa-crown" aria-hidden="true"></i></span>' : '');
+      ladderContainer.appendChild(el);
+      steps.push(el);
+    });
+  }
 
-            recordGameResult(isWin, multiplier, winAmount, netProfit, betAmount, stepIndex) {
-                const s = this.currentUser.ladderStats;
-                s.climbs = (s.climbs || 0) + 1;
-                s.totalBet = (s.totalBet || 0) + betAmount;
-                if (isWin) {
-                    s.wins = (s.wins || 0) + 1;
-                    s.totalWin = (s.totalWin || 0) + winAmount;
-                    if (multiplier > (s.bestMultiplier || 1)) s.bestMultiplier = multiplier;
-                } else {
-                    s.crashes = (s.crashes || 0) + 1;
-                }
-                const gs = this.currentUser.globalStats;
-                gs.totalWagered += betAmount;
-                gs.totalWon += winAmount;
-                gs.totalGames += 1;
-                if (isWin) {
-                    gs.currentStreak = (gs.currentStreak || 0) + 1;
-                    if (gs.currentStreak > (gs.bestStreak || 0)) gs.bestStreak = gs.currentStreak;
-                    gs.totalWins = (gs.totalWins || 0) + 1;
-                } else {
-                    gs.currentStreak = 0;
-                    gs.totalLosses = (gs.totalLosses || 0) + 1;
-                }
-                this.currentUser.xp = (this.currentUser.xp || 0) + betAmount;
-                this.currentUser.gamePlayCount['ladder'] = (this.currentUser.gamePlayCount['ladder'] || 0) + 1;
-                const desc = `🪜 Ladder | ${isWin ? `Cashed at ${multiplier.toFixed(1)}× (+${winAmount})` : `Crashed at step ${stepIndex + 1} (-${betAmount})`}`;
-                this.addTransaction(desc, netProfit, isWin ? 'game_win' : 'game_loss');
-                this.addGameOutcome('Ladder Gamble', isWin ? 'win' : 'loss', netProfit, multiplier, betAmount);
-            }
-        }
+  function positionClimber() {
+    if (!steps.length) return;
+    const areaRect = ladderArea.getBoundingClientRect();
+    let top;
+    if (level >= 0 && steps[level]) {
+      const r = steps[level].getBoundingClientRect();
+      top = r.top - areaRect.top + r.height / 2;
+    } else {
+      const r = steps[0].getBoundingClientRect();
+      top = r.bottom - areaRect.top + 15;
+    }
+    climber.style.top = top + 'px';
+    climber.style.display = 'block';
+  }
 
-        // ──────────────────── GAME CONTROLLER ──────────────────────────
-        class GameController {
-            constructor(audio, confetti, renderer, account) {
-                this.audio = audio;
-                this.confetti = confetti;
-                this.renderer = renderer;
-                this.account = account;
+  function updateLevelVisuals() {
+    steps.forEach(function (el, i) {
+      el.classList.toggle('reached', i < level);
+      el.classList.toggle('active', i === level);
+    });
+    positionClimber();
+    updateMultiplierPanel();
+    updateRiskPanel();
+  }
 
-                this.state = GameState.IDLE;
-                this.currentStep = -1;
-                this.betAmount = 0;
-                this.stepTimer = null;
+  function resetVisuals() {
+    level = -1;
+    outcome = null;
+    steps.forEach(function (el) {
+      el.classList.remove('reached', 'active', 'crashed', 'pending', 'celebrate');
+    });
+    ladderArea.classList.remove('shake');
+    climber.classList.remove('bounce', 'falling');
+    climber.style.opacity = '';
+    climber.style.display = 'none';
+    stopCountdown();
+    timerFill.style.width = '0%';
+    timerFill.className = 'timer-fill';
+    timerText.textContent = '';
+    updateMultiplierPanel();
+    updateRiskPanel();
+  }
 
-                // Bind DOM events
-                this.mainBtn = document.getElementById('mainActionBtn');
-                this.betInput = document.getElementById('betAmount');
-                this.resultMsg = document.getElementById('resultMessage');
-            }
+  /* ════════════════════════════════════════════════════════════
+     PANELS
+  ════════════════════════════════════════════════════════════ */
+  function updateMultiplierPanel() {
+    let mult, payout, net, label, crashed = false;
 
-            init() {
-                this.renderer.build();
-                this._bindEvents();
-                this.renderer.resetVisuals();
-                this.account.updateStats();
-                this._validateBet();
-            }
+    if (outcome) {
+      mult = outcome.mult;
+      payout = outcome.payout;
+      net = outcome.net;
+      crashed = outcome.kind === 'crash';
+      label = level >= 0 ? 'Step ' + (level + 1) + ' / ' + STEPS.length : 'Base';
+    } else if (state === 'ACTIVE') {
+      mult = level >= 0 ? STEPS[level].mult : 1;
+      payout = round2(bet * mult);
+      net = round2(payout - bet);
+      label = level >= 0 ? 'Step ' + (level + 1) + ' / ' + STEPS.length : 'Base';
+    } else {
+      const b = parseBet();
+      mult = 1;
+      payout = b;
+      net = 0;
+      label = 'Base';
+    }
 
-            _bindEvents() {
-                this.mainBtn.addEventListener('click', (e) => {
-                    this._addRipple(e, this.mainBtn);
-                    if (this.state === GameState.IDLE) {
-                        this._startClimb();
-                    } else if (this.state === GameState.ACTIVE) {
-                        this._cashOut();
-                    }
-                });
+    bigMult.textContent = fmtMult(mult);
+    bigMult.classList.toggle('high', !crashed && mult >= 3);
+    bigMult.classList.toggle('crashed', crashed);
 
-                document.querySelectorAll('.quick-bet').forEach(btn => {
-                    btn.addEventListener('click', () => {
-                        const inp = this.betInput;
-                        if (btn.id === 'halfBetBtn') {
-                            const v = parseFloat(inp.value) || 0;
-                            inp.value = Math.max(1, Math.floor(v / 2));
-                        } else if (btn.id === 'maxBetBtn') {
-                            if (this.account.currentUser) inp.value = Math.floor(this.account.balance);
-                        } else {
-                            const add = parseFloat(btn.dataset.bet);
-                            const val = parseFloat(inp.value) || 0;
-                            let nv = val + add;
-                            if (this.account.currentUser && nv > this.account.balance) nv = this.account.balance;
-                            inp.value = Math.max(1, Math.floor(nv));
-                        }
-                        this._validateBet();
-                    });
-                });
+    potentialPayout.textContent = fmt(payout);
+    potentialProfit.textContent = (net > 0 ? '+' : '') + fmt(net);
+    potentialProfit.className = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+    levelDisplay.textContent = label;
+  }
 
-                this.betInput.addEventListener('input', () => this._validateBet());
+  function pulseBigMultiplier() {
+    if (reduceMotion) return;
+    bigMult.classList.remove('pulse');
+    void bigMult.offsetWidth;
+    bigMult.classList.add('pulse');
+  }
 
-                document.getElementById('soundToggleBtn').addEventListener('click', () => {
-                    this.audio.soundEnabled = !this.audio.soundEnabled;
-                    document.getElementById('soundToggleBtn').innerHTML = this.audio.soundEnabled
-                        ? '<i class="fas fa-volume-up"></i>'
-                        : '<i class="fas fa-volume-mute"></i>';
-                    StorageService.setSoundEnabled(this.audio.soundEnabled);
-                    if (this.audio.soundEnabled) this.audio.init();
-                });
+  function updateRiskPanel() {
+    let idx;
+    if (state === 'ACTIVE') {
+      idx = clamp(level + 1, 0, STEPS.length - 1);
+      nextStepName.textContent = (idx + 1) + ' of ' + STEPS.length;
+    } else {
+      idx = 0;
+      nextStepName.textContent = '1 of ' + STEPS.length;
+    }
+    const s = STEPS[idx];
+    const crash = 1 - s.success;
+    riskText.innerHTML =
+      '<span class="ok">' + pct(s.success) + ' success</span> · ' +
+      '<span class="bad">' + pct(crash) + ' crash</span>';
 
-                document.addEventListener('keydown', (e) => {
-                    if (e.key === ' ' || e.key === 'Spacebar') {
-                        e.preventDefault();
-                        if (this.state === GameState.IDLE) this._startClimb();
-                        else if (this.state === GameState.ACTIVE) this._cashOut();
-                    }
-                });
-            }
+    const width = clamp((crash / 0.30) * 100, 8, 100);
+    riskFill.style.width = width + '%';
+    if (crash <= 0.17) {
+      riskFill.style.background = 'linear-gradient(90deg,#4caf50,#8bc34a)';
+    } else if (crash <= 0.21) {
+      riskFill.style.background = 'linear-gradient(90deg,#ffaa00,#ffc107)';
+    } else {
+      riskFill.style.background = 'linear-gradient(90deg,#ff6b6b,#ff8a65)';
+    }
+  }
 
-            _validateBet() {
-                if (this.state !== GameState.IDLE) return;
-                const bet = Math.floor(parseFloat(this.betInput.value));
-                const valid = bet >= 1 && bet <= this.account.balance;
-                this.betInput.classList.toggle('invalid', bet > 0 && bet > this.account.balance);
-                this.mainBtn.disabled = !valid;
-            }
+  function updateMainSub() {
+    if (state === 'IDLE') {
+      mainSub.textContent = STEPS.length + ' steps · up to ' + fmtMult(STEPS[STEPS.length - 1].mult);
+    } else if (state === 'RESULT') {
+      mainSub.textContent = 'Round complete · review your result';
+    }
+  }
 
-            _addRipple(e, btn) {
-                const ripple = document.createElement('span');
-                ripple.className = 'ripple';
-                const rect = btn.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                ripple.style.width = ripple.style.height = size + 'px';
-                ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
-                ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
-                btn.appendChild(ripple);
-                ripple.addEventListener('animationend', () => ripple.remove());
-            }
+  /* ════════════════════════════════════════════════════════════
+     TIMER / SCHEDULING
+  ════════════════════════════════════════════════════════════ */
+  function stopCountdown() {
+    if (countdownRAF) { cancelAnimationFrame(countdownRAF); countdownRAF = null; }
+    if (attemptTimeout) { clearTimeout(attemptTimeout); attemptTimeout = null; }
+  }
 
-            async _startClimb() {
-                if (this.state !== GameState.IDLE) return;
-                const bet = Math.floor(parseFloat(this.betInput.value));
-                if (!this.account.validateBet(bet)) return;
+  function setTimerIdle(text) {
+    timerFill.style.width = '0%';
+    timerFill.className = 'timer-fill';
+    timerText.textContent = text || '';
+  }
 
-                this.account.balance -= bet;
-                await this.account.save();
-                this.account._updateDisplayedBalance(false);
-                this.betAmount = bet;
-                this.state = GameState.ACTIVE;
-                this.currentStep = 0;
+  function scheduleNext() {
+    stopCountdown();
+    if (state !== 'ACTIVE') return;
 
-                this.mainBtn.textContent = 'CASH OUT (1.1×)';
-                this.mainBtn.className = 'action-btn cashout';
-                this.resultMsg.innerHTML = '<i class="fas fa-running"></i> Climbing... Tap again to cash out!';
-                this.resultMsg.className = 'result-panel';
+    if (mode !== 'auto') {
+      setTimerIdle('Ready — press CLIMB');
+      return;
+    }
 
-                this.renderer.resetVisuals();
-                this.renderer.setActiveStep(0);
-                this.renderer.startTimerAnimation();
-                this.audio.play('start');
+    const start = performance.now();
+    const dur = AUTO_DELAY;
 
-                this.stepTimer = setTimeout(() => this._attemptNextStep(), PAUSE_DURATION);
-            }
+    function tick(now) {
+      if (state !== 'ACTIVE') return;
+      const p = Math.min((now - start) / dur, 1);
+      timerFill.style.width = (p * 100) + '%';
+      timerText.textContent = 'Next step in ' + Math.max(0, ((dur - (now - start)) / 1000)).toFixed(1) + 's';
+      timerFill.classList.toggle('warning', p > 0.55);
+      timerFill.classList.toggle('danger', p > 0.82);
+      if (p < 1) countdownRAF = requestAnimationFrame(tick);
+    }
+    countdownRAF = requestAnimationFrame(tick);
+    attemptTimeout = setTimeout(function () { attempt(); }, dur);
+  }
 
-            _cashOut() {
-                if (this.state !== GameState.ACTIVE || this.currentStep < 0) return;
-                // Prevent multiple cashouts
-                this.state = GameState.CASHING_OUT;
-                this._clearTimers();
+  /* ════════════════════════════════════════════════════════════
+     ATTEMPT / SETTLE
+  ════════════════════════════════════════════════════════════ */
+  async function attempt() {
+    if (state !== 'ACTIVE' || attemptInFlight) return;
+    attemptInFlight = true;
+    const token = ++attemptToken;
+    stopCountdown();
 
-                const mult = MULTIPLIERS[this.currentStep];
-                const winAmount = Math.floor(this.betAmount * mult);
-                const netProfit = winAmount - this.betAmount;
-                this.account.balance += winAmount;
-                this.account.sessionProfit += netProfit;
-                this.account.recordGameResult(true, mult, winAmount, netProfit, this.betAmount, this.currentStep);
-                this.account.save().then(() => {
-                    this.account._updateDisplayedBalance(false);
-                    this.account.updateStats();
-                });
+    const nextIdx = level + 1;
+    if (nextIdx >= STEPS.length) { attemptInFlight = false; return; }
 
-                this._showResult(true, mult, winAmount);
-                this.audio.play('cashout');
-                this.confetti.fire();
-                this._showWinBubble(mult.toFixed(1) + '×');
-                this._finishGame();
-            }
+    const step = STEPS[nextIdx];
+    const el = steps[nextIdx];
+    el.classList.add('pending');
+    Audio.play('tick');
 
-            async _attemptNextStep() {
-                if (this.state !== GameState.ACTIVE) return;
-                const crashProb = Math.min(0.55, (this.currentStep + 1) * 0.06);
-                const crashed = Math.random() < crashProb;
+    if (!reduceMotion) await sleep(240);
+    el.classList.remove('pending');
 
-                if (crashed) {
-                    this.state = GameState.CRASHING;
-                    this._clearTimers();
+    if (token !== attemptToken || state !== 'ACTIVE') { attemptInFlight = false; return; }
 
-                    this.renderer.setActiveStep(this.currentStep);
-                    this.renderer.markCrashed(this.currentStep);
-                    const loss = this.betAmount;
-                    this.account.sessionProfit -= loss;
-                    this.account.recordGameResult(false, 0, 0, -loss, this.betAmount, this.currentStep);
-                    this.account.save().then(() => {
-                        this.account._updateDisplayedBalance(false);
-                        this.account.updateStats();
-                    });
+    const success = Math.random() < step.success;
+    attemptInFlight = false;
 
-                    this.resultMsg.innerHTML = `<i class="fas fa-explosion"></i> Crashed! You lost ${loss} GOLD.`;
-                    this.resultMsg.className = 'result-panel loss';
-                    this.audio.play('crash');
-                    this._finishGame();
-                } else {
-                    this.currentStep++;
-                    this.audio.play('step');
-                    if (this.currentStep >= MULTIPLIERS.length) {
-                        // Reached top
-                        this.state = GameState.CASHING_OUT;
-                        this._clearTimers();
-                        const mult = MULTIPLIERS[MULTIPLIERS.length - 1];
-                        const winAmount = Math.floor(this.betAmount * mult);
-                        const netProfit = winAmount - this.betAmount;
-                        this.account.balance += winAmount;
-                        this.account.sessionProfit += netProfit;
-                        this.account.recordGameResult(true, mult, winAmount, netProfit, this.betAmount, this.currentStep - 1);
-                        this.account.save().then(() => {
-                            this.account._updateDisplayedBalance(false);
-                            this.account.updateStats();
-                        });
+    if (success) {
+      level = nextIdx;
+      if (user.activeLadderGame) { user.activeLadderGame.level = level; saveUser(); }
+      onStepReached(nextIdx);
+    } else {
+      settle('crash');
+    }
+  }
 
-                        this.renderer.setActiveStep(this.currentStep - 1); // highlight top
-                        this.resultMsg.innerHTML = `<i class="fas fa-crown"></i> Reached the top! <strong>${mult.toFixed(1)}×</strong> = +${winAmount} GOLD`;
-                        this.resultMsg.className = 'result-panel win';
-                        this.audio.play('cashout');
-                        this.confetti.fire();
-                        this._showWinBubble(mult.toFixed(1) + '×');
-                        this._finishGame();
-                    } else {
-                        this.renderer.setActiveStep(this.currentStep);
-                        this.mainBtn.textContent = `CASH OUT (${MULTIPLIERS[this.currentStep].toFixed(1)}×)`;
-                        this.renderer.startTimerAnimation();
-                        this.stepTimer = setTimeout(() => this._attemptNextStep(), PAUSE_DURATION);
-                    }
-                }
-            }
+  function onStepReached(idx) {
+    Audio.play('step', idx);
+    updateLevelVisuals();
+    pulseBigMultiplier();
 
-            _showResult(isWin, multiplier, winAmount) {
-                this.resultMsg.innerHTML = isWin
-                    ? `<i class="fas fa-trophy"></i> Cashed out at <strong>${multiplier.toFixed(1)}×</strong>! +${winAmount} GOLD`
-                    : `<i class="fas fa-explosion"></i> Crashed! You lost ${this.betAmount} GOLD.`;
-                this.resultMsg.className = isWin ? 'result-panel win' : 'result-panel loss';
-            }
+    if (!reduceMotion) {
+      climber.classList.remove('bounce');
+      void climber.offsetWidth;
+      climber.classList.add('bounce');
+    }
 
-            _finishGame() {
-                this.state = GameState.FINISHED;
-                this.currentStep = -1;
-                this.mainBtn.textContent = 'START CLIMB';
-                this.mainBtn.className = 'action-btn';
-                this.mainBtn.disabled = false;
-                // After a short delay reset visuals and allow new game
-                setTimeout(() => {
-                    this.renderer.resetVisuals();
-                    this.state = GameState.IDLE;
-                    this._validateBet();
-                }, 2000);
-            }
+    if (idx === STEPS.length - 1) { settle('top'); return; }
 
-            _clearTimers() {
-                clearTimeout(this.stepTimer);
-                this.renderer._stopTimerAnimation();
-            }
+    updateActionUI();
+    scheduleNext();
+  }
 
-            _showWinBubble(text) {
-                const bubble = document.createElement('div');
-                bubble.className = 'win-bubble';
-                bubble.textContent = text;
-                document.body.appendChild(bubble);
-                bubble.addEventListener('animationend', () => bubble.remove());
-            }
-        }
+  function crashVisual() {
+    const idx = clamp(level + 1, 0, STEPS.length - 1);
+    if (steps[idx]) steps[idx].classList.add('crashed');
+    ladderArea.classList.add('shake');
+    climber.style.top = (ladderArea.clientHeight - 6) + 'px';
+    climber.classList.add('falling');
+    Audio.play('crash');
+    setTimeout(function () { ladderArea.classList.remove('shake'); }, 520);
+  }
 
-        // ──────────────────── BACKGROUND SPARKLES ──────────────────────
-        function createSparkles() {
-            const cont = document.getElementById('bgParticles');
-            for (let i = 0; i < SPARKLE_COUNT; i++) {
-                const s = document.createElement('div');
-                s.className = 'sparkle';
-                s.style.left = Math.random() * 100 + '%';
-                s.style.bottom = -(Math.random() * 20 + 5) + '%';
-                s.style.animationDelay = Math.random() * 5 + 's';
-                s.style.animationDuration = (Math.random() * 4 + 3) + 's';
-                cont.appendChild(s);
-            }
-        }
+  function celebrate(kind) {
+    Audio.play(kind === 'top' ? 'top' : 'cashout');
+    if (reduceMotion) return;
 
-        // ──────────────────── INITIALIZATION ──────────────────────────
-        async function initApp() {
-            createSparkles();
-            const account = new UserAccount();
-            if (!(await account.load())) return;
+    if (kind === 'top') {
+      steps.forEach(function (el, i) {
+        setTimeout(function () { el.classList.add('celebrate'); }, i * 55);
+      });
+      Confetti.fire();
+    } else if (outcome && outcome.mult >= 1.9) {
+      Confetti.fire();
+    }
+  }
 
-            const audio = new AudioController();
-            audio.init();
+  function showBubble(text) {
+    if (reduceMotion) return;
+    const b = document.createElement('div');
+    b.className = 'win-bubble';
+    b.textContent = text;
+    document.body.appendChild(b);
+    b.addEventListener('animationend', function () { b.remove(); });
+  }
 
-            const confetti = new ConfettiManager('confettiCanvas');
-            const renderer = new LadderRenderer();
-            const gameCtrl = new GameController(audio, confetti, renderer, account);
-            gameCtrl.init();
+  async function settle(kind) {
+    if (state !== 'ACTIVE') return;
+    state = 'SETTLING';
+    attemptToken++;
+    attemptInFlight = false;
+    stopCountdown();
+    updateActionUI();
 
-            // update sound button icon
-            const soundBtn = document.getElementById('soundToggleBtn');
-            soundBtn.innerHTML = audio.soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-        }
+    let payout = 0, mult = 0;
+    if (kind === 'cashout' || kind === 'top') {
+      mult = STEPS[level].mult;
+      payout = round2(bet * mult);
+    } else if (kind === 'refund') {
+      mult = 1;
+      payout = bet;
+    }
 
-        initApp();
-    })();
+    if (kind === 'crash') {
+      crashVisual();
+      await sleep(reduceMotion ? 0 : 700);
+    } else {
+      celebrate(kind);
+      if (!reduceMotion) showBubble('+' + fmt(round2(payout - bet)));
+    }
+
+    const net = round2(payout - bet);
+    user.balance = round2(user.balance + payout);
+    sessionProfit = round2(sessionProfit + net);
+
+    recordRound(kind, payout, mult);
+    user.activeLadderGame = null;
+
+    outcome = { kind: kind, mult: mult, payout: payout, net: net };
+    await saveUser();
+
+    refreshBalance();
+    updateMultiplierPanel();
+    renderSummary(kind, payout, net, mult);
+    renderSessionStats();
+    renderLifetimeStats();
+    renderOddsPayouts();
+
+    state = 'RESULT';
+    updateActionUI();
+    Audio.ensure();
+  }
+
+  function recordRound(kind, payout, mult) {
+    const s = user.ladderStats;
+    s.totalBet = round2(s.totalBet + bet);
+
+    if (kind === 'crash') {
+      s.crashes++;
+      s.climbs++;
+    } else if (kind === 'refund') {
+      s.refunds++;
+    } else {
+      s.cashouts++;
+      s.climbs++;
+      s.totalWin = round2(s.totalWin + payout);
+      if (mult > s.bestMultiplier) s.bestMultiplier = mult;
+    }
+    s.totalSteps += Math.max(0, level + 1);
+
+    const gs = user.globalStats;
+    gs.totalGames++;
+    gs.totalWagered = round2(gs.totalWagered + bet);
+    gs.totalWon = round2(gs.totalWon + payout);
+
+    const net = round2(payout - bet);
+    if (net > 0) {
+      gs.currentStreak = (gs.currentStreak || 0) + 1;
+      if (gs.currentStreak > (gs.bestStreak || 0)) gs.bestStreak = gs.currentStreak;
+      gs.totalWins = (gs.totalWins || 0) + 1;
+    } else if (net < 0) {
+      gs.currentStreak = 0;
+      gs.totalLosses = (gs.totalLosses || 0) + 1;
+    }
+
+    user.xp = (Number(user.xp) || 0) + bet;
+    user.gamePlayCount['ladder'] = (user.gamePlayCount['ladder'] || 0) + 1;
+
+    let desc;
+    if (kind === 'crash') desc = '🪜 Ladder | Crashed at step ' + (level + 2) + ' (-' + fmt(bet) + ')';
+    else if (kind === 'refund') desc = '🪜 Ladder | Climb cancelled, bet refunded';
+    else desc = '🪜 Ladder | Cashed out at ' + fmtMult(mult) + ' (+' + fmt(net) + ')';
+
+    user.transactions.unshift({
+      desc: desc,
+      amount: net,
+      type: net > 0 ? 'game_win' : (net < 0 ? 'game_loss' : 'game_push'),
+      date: new Date().toISOString()
+    });
+    if (user.transactions.length > 30) user.transactions.length = 30;
+
+    user.gameOutcomes.unshift({
+      game: 'Ladder',
+      result: net > 0 ? 'win' : (net < 0 ? 'loss' : 'push'),
+      profit: net,
+      multiplier: mult,
+      bet: bet,
+      win: payout,
+      level: level,
+      kind: kind,
+      date: new Date().toISOString()
+    });
+    if (user.gameOutcomes.length > 50) user.gameOutcomes.length = 50;
+
+    /* session stats */
+    session.rounds++;
+    if (kind === 'crash') session.crashes++;
+    else if (kind === 'refund') session.refunds++;
+    else session.cashouts++;
+    session.staked = round2(session.staked + bet);
+    session.returned = round2(session.returned + payout);
+    if (mult > session.bestMult) session.bestMult = mult;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     RESULT UI
+  ════════════════════════════════════════════════════════════ */
+  function setResult(html, cls) {
+    resultMessage.innerHTML = html;
+    resultMessage.className = 'result-panel ' + (cls || 'neutral');
+  }
+
+  function renderSummary(kind, payout, net, mult) {
+    summaryPanel.hidden = false;
+    summaryPanel.className = 'summary ' + (kind === 'crash' ? 'is-loss' : (net > 0 ? 'is-win' : 'is-push'));
+
+    let title;
+    if (kind === 'crash') title = '💥 Crashed';
+    else if (kind === 'top') title = '👑 Reached the top';
+    else if (kind === 'refund') title = '↩️ Climb cancelled';
+    else title = '🏆 Cashed out';
+
+    summaryTitle.textContent = title;
+    sumBet.textContent = fmt(bet) + ' GOLD';
+    sumLevel.textContent = level >= 0 ? 'Step ' + (level + 1) + ' / ' + STEPS.length : 'Base';
+    sumMult.textContent = kind === 'crash' ? '—' : fmtMult(mult);
+    sumPayout.textContent = fmt(payout) + ' GOLD';
+    sumNet.textContent = (net >= 0 ? '+' : '') + fmt(net) + ' GOLD';
+    sumNet.className = net > 0 ? 'pos' : (net < 0 ? 'neg' : '');
+
+    if (kind === 'crash') {
+      setResult('💥 Crashed at step ' + (level + 2) + ' — lost <strong>' + fmt(bet) + '</strong> GOLD.', 'loss');
+    } else if (kind === 'top') {
+      setResult('👑 Reached the top at <strong>' + fmtMult(mult) + '</strong> — payout <strong>' + fmt(payout) + '</strong> GOLD.', 'win');
+    } else if (kind === 'refund') {
+      setResult('↩️ Climb cancelled — your <strong>' + fmt(bet) + '</strong> GOLD stake was returned.', 'push');
+    } else {
+      setResult('🏆 Cashed out at <strong>' + fmtMult(mult) + '</strong> — payout <strong>' + fmt(payout) + '</strong> GOLD (' + (net >= 0 ? '+' : '') + fmt(net) + ').', 'win');
+    }
+  }
+
+  function renderSessionStats() {
+    sessionPL.textContent = (sessionProfit >= 0 ? '+' : '') + fmt(sessionProfit);
+    sessionPL.className = sessionProfit > 0 ? 'pos' : (sessionProfit < 0 ? 'neg' : '');
+    sessionRounds.textContent = session.rounds;
+    const decided = session.cashouts + session.crashes;
+    sessionWinRate.textContent = decided > 0 ? Math.round((session.cashouts / decided) * 100) + '%' : '—';
+    sessionBest.textContent = session.bestMult > 0 ? fmtMult(session.bestMult) : '—';
+  }
+
+  function renderLifetimeStats() {
+    const s = user.ladderStats;
+    const decided = s.cashouts + s.crashes;
+    const winRate = decided > 0 ? Math.round((s.cashouts / decided) * 100) + '%' : '—';
+    const net = round2(s.totalWin - s.totalBet);
+    const items = [
+      { k: 'Climbs', v: s.climbs },
+      { k: 'Cashouts', v: s.cashouts },
+      { k: 'Crashes', v: s.crashes },
+      { k: 'Refunds', v: s.refunds },
+      { k: 'Win rate', v: winRate },
+      { k: 'Best multiplier', v: fmtMult(s.bestMultiplier) },
+      { k: 'Steps climbed', v: s.totalSteps },
+      { k: 'Total wagered', v: fmt(s.totalBet) },
+      { k: 'Total returned', v: fmt(s.totalWin) },
+      { k: 'Net lifetime', v: (net >= 0 ? '+' : '') + fmt(net) }
+    ];
+    lifeGrid.innerHTML = items.map(function (i) {
+      return '<div class="life-item"><span>' + i.k + '</span><strong>' + i.v + '</strong></div>';
+    }).join('');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     ODDS TABLE
+  ════════════════════════════════════════════════════════════ */
+  function buildOddsTable() {
+    const head = '<div class="odds-row head"><span>Step</span><span>Multiplier</span><span>Step chance</span><span>Reach</span><span class="o-pay">Payout</span></div>';
+    const rows = STEPS.map(function (s, i) {
+      return '<div class="odds-row">' +
+        '<span class="o-step">' + (i + 1) + '</span>' +
+        '<span class="o-mult">' + fmtMult(s.mult) + '</span>' +
+        '<span class="o-chance">' + pct(s.success) + '</span>' +
+        '<span class="o-reach">' + pct(REACH[i]) + '</span>' +
+        '<span class="o-pay" data-i="' + i + '">—</span>' +
+      '</div>';
+    }).join('');
+    oddsBody.innerHTML = head + rows;
+  }
+
+  function renderOddsPayouts() {
+    const b = (state === 'ACTIVE' || state === 'RESULT') ? bet : parseBet();
+    const cells = oddsBody.querySelectorAll('.o-pay[data-i]');
+    Array.prototype.forEach.call(cells, function (c) {
+      const i = parseInt(c.dataset.i, 10);
+      c.textContent = fmt(round2(b * STEPS[i].mult));
+    });
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     ACTION UI
+  ════════════════════════════════════════════════════════════ */
+  function updateActionUI() {
+    const busy = state === 'SETTLING';
+    const active = state === 'ACTIVE';
+
+    mainBtn.hidden = !(state === 'IDLE' || state === 'RESULT');
+    climbBtn.hidden = !active;
+    cashBtn.hidden = !active;
+
+    mainBtn.disabled = busy;
+    climbBtn.disabled = busy;
+    cashBtn.disabled = busy;
+
+    const lockBet = active || busy;
+    betInput.disabled = lockBet;
+    betMinus.disabled = lockBet;
+    betPlus.disabled = lockBet;
+    halfBetBtn.disabled = lockBet;
+    maxBetBtn.disabled = lockBet;
+    presetBtns.forEach(function (b) { b.disabled = lockBet; });
+    modeBtns.forEach(function (b) { b.disabled = busy; });
+
+    if (active) {
+      const nextIdx = level + 1;
+      if (nextIdx < STEPS.length) {
+        climbSub.textContent = fmtMult(STEPS[nextIdx].mult) + ' · ' + pct(STEPS[nextIdx].success) + ' success';
+      } else {
+        climbSub.textContent = 'Top of the ladder';
+      }
+      const mult = level >= 0 ? STEPS[level].mult : 1;
+      const payout = round2(bet * mult);
+      cashoutSub.textContent = fmt(payout) + ' GOLD' + (level < 0 ? ' · refund' : '');
+    }
+
+    updateMainSub();
+
+    if (state === 'IDLE' || state === 'RESULT') validateBet();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     GAME FLOW
+  ════════════════════════════════════════════════════════════ */
+  async function startClimb() {
+    if (state !== 'IDLE' && state !== 'RESULT') return;
+    if (!validateBet()) return;
+
+    Audio.ensure();
+    const b = parseBet();
+    state = 'SETTLING';
+    updateActionUI();
+
+    bet = b;
+    user.balance = round2(user.balance - bet);
+    user.activeLadderGame = { bet: bet, level: -1, startedAt: Date.now() };
+
+    summaryPanel.hidden = true;
+    resetVisuals();
+    setResult('Climbing… press <strong>CASH OUT</strong> any time.', 'neutral');
+
+    await saveUser();
+    refreshBalance();
+
+    state = 'ACTIVE';
+    level = -1;
+    updateActionUI();
+    updateLevelVisuals();
+    Audio.play('start');
+    scheduleNext();
+  }
+
+  function doCashout() {
+    if (state !== 'ACTIVE') return;
+    settle(level < 0 ? 'refund' : 'cashout');
+  }
+
+  function doClimb() {
+    if (state !== 'ACTIVE') return;
+    attempt();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     MODE
+  ════════════════════════════════════════════════════════════ */
+  function applyModeUI() {
+    modeBtns.forEach(function (b) {
+      const on = b.dataset.mode === mode;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function setMode(m) {
+    if (m !== 'auto' && m !== 'manual') return;
+    mode = m;
+    Store.setMode(m);
+    applyModeUI();
+    if (state === 'ACTIVE') scheduleNext();
+    updateActionUI();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     TOAST
+  ════════════════════════════════════════════════════════════ */
+  function toast(msg, isError) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.toggle('err', !!isError);
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2800);
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     INTERRUPTED GAME RESOLUTION
+  ════════════════════════════════════════════════════════════ */
+  async function resolveInterrupted() {
+    const g = user.activeLadderGame;
+    if (!g || typeof g !== 'object') return;
+
+    const b = Number(g.bet);
+    const lvl = Number(g.level);
+    user.activeLadderGame = null;
+
+    if (!isFinite(b) || b <= 0) { await saveUser(); return; }
+
+    if (!isFinite(lvl) || lvl < 0) {
+      user.balance = round2(user.balance + b);
+      const s = user.ladderStats;
+      s.refunds++;
+      s.totalBet = round2(s.totalBet + b);
+      const gs = user.globalStats;
+      gs.totalGames++;
+      gs.totalWagered = round2(gs.totalWagered + b);
+      user.transactions.unshift({
+        desc: '🪜 Ladder | Interrupted climb refunded',
+        amount: 0, type: 'game_push', date: new Date().toISOString()
+      });
+      if (user.transactions.length > 30) user.transactions.length = 30;
+      toast('Your interrupted climb was cancelled and the stake refunded.');
+    } else {
+      const safeLevel = clamp(Math.floor(lvl), 0, STEPS.length - 1);
+      const mult = STEPS[safeLevel].mult;
+      const payout = round2(b * mult);
+      user.balance = round2(user.balance + payout);
+
+      const s = user.ladderStats;
+      s.cashouts++;
+      s.climbs++;
+      s.totalBet = round2(s.totalBet + b);
+      s.totalWin = round2(s.totalWin + payout);
+      if (mult > s.bestMultiplier) s.bestMultiplier = mult;
+
+      const gs = user.globalStats;
+      gs.totalGames++;
+      gs.totalWagered = round2(gs.totalWagered + b);
+      gs.totalWon = round2(gs.totalWon + payout);
+      if (payout - b > 0) gs.totalWins = (gs.totalWins || 0) + 1;
+
+      user.transactions.unshift({
+        desc: '🪜 Ladder | Interrupted climb cashed out at ' + fmtMult(mult),
+        amount: round2(payout - b), type: 'game_win', date: new Date().toISOString()
+      });
+      if (user.transactions.length > 30) user.transactions.length = 30;
+
+      toast('Your interrupted climb was cashed out at ' + fmtMult(mult) + '.');
+    }
+    await saveUser();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     EVENTS
+  ════════════════════════════════════════════════════════════ */
+  function bindEvents() {
+    mainBtn.addEventListener('click', function (e) {
+      ripple(e, mainBtn);
+      Audio.play('click');
+      startClimb();
+    });
+
+    climbBtn.addEventListener('click', function (e) {
+      ripple(e, climbBtn);
+      doClimb();
+    });
+
+    cashBtn.addEventListener('click', function (e) {
+      ripple(e, cashBtn);
+      doCashout();
+    });
+
+    betInput.addEventListener('input', function () {
+      onBetChanged();
+    });
+
+    betInput.addEventListener('blur', function () {
+      setBet(parseBet());
+    });
+
+    betInput.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); betInput.blur(); }
+    });
+
+    betMinus.addEventListener('click', function () { setBet(parseBet() - 5); });
+    betPlus.addEventListener('click', function () { setBet(parseBet() + 5); });
+
+    presetBtns.forEach(function (b) {
+      b.addEventListener('click', function (e) {
+        ripple(e, b);
+        setBet(parseInt(b.dataset.bet, 10));
+      });
+    });
+
+    halfBetBtn.addEventListener('click', function () {
+      setBet(Math.max(MIN_BET, Math.floor(parseBet() / 2)));
+    });
+
+    maxBetBtn.addEventListener('click', function () {
+      if (!user) return;
+      setBet(Math.floor(user.balance));
+    });
+
+    modeBtns.forEach(function (b) {
+      b.addEventListener('click', function () { setMode(b.dataset.mode); });
+    });
+
+    $('soundToggleBtn').addEventListener('click', function () {
+      Audio.enabled = !Audio.enabled;
+      Store.setSound(Audio.enabled);
+      this.innerHTML = Audio.enabled
+        ? '<i class="fas fa-volume-up" aria-hidden="true"></i>'
+        : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
+      this.setAttribute('aria-pressed', Audio.enabled ? 'true' : 'false');
+      this.setAttribute('aria-label', Audio.enabled ? 'Sound enabled' : 'Sound disabled');
+      if (Audio.enabled) { Audio.ensure(); Audio.play('click'); }
+    });
+
+    $('infoBtn').addEventListener('click', function () {
+      const d = $('rulesDetails');
+      d.open = true;
+      d.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      const t = e.target;
+      const tag = t && t.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+          tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A' ||
+          (t && t.isContentEditable)) return;
+
+      if (e.code === 'Space' || e.key === ' ') {
+        if (state === 'ACTIVE') { e.preventDefault(); doCashout(); }
+        else if (state === 'IDLE' || state === 'RESULT') { e.preventDefault(); startClimb(); }
+      } else if (e.key === 'Enter') {
+        if (state === 'ACTIVE') { e.preventDefault(); doClimb(); }
+        else if (state === 'IDLE' || state === 'RESULT') { e.preventDefault(); startClimb(); }
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (level >= 0 || state === 'ACTIVE') positionClimber();
+    });
+  }
+
+  function ripple(e, btn) {
+    if (reduceMotion) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const r = document.createElement('span');
+    r.className = 'ripple';
+    r.style.width = r.style.height = size + 'px';
+    r.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    r.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    btn.appendChild(r);
+    r.addEventListener('animationend', function () { r.remove(); });
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     SPARKLES
+  ════════════════════════════════════════════════════════════ */
+  function createSparkles() {
+    if (reduceMotion) return;
+    const cont = $('bgParticles');
+    const count = window.innerWidth <= 760 ? 16 : 30;
+    for (let i = 0; i < count; i++) {
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = (Math.random() * 100) + '%';
+      s.style.bottom = -(Math.random() * 20 + 5) + '%';
+      s.style.animationDelay = (Math.random() * 5) + 's';
+      s.style.animationDuration = (Math.random() * 4 + 3.5) + 's';
+      cont.appendChild(s);
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     INIT
+  ════════════════════════════════════════════════════════════ */
+  async function init() {
+    createSparkles();
+    Confetti.init();
+
+    if (!(await loadUser())) return;
+
+    await resolveInterrupted();
+
+    renderLadder();
+    buildOddsTable();
+
+    mode = Store.getMode() === 'manual' ? 'manual' : 'auto';
+    applyModeUI();
+
+    Audio.enabled = Store.getSound();
+    const soundBtn = $('soundToggleBtn');
+    soundBtn.innerHTML = Audio.enabled
+      ? '<i class="fas fa-volume-up" aria-hidden="true"></i>'
+      : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
+    soundBtn.setAttribute('aria-pressed', Audio.enabled ? 'true' : 'false');
+    soundBtn.setAttribute('aria-label', Audio.enabled ? 'Sound enabled' : 'Sound disabled');
+
+    bindEvents();
+
+    /* sensible starting bet */
+    const max = Math.floor(user.balance);
+    betInput.value = max >= 25 ? 25 : Math.max(MIN_BET, max);
+
+    refreshBalance(true);
+    resetVisuals();
+    updateActionUI();
+    syncPresets();
+    renderSessionStats();
+    renderLifetimeStats();
+    renderOddsPayouts();
+    updateRiskPanel();
+    onBetChanged();
+
+    if (user.activeLadderGame === null && max < MIN_BET) {
+      setResult('You need at least ' + MIN_BET + ' GOLD to climb.', 'loss');
+    }
+  }
+
+  init();
+})();
 </script>
 </body>
 </html>

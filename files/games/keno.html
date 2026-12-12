@@ -1,1379 +1,1832 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>GOLD KENO | Pick a card any card, lower the chances higher the reward.</title>
-    <link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --gold: #ffd966;
-            --gold-bright: #ffe484;
-            --gold-deep: #f5b042;
-            --bg-deep: #0a0908;
-            --card-bg: rgba(20, 18, 16, 0.75);
-            --border-gold: rgba(255, 217, 102, 0.4);
-            --shadow-gold: 0 0 30px rgba(255, 217, 102, 0.2);
-            --radius-lg: 2rem;
-            --radius-md: 1.5rem;
-            --radius-full: 60px;
-            --transition-fast: 0.15s ease-out;
-            --transition-smooth: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-        }
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 20% 30%, #0c0b0a 0%, #030202 100%);
-            color: #f5f0e6;
-            min-height: 100vh;
-            display: flex;
-            justify-content: center;
-            align-items: flex-start;
-            padding: 1.5rem;
-            position: relative;
-            overflow-x: hidden;
-        }
-        .particles-container {
-            position: fixed;
-            inset: 0;
-            pointer-events: none;
-            z-index: 0;
-        }
-        .particle {
-            position: absolute;
-            background: var(--gold);
-            border-radius: 50%;
-            opacity: 0;
-            animation: floatUp 7s infinite ease-in;
-        }
-        @keyframes floatUp {
-            0% {
-                transform: translateY(100vh) scale(0);
-                opacity: 0;
-            }
-            15% {
-                opacity: 0.5;
-                transform: scale(1);
-            }
-            50% {
-                transform: translateY(30vh) scale(0.6);
-                opacity: 0.2;
-            }
-            100% {
-                transform: translateY(-20vh) scale(0);
-                opacity: 0;
-            }
-        }
-        .game-container {
-            max-width: 950px;
-            width: 100%;
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            position: relative;
-            z-index: 1;
-        }
-        .top-nav {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            background: rgba(15, 13, 11, 0.85);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border-radius: var(--radius-full);
-            padding: 0.65rem 1.8rem;
-            border: 1px solid var(--border-gold);
-            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-            animation: slideDown 0.6s var(--transition-bounce);
-            flex-wrap: wrap;
-            gap: 0.6rem;
-        }
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .back-home {
-            text-decoration: none;
-            color: var(--gold);
-            font-weight: 600;
-            background: rgba(255, 217, 102, 0.12);
-            padding: 0.45rem 1.2rem;
-            border-radius: 40px;
-            transition: all 0.3s;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            white-space: nowrap;
-        }
-        .back-home:hover {
-            background: rgba(255, 217, 102, 0.22);
-            transform: translateX(-3px);
-        }
-        .balance-tag {
-            background: rgba(31, 28, 24, 0.9);
-            padding: 0.35rem 1.2rem;
-            border-radius: 40px;
-            font-weight: 700;
-            border: 1px solid rgba(255, 217, 102, 0.4);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            transition: box-shadow 0.3s;
-            white-space: nowrap;
-        }
-        .balance-tag.pulse {
-            animation: balancePulse 0.5s ease-out;
-        }
-        @keyframes balancePulse {
-            0% {
-                box-shadow: 0 0 0 0 rgba(255, 217, 102, 0.5);
-            }
-            100% {
-                box-shadow: 0 0 0 20px rgba(255, 217, 102, 0);
-            }
-        }
-        .sound-btn {
-            background: none;
-            border: none;
-            font-size: 1.4rem;
-            cursor: pointer;
-            color: var(--gold-bright);
-            transition: transform 0.2s;
-            padding: 0.3rem;
-        }
-        .sound-btn:hover {
-            transform: scale(1.1);
-        }
-        .main-card {
-            background: linear-gradient(145deg, rgba(25, 22, 19, 0.95) 0%, rgba(12, 10, 8, 0.98) 100%);
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border-radius: var(--radius-lg);
-            padding: 1.5rem 1.6rem;
-            border: 1px solid var(--border-gold);
-            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.6), var(--shadow-gold);
-            animation: fadeInUp 0.5s ease-out;
-        }
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
-        .slider-section {
-            background: rgba(0, 0, 0, 0.35);
-            border-radius: 1.8rem;
-            padding: 1.2rem 1.5rem;
-            margin-bottom: 1rem;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        .slider-section label {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-weight: 600;
-            color: var(--gold-bright);
-            margin-bottom: 0.5rem;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-        .slider-section input[type="range"] {
-            -webkit-appearance: none;
-            appearance: none;
-            width: 100%;
-            height: 10px;
-            border-radius: 10px;
-            background: linear-gradient(90deg, #3a3324, #ffd966);
-            outline: none;
-            cursor: pointer;
-            margin: 0.5rem 0;
-        }
-        .slider-section input[type="range"]::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 36px;
-            height: 36px;
-            border-radius: 50%;
-            background: var(--gold-bright);
-            border: 3px solid #1a1712;
-            cursor: pointer;
-            box-shadow: 0 0 16px rgba(255, 217, 102, 0.5);
-            transition: 0.2s;
-        }
-        .slider-section input[type="range"]::-webkit-slider-thumb:hover {
-            transform: scale(1.1);
-            box-shadow: 0 0 24px rgba(255, 217, 102, 0.7);
-        }
-        .pool-info {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.8rem;
-            justify-content: center;
-            font-size: 0.85rem;
-            color: #bfb6a4;
-            margin-top: 0.4rem;
-        }
-        .pool-info span {
-            background: rgba(255, 217, 102, 0.08);
-            padding: 0.3rem 0.9rem;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 217, 102, 0.18);
-            white-space: nowrap;
-        }
-        .pool-info strong {
-            color: var(--gold-bright);
-        }
-        .actions-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.6rem;
-            align-items: center;
-            justify-content: center;
-            margin: 0.8rem 0;
-        }
-        .btn {
-            border: none;
-            border-radius: var(--radius-full);
-            font-weight: 700;
-            cursor: pointer;
-            transition: all 0.15s;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.4rem;
-            padding: 0.55rem 1.2rem;
-            font-size: 0.9rem;
-            position: relative;
-            overflow: hidden;
-            white-space: nowrap;
-            font-family: 'Inter', sans-serif;
-        }
-        .btn:active {
-            transform: translateY(2px);
-            box-shadow: none !important;
-        }
-        .btn-outline {
-            background: rgba(255, 217, 102, 0.1);
-            border: 1px solid var(--border-gold);
-            color: var(--gold);
-        }
-        .btn-outline:hover {
-            background: rgba(255, 217, 102, 0.2);
-            transform: translateY(-2px);
-        }
-        .btn-accent {
-            background: rgba(255, 150, 80, 0.2);
-            border: 1px solid rgba(255, 150, 80, 0.5);
-            color: #ffb88c;
-        }
-        .btn-accent:hover {
-            background: rgba(255, 150, 80, 0.35);
-            transform: translateY(-2px);
-        }
-        .btn-spin {
-            background: linear-gradient(135deg, #f5b042, #ffd966);
-            color: #1a150e;
-            box-shadow: 0 4px 0 #a05f15;
-            font-size: 1.1rem;
-            letter-spacing: 0.5px;
-            padding: 0.7rem 2rem;
-            font-weight: 800;
-        }
-        .btn-spin:hover {
-            box-shadow: 0 6px 18px rgba(255, 217, 102, 0.45);
-            transform: translateY(-2px);
-        }
-        .btn:disabled {
-            opacity: 0.5;
-            cursor: not-allowed;
-            transform: none;
-            box-shadow: none;
-            pointer-events: none;
-        }
-        .ripple {
-            position: absolute;
-            border-radius: 50%;
-            background: rgba(255, 255, 255, 0.4);
-            transform: scale(0);
-            animation: rippleEffect 0.6s ease-out;
-            pointer-events: none;
-        }
-        @keyframes rippleEffect {
-            to {
-                transform: scale(4);
-                opacity: 0;
-            }
-        }
-        .keno-grid-container {
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 1.5rem;
-            padding: 1rem;
-            max-height: 420px;
-            overflow-y: auto;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-            margin: 0.8rem 0;
-            position: relative;
-        }
-        .keno-grid {
-            display: grid;
-            gap: 3px;
-            justify-content: center;
-        }
-        .keno-cell {
-            aspect-ratio: 1 / 1;
-            min-width: 26px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 6px;
-            font-size: 0.7rem;
-            font-weight: 600;
-            cursor: pointer;
-            background: rgba(40, 36, 30, 0.7);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            color: #b0a898;
-            transition: all 0.12s;
-            user-select: none;
-            position: relative;
-        }
-        .keno-cell:hover {
-            background: rgba(255, 217, 102, 0.2);
-            border-color: rgba(255, 217, 102, 0.4);
-            color: #fff;
-            transform: scale(1.08);
-            z-index: 2;
-        }
-        .keno-cell.selected {
-            background: linear-gradient(135deg, #c98d20, #e6b840);
-            border-color: #ffd966;
-            color: #1a150e;
-            font-weight: 800;
-            box-shadow: 0 0 10px rgba(255, 217, 102, 0.4);
-            animation: selectedPop 0.25s var(--transition-bounce);
-        }
-        @keyframes selectedPop {
-            0% {
-                transform: scale(0.7);
-            }
-            60% {
-                transform: scale(1.12);
-            }
-            100% {
-                transform: scale(1);
-            }
-        }
-        .keno-cell.matched {
-            background: linear-gradient(135deg, #2e7d32, #4caf50) !important;
-            border-color: #81c784 !important;
-            color: #fff !important;
-            box-shadow: 0 0 18px rgba(76, 175, 80, 0.6) !important;
-            animation: matchGlow 0.6s ease-in-out;
-            font-weight: 800;
-        }
-        @keyframes matchGlow {
-            0%,
-            100% {
-                box-shadow: 0 0 18px rgba(76, 175, 80, 0.6);
-            }
-            50% {
-                box-shadow: 0 0 32px rgba(76, 175, 80, 1);
-            }
-        }
-        .keno-cell.drawn-not-matched {
-            background: rgba(60, 50, 30, 0.6);
-            border-color: rgba(255, 217, 102, 0.2);
-            color: #8a8060;
-        }
-        .keno-cell.ghost {
-            opacity: 0.35;
-            pointer-events: none;
-        }
-        .bet-group {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            background: rgba(0, 0, 0, 0.4);
-            border-radius: 60px;
-            padding: 0.3rem 0.3rem 0.3rem 1.1rem;
-            border: 1px solid rgba(255, 217, 102, 0.3);
-        }
-        .bet-input {
-            background: #0f0d0b;
-            border: 2px solid var(--gold);
-            border-radius: 40px;
-            padding: 0.5rem 0.7rem;
-            width: 100px;
-            text-align: center;
-            font-weight: bold;
-            color: var(--gold-bright);
-            font-size: 0.95rem;
-            outline: none;
-            transition: 0.2s;
-            font-family: 'Inter', sans-serif;
-        }
-        .bet-input:focus {
-            box-shadow: 0 0 0 4px rgba(255, 217, 102, 0.1);
-        }
-        .bet-input.invalid {
-            border-color: #ff6b6b;
-        }
-        .result-area {
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(10px);
-            -webkit-backdrop-filter: blur(10px);
-            border-radius: 1.5rem;
-            padding: 1rem;
-            text-align: center;
-            font-weight: 600;
-            transition: background 0.2s;
-            min-height: 3.5rem;
-            margin-top: 0.5rem;
-        }
-        .big-win-display {
-            font-size: 2.2rem;
-            font-weight: 900;
-            color: var(--gold-bright);
-            text-shadow: 0 0 24px rgba(255, 217, 102, 0.7);
-            margin: 0.3rem 0;
-            display: none;
-            animation: multiPop 0.5s ease-out;
-        }
-        @keyframes multiPop {
-            0% {
-                transform: scale(0.3);
-                opacity: 0;
-            }
-            80% {
-                transform: scale(1.1);
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        .payout-table-compact {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            justify-content: center;
-            margin-top: 0.6rem;
-            font-size: 0.78rem;
-        }
-        .payout-chip {
-            background: rgba(35, 32, 28, 0.8);
-            padding: 0.3rem 0.7rem;
-            border-radius: 20px;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            white-space: nowrap;
-        }
-        .payout-chip.highlight-tier {
-            border-color: var(--gold);
-            background: rgba(255, 217, 102, 0.1);
-            color: var(--gold-bright);
-            font-weight: 700;
-        }
-        #confettiCanvas {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            pointer-events: none;
-            z-index: 9999;
-        }
-        .picks-indicator {
-            display: inline-block;
-            background: rgba(255, 217, 102, 0.15);
-            padding: 0.35rem 1rem;
-            border-radius: 30px;
-            font-weight: 700;
-            color: var(--gold-bright);
-            font-size: 0.9rem;
-            border: 1px solid rgba(255, 217, 102, 0.25);
-        }
-        @media (max-width: 700px) {
-            .game-container {
-                padding: 0;
-            }
-            .main-card {
-                padding: 1rem 0.8rem;
-                border-radius: 1.4rem;
-            }
-            .keno-cell {
-                min-width: 20px;
-                font-size: 0.6rem;
-                border-radius: 4px;
-            }
-            .keno-grid {
-                gap: 2px;
-            }
-            .keno-grid-container {
-                max-height: 300px;
-                padding: 0.5rem;
-            }
-            .btn {
-                padding: 0.45rem 0.9rem;
-                font-size: 0.8rem;
-            }
-            .btn-spin {
-                padding: 0.6rem 1.4rem;
-                font-size: 1rem;
-            }
-            .top-nav {
-                padding: 0.5rem 1rem;
-                border-radius: 2rem;
-            }
-            .slider-section {
-                padding: 0.8rem 1rem;
-            }
-            .big-win-display {
-                font-size: 1.6rem;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GOLD KENO | Pick a card any card, lower the chances higher the reward.</title>
+<link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#ffd966;
+  --gold-bright:#ffe484;
+  --gold-deep:#f5b042;
+  --green:#4caf50;
+  --green-bright:#81c784;
+  --red:#ff6b6b;
+  --bg-deep:#0a0908;
+  --text:#f5f0e6;
+  --text-dim:#bfb6a4;
+  --text-faint:#8a8272;
+  --border-gold:rgba(255,217,102,.4);
+  --panel-line:rgba(255,255,255,.06);
+  --radius-lg:1.5rem;
+  --radius-md:1rem;
+  --radius-full:60px;
+  --ease:.25s cubic-bezier(.4,0,.2,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%}
+body{
+  font-family:'Inter',sans-serif;
+  background:radial-gradient(circle at 20% 25%,#0c0b0a 0%,#030202 100%);
+  color:var(--text);
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:1.25rem;
+  position:relative;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+/* ---------- background particles ---------- */
+.particles-container{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.particle{position:absolute;background:var(--gold);border-radius:50%;opacity:0;animation:floatUp linear infinite}
+@keyframes floatUp{
+  0%{transform:translateY(105vh) scale(0);opacity:0}
+  15%{opacity:.45;transform:translateY(80vh) scale(1)}
+  60%{transform:translateY(30vh) scale(.7);opacity:.18}
+  100%{transform:translateY(-15vh) scale(0);opacity:0}
+}
+/* ---------- layout ---------- */
+.game-container{max-width:960px;width:100%;display:flex;flex-direction:column;gap:.9rem;position:relative;z-index:1}
+/* ---------- top nav ---------- */
+.top-nav{
+  display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;
+  background:rgba(15,13,11,.85);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-radius:var(--radius-full);
+  padding:.55rem 1.1rem;
+  border:1px solid var(--border-gold);
+  box-shadow:0 10px 30px rgba(0,0,0,.5);
+  animation:slideDown .5s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes slideDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+.back-home{
+  text-decoration:none;color:var(--gold);font-weight:600;font-size:.85rem;
+  background:rgba(255,217,102,.12);padding:.42rem 1rem;border-radius:40px;
+  display:flex;align-items:center;gap:.45rem;white-space:nowrap;transition:var(--ease);
+}
+.back-home:hover{background:rgba(255,217,102,.22);transform:translateX(-3px)}
+.picks-indicator{
+  background:rgba(255,217,102,.13);padding:.34rem .95rem;border-radius:30px;
+  font-weight:700;color:var(--gold-bright);font-size:.82rem;
+  border:1px solid rgba(255,217,102,.25);white-space:nowrap;transition:var(--ease);
+}
+.picks-indicator.full{border-color:rgba(255,107,107,.6);color:#ff8a80}
+.picks-indicator.bump{animation:bump .35s ease-out}
+@keyframes bump{0%{transform:scale(1)}45%{transform:scale(1.12)}100%{transform:scale(1)}}
+.balance-tag{
+  background:rgba(31,28,24,.9);padding:.34rem 1.05rem;border-radius:40px;
+  font-weight:700;font-size:.85rem;border:1px solid rgba(255,217,102,.4);
+  display:flex;align-items:center;gap:.45rem;white-space:nowrap;transition:box-shadow var(--ease);
+}
+.balance-tag.pulse{animation:balancePulse .55s ease-out}
+@keyframes balancePulse{0%{box-shadow:0 0 0 0 rgba(255,217,102,.5)}100%{box-shadow:0 0 0 18px rgba(255,217,102,0)}}
+.sound-btn{
+  background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--gold-bright);
+  padding:.35rem .4rem;border-radius:50%;transition:var(--ease);line-height:1;
+}
+.sound-btn:hover{transform:scale(1.12);background:rgba(255,217,102,.12)}
+.sound-btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+/* ---------- main card ---------- */
+.main-card{
+  background:linear-gradient(160deg,rgba(25,22,19,.95) 0%,rgba(12,10,8,.98) 100%);
+  backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+  border-radius:var(--radius-lg);
+  padding:1.25rem 1.35rem 1.35rem;
+  border:1px solid var(--border-gold);
+  box-shadow:0 30px 60px rgba(0,0,0,.6),0 0 30px rgba(255,217,102,.08);
+  animation:fadeInUp .45s ease-out;
+}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+.section-head{
+  display:flex;align-items:center;gap:.55rem;margin-bottom:.75rem;
+  font-size:.72rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--gold);font-weight:800;
+}
+.section-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(255,217,102,.32),transparent)}
+.section-head .badge{
+  font-size:.62rem;letter-spacing:.06em;background:rgba(255,217,102,.12);
+  border:1px solid rgba(255,217,102,.25);color:var(--gold-bright);
+  padding:.15rem .5rem;border-radius:20px;text-transform:none;font-weight:700;
+}
+.panel{
+  background:rgba(0,0,0,.32);
+  border:1px solid var(--panel-line);
+  border-radius:1.15rem;
+  padding:.95rem 1.05rem;
+  margin-bottom:.9rem;
+}
+.panel:last-child{margin-bottom:0}
+/* ---------- pool config ---------- */
+.pool-slider-row{display:flex;justify-content:space-between;align-items:baseline;gap:.6rem;flex-wrap:wrap;margin-bottom:.35rem}
+.pool-slider-row .label{font-weight:700;color:var(--gold-bright);font-size:.88rem;display:flex;align-items:center;gap:.4rem}
+.pool-slider-row .hint{font-size:.72rem;color:var(--text-faint)}
+.pool-value{
+  font-size:1.5rem;font-weight:900;color:var(--gold-bright);
+  text-shadow:0 0 18px rgba(255,217,102,.35);line-height:1;
+}
+input[type="range"]{
+  -webkit-appearance:none;appearance:none;width:100%;height:10px;border-radius:10px;
+  background:linear-gradient(90deg,#3a3324,#ffd966);outline:none;cursor:pointer;margin:.55rem 0;
+}
+input[type="range"]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:34px;height:34px;border-radius:50%;
+  background:var(--gold-bright);border:3px solid #1a1712;cursor:pointer;
+  box-shadow:0 0 16px rgba(255,217,102,.5);transition:var(--ease);
+}
+input[type="range"]::-webkit-slider-thumb:hover{transform:scale(1.08);box-shadow:0 0 24px rgba(255,217,102,.75)}
+input[type="range"]::-moz-range-thumb{
+  width:28px;height:28px;border-radius:50%;background:var(--gold-bright);
+  border:3px solid #1a1712;cursor:pointer;box-shadow:0 0 16px rgba(255,217,102,.5);
+}
+input[type="range"]:disabled{opacity:.5;cursor:not-allowed}
+.pool-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:.5rem;margin-top:.65rem}
+.stat{
+  background:rgba(255,217,102,.06);border:1px solid rgba(255,217,102,.16);
+  border-radius:.85rem;padding:.5rem .7rem;transition:var(--ease);
+}
+.stat .k{display:block;font-size:.62rem;letter-spacing:.07em;text-transform:uppercase;color:var(--text-faint);margin-bottom:.15rem}
+.stat .v{font-weight:800;color:var(--gold-bright);font-size:1rem}
+.stat .v small{font-weight:600;font-size:.7rem;color:var(--text-dim)}
+.pool-note{font-size:.72rem;color:var(--text-faint);margin-top:.6rem;line-height:1.45}
+/* ---------- number board ---------- */
+.legend{display:flex;flex-wrap:wrap;gap:.35rem .85rem;font-size:.7rem;color:var(--text-dim);margin-bottom:.6rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem;white-space:nowrap}
+.legend i{width:13px;height:13px;border-radius:4px;display:inline-block;border:1px solid rgba(255,255,255,.16)}
+.sw-default{background:rgba(40,36,30,.85)}
+.sw-selected{background:linear-gradient(135deg,#c98d20,#e6b840);border-color:#ffd966!important}
+.sw-drawn{background:rgba(60,50,30,.7);border-color:rgba(255,217,102,.25)!important}
+.sw-matched{background:linear-gradient(135deg,#2e7d32,#4caf50);border-color:#81c784!important}
+.board{
+  background:rgba(0,0,0,.42);border-radius:1.05rem;padding:.7rem;
+  border:1px solid var(--panel-line);
+  max-height:min(58vh,520px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:thin;scrollbar-color:rgba(255,217,102,.35) transparent;
+}
+.board::-webkit-scrollbar{width:9px}
+.board::-webkit-scrollbar-thumb{background:rgba(255,217,102,.28);border-radius:10px}
+.board::-webkit-scrollbar-track{background:transparent}
+.keno-grid{display:grid;gap:4px;justify-content:center}
+.keno-cell{
+  -webkit-appearance:none;appearance:none;font-family:inherit;
+  aspect-ratio:1/1;min-width:0;
+  display:flex;align-items:center;justify-content:center;
+  border-radius:7px;font-weight:600;font-size:var(--cell-font,.8rem);line-height:1;
+  cursor:pointer;background:rgba(40,36,30,.75);
+  border:1px solid rgba(255,255,255,.08);
+  color:#b0a898;padding:0;user-select:none;
+  transition:transform .12s ease,background .12s ease,border-color .12s ease,color .12s ease;
+}
+.keno-cell:hover{background:rgba(255,217,102,.2);border-color:rgba(255,217,102,.45);color:#fff;transform:scale(1.07);z-index:2}
+.keno-cell:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;z-index:3}
+.keno-cell.selected{
+  background:linear-gradient(135deg,#c98d20,#e6b840);
+  border-color:#ffd966;color:#1a150e;font-weight:800;
+  box-shadow:0 0 10px rgba(255,217,102,.4);
+  animation:pop .24s cubic-bezier(.34,1.56,.64,1);
+}
+@keyframes pop{0%{transform:scale(.72)}60%{transform:scale(1.12)}100%{transform:scale(1)}}
+.keno-cell.drawn{
+  background:rgba(58,50,34,.55);
+  border-color:rgba(255,217,102,.18);
+  color:#7e7660;
+}
+.keno-cell.matched{
+  background:linear-gradient(135deg,#2e7d32,#4caf50);
+  border-color:var(--green-bright);color:#fff;font-weight:800;
+  box-shadow:0 0 16px rgba(76,175,80,.55);
+  animation:matchGlow .55s ease-in-out;
+}
+@keyframes matchGlow{
+  0%{box-shadow:0 0 6px rgba(76,175,80,.4);transform:scale(.9)}
+  50%{box-shadow:0 0 30px rgba(76,175,80,.95);transform:scale(1.14)}
+  100%{box-shadow:0 0 16px rgba(76,175,80,.55);transform:scale(1)}
+}
+.board.locked .keno-cell{pointer-events:none}
+.board.locked{opacity:.92}
+.board-foot{display:flex;justify-content:space-between;align-items:center;gap:.6rem;flex-wrap:wrap;margin-top:.6rem;font-size:.72rem;color:var(--text-faint)}
+.board-foot .remaining{color:var(--gold-bright);font-weight:700}
+/* ---------- buttons ---------- */
+.btn{
+  border:none;border-radius:var(--radius-full);font-family:inherit;font-weight:700;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  padding:.52rem 1.05rem;font-size:.82rem;white-space:nowrap;position:relative;overflow:hidden;
+  transition:transform .14s ease,background .14s ease,box-shadow .14s ease,opacity .14s ease;
+}
+.btn:active{transform:translateY(2px)}
+.btn:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-outline{background:rgba(255,217,102,.1);border:1px solid var(--border-gold);color:var(--gold)}
+.btn-outline:hover:not(:disabled){background:rgba(255,217,102,.2);transform:translateY(-2px)}
+.btn-accent{background:rgba(255,150,80,.16);border:1px solid rgba(255,150,80,.45);color:#ffb88c}
+.btn-accent:hover:not(:disabled){background:rgba(255,150,80,.3);transform:translateY(-2px)}
+.btn-preset{
+  background:rgba(255,217,102,.07);border:1px solid rgba(255,217,102,.22);
+  color:var(--gold);padding:.42rem .8rem;font-size:.78rem;border-radius:30px;
+}
+.btn-preset:hover:not(:disabled){background:rgba(255,217,102,.18)}
+.btn-preset.active{background:rgba(255,217,102,.28);border-color:var(--gold);color:#fff;font-weight:800}
+.actions-row{display:flex;flex-wrap:wrap;gap:.45rem;align-items:center;justify-content:center}
+.ripple{position:absolute;border-radius:50%;background:rgba(255,255,255,.4);transform:scale(0);animation:rippleEffect .55s ease-out;pointer-events:none}
+@keyframes rippleEffect{to{transform:scale(4);opacity:0}}
+/* ---------- bet bar ---------- */
+.bet-bar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;justify-content:center}
+.bet-group{
+  display:flex;align-items:center;gap:.4rem;background:rgba(0,0,0,.42);
+  border-radius:60px;padding:.28rem .28rem .28rem .95rem;border:1px solid rgba(255,217,102,.28);
+}
+.bet-group label{color:var(--gold);font-weight:700;font-size:.78rem;letter-spacing:.05em}
+.bet-input{
+  background:#0f0d0b;border:2px solid var(--gold);border-radius:40px;
+  padding:.45rem .6rem;width:96px;text-align:center;font-weight:800;
+  color:var(--gold-bright);font-size:.95rem;outline:none;font-family:inherit;transition:var(--ease);
+}
+.bet-input:focus{box-shadow:0 0 0 4px rgba(255,217,102,.12)}
+.bet-input.invalid{border-color:var(--red);color:#ff9c9c}
+.bet-mini{padding:.28rem .62rem;font-size:.8rem}
+.available{font-size:.74rem;color:var(--text-dim);white-space:nowrap}
+.available strong{color:var(--gold-bright)}
+.preset-row{display:flex;flex-wrap:wrap;gap:.35rem;justify-content:center;margin-top:.6rem}
+.btn-draw{
+  background:linear-gradient(135deg,#f5b042,#ffd966);
+  color:#1a150e;font-weight:900;font-size:1.05rem;letter-spacing:.06em;
+  padding:0 2rem;min-height:54px;min-width:200px;flex:1 1 220px;
+  border-radius:var(--radius-full);box-shadow:0 5px 0 #a05f15;
+  text-transform:uppercase;
+}
+.btn-draw:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 0 #a05f15,0 6px 22px rgba(255,217,102,.4)}
+.btn-draw.ready{animation:readyGlow 2.2s ease-in-out infinite}
+@keyframes readyGlow{
+  0%,100%{box-shadow:0 5px 0 #a05f15,0 0 0 rgba(255,217,102,0)}
+  50%{box-shadow:0 5px 0 #a05f15,0 0 26px rgba(255,217,102,.55)}
+}
+/* ---------- draw progress ---------- */
+.draw-progress{margin-top:.7rem}
+.dp-track{height:7px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.dp-fill{height:100%;width:0%;border-radius:6px;background:linear-gradient(90deg,#c98d20,#ffe484);transition:width .12s linear}
+.dp-text{font-size:.7rem;color:var(--text-dim);text-align:center;margin-top:.3rem;letter-spacing:.04em}
+/* ---------- results ---------- */
+.result-area{
+  background:rgba(0,0,0,.42);border:1px solid var(--panel-line);
+  border-radius:1.15rem;padding:1rem;text-align:center;transition:background .3s,border-color .3s;
+}
+.result-area.win{border-color:rgba(76,175,80,.45);background:rgba(24,44,26,.35);box-shadow:0 0 26px rgba(76,175,80,.15) inset}
+.result-area.lose{border-color:rgba(255,107,107,.28);background:rgba(40,20,20,.3)}
+.result-area.push{border-color:rgba(255,217,102,.3);background:rgba(40,34,20,.3)}
+.result-msg{font-size:1rem;font-weight:700;letter-spacing:.02em}
+.result-area.win .result-msg{color:#a8e6a8}
+.result-area.lose .result-msg{color:#ff9c9c}
+.big-win-display{
+  display:none;font-size:2rem;font-weight:900;color:var(--gold-bright);
+  text-shadow:0 0 24px rgba(255,217,102,.7);margin:.3rem 0;animation:multiPop .5s ease-out;
+}
+@keyframes multiPop{0%{transform:scale(.3);opacity:0}80%{transform:scale(1.08)}100%{transform:scale(1);opacity:1}}
+.result-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:.4rem;margin-top:.7rem}
+.rstat{background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);border-radius:.7rem;padding:.4rem .45rem}
+.rstat .k{display:block;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint)}
+.rstat .v{font-weight:800;font-size:.92rem;color:var(--text)}
+.rstat.pos .v{color:#a8e6a8}
+.rstat.neg .v{color:#ff9c9c}
+.rstat.gold .v{color:var(--gold-bright)}
+.session-pl{margin-top:.65rem;font-size:.78rem;color:var(--text-dim);font-weight:600}
+.session-pl strong{color:var(--gold-bright)}
+.session-pl strong.neg{color:#ff9c9c}
+/* ---------- payout table ---------- */
+.payout-list{display:flex;flex-direction:column;gap:.28rem;margin-top:.2rem}
+.payout-row{
+  display:grid;grid-template-columns:1.1fr 1fr .8fr 1fr;gap:.5rem;align-items:center;
+  padding:.42rem .65rem;border-radius:.6rem;font-size:.78rem;
+  background:rgba(255,255,255,.035);border:1px solid transparent;transition:var(--ease);
+}
+.payout-row.head{background:transparent;color:var(--text-faint);font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;padding-top:0;padding-bottom:.1rem}
+.payout-row.key{border-color:rgba(255,217,102,.45);background:rgba(255,217,102,.09)}
+.payout-row .p-th{font-weight:800;color:var(--gold-bright)}
+.payout-row .p-prob{color:var(--text-dim);font-variant-numeric:tabular-nums}
+.payout-row .p-mult{font-weight:800;color:var(--text);font-variant-numeric:tabular-nums}
+.payout-row .p-est{text-align:right;color:#a8e6a8;font-weight:700;font-variant-numeric:tabular-nums}
+.payout-row.head .p-est{text-align:right;color:var(--text-faint);font-weight:600}
+.payout-note{font-size:.7rem;color:var(--text-faint);line-height:1.5;margin-top:.6rem}
+.payout-note strong{color:var(--text-dim)}
+/* ---------- recent results ---------- */
+.recent{display:flex;flex-direction:column;gap:.3rem}
+.rr-row{
+  display:flex;align-items:center;gap:.6rem;padding:.42rem .65rem;border-radius:.6rem;
+  background:rgba(255,255,255,.035);font-size:.78rem;
+}
+.rr-badge{
+  min-width:60px;text-align:center;font-weight:800;font-size:.75rem;
+  padding:.14rem .45rem;border-radius:20px;font-variant-numeric:tabular-nums;
+}
+.rr-badge.win{background:rgba(76,175,80,.18);color:#a8e6a8;border:1px solid rgba(76,175,80,.35)}
+.rr-badge.loss{background:rgba(255,107,107,.14);color:#ff9c9c;border:1px solid rgba(255,107,107,.3)}
+.rr-badge.push{background:rgba(255,217,102,.14);color:var(--gold-bright);border:1px solid rgba(255,217,102,.3)}
+.rr-info{flex:1;color:var(--text-dim);font-size:.74rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rr-time{color:var(--text-faint);font-size:.68rem;white-space:nowrap}
+.empty-note{font-size:.75rem;color:var(--text-faint);text-align:center;padding:.5rem 0}
+/* ---------- stats ---------- */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:.45rem}
+.sstat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:.75rem;padding:.5rem .6rem}
+.sstat .k{display:block;font-size:.6rem;letter-spacing:.06em;text-transform:uppercase;color:var(--text-faint);margin-bottom:.12rem}
+.sstat .v{font-weight:800;font-size:.92rem;color:var(--gold-bright);font-variant-numeric:tabular-nums}
+/* ---------- details ---------- */
+details.info{background:rgba(0,0,0,.3);border:1px solid var(--panel-line);border-radius:1rem;padding:.1rem .95rem;margin-bottom:.6rem}
+details.info summary{
+  cursor:pointer;padding:.75rem 0;font-weight:700;color:var(--gold);font-size:.82rem;
+  list-style:none;display:flex;align-items:center;gap:.5rem;
+}
+details.info summary::-webkit-details-marker{display:none}
+details.info summary::after{content:'▾';margin-left:auto;transition:transform var(--ease);font-size:.85rem;color:var(--text-faint)}
+details.info[open] summary::after{transform:rotate(180deg)}
+details.info summary:focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px;border-radius:6px}
+.info-body{font-size:.78rem;color:var(--text-dim);line-height:1.65;padding:0 0 .85rem}
+.info-body ul{margin:.3rem 0 .3rem 1.1rem}
+.info-body li{margin-bottom:.22rem}
+.info-body strong{color:var(--gold-bright)}
+.info-body code{background:rgba(255,217,102,.1);padding:.05rem .3rem;border-radius:4px;color:var(--gold-bright);font-size:.75rem}
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;bottom:26px;right:26px;z-index:1000;max-width:min(360px,90vw);
+  background:rgba(22,20,17,.96);border-left:4px solid var(--gold);
+  padding:.8rem 1.1rem;border-radius:1rem;font-weight:600;font-size:.85rem;
+  box-shadow:0 10px 34px rgba(0,0,0,.55);
+  opacity:0;transform:translateX(30px);transition:opacity .3s,transform .3s;
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);pointer-events:none;
+}
+.toast.show{opacity:1;transform:translateX(0)}
+.toast.err{border-left-color:var(--red)}
+/* ---------- confetti ---------- */
+#confettiCanvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999}
+/* ---------- responsive ---------- */
+@media (max-width:760px){
+  body{padding:.7rem}
+  .main-card{padding:1rem .85rem 1.1rem;border-radius:1.2rem}
+  .top-nav{padding:.5rem .8rem;border-radius:1.6rem;gap:.45rem}
+  .back-home,.balance-tag,.picks-indicator{font-size:.74rem;padding:.32rem .75rem}
+  .board{max-height:52vh;padding:.5rem}
+  .keno-grid{gap:3px}
+  .payout-row{grid-template-columns:.9fr .9fr .7fr 1fr;font-size:.72rem;padding:.38rem .5rem}
+  .btn-draw{font-size:.95rem;min-height:50px}
+  .pool-value{font-size:1.25rem}
+  .big-win-display{font-size:1.6rem}
+}
+@media (max-width:420px){
+  .payout-row.head{font-size:.55rem}
+  .payout-row{grid-template-columns:.85fr .85fr .65fr 1fr;font-size:.68rem}
+  .actions-row .btn{font-size:.74rem;padding:.45rem .75rem}
+}
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+  .particles-container{display:none}
+  .keno-cell:hover{transform:none}
+}
+</style>
 </head>
 <body>
-    <canvas id="confettiCanvas"></canvas>
-    <div class="particles-container" id="particlesContainer"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
 
-    <div class="game-container">
-        <div class="top-nav">
-            <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
-            <span class="picks-indicator" id="picksIndicator">🎯 0 / 0 picks</span>
-            <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD</div>
-            <button id="soundToggleBtn" class="sound-btn"><i class="fas fa-volume-up"></i></button>
-        </div>
+<div class="game-container">
 
-        <div class="main-card">
-            <div class="slider-section">
-                <label>
-                    <span><i class="fas fa-sliders-h"></i> POOL SIZE: <strong id="poolSizeDisplay">200</strong></span>
-                    <span style="font-size:0.8rem;color:#bfb6a4;">80 – 750</span>
-                </label>
-                <input type="range" id="poolSizeSlider" min="80" max="750" value="200" step="10">
-                <div class="pool-info">
-                    <span>🎯 Numbers Drawn: <strong id="drawnCountDisplay">50</strong> (25%)</span>
-                    <span>📋 Max Picks: <strong id="maxPicksDisplay">20</strong> (10%)</span>
-                    <span>📊 Expected Matches: <strong id="expectedMatchesDisplay">--</strong></span>
-                </div>
-            </div>
-
-            <div class="actions-row">
-                <button id="quickPick5Btn" class="btn btn-outline">🎲 Pick 5</button>
-                <button id="quickPick10Btn" class="btn btn-outline">🎲 Pick 10</button>
-                <button id="quickPickMaxBtn" class="btn btn-outline">🎲 Pick Max</button>
-                <button id="clearPicksBtn" class="btn btn-accent"><i class="fas fa-eraser"></i> Clear All</button>
-            </div>
-
-            <div class="keno-grid-container" id="kenoGridContainer">
-                <div class="keno-grid" id="kenoGrid"></div>
-            </div>
-
-            <div style="text-align:center;margin-top:0.4rem;">
-                <span style="font-size:0.8rem;color:#bfb6a4;">💡 Click numbers to select/deselect • Scroll for more</span>
-            </div>
-
-            <div class="actions-row" style="margin-top:1rem;">
-                <div class="bet-group">
-                    <label style="color:var(--gold);font-weight:600;">BET</label>
-                    <input type="number" id="betAmount" class="bet-input" value="50" step="5" min="1">
-                    <button id="halfBetBtn" class="btn btn-outline" style="padding:0.3rem 0.7rem;">½</button>
-                    <button id="doubleBetBtn" class="btn btn-outline" style="padding:0.3rem 0.7rem;">2×</button>
-                </div>
-                <button id="drawButton" class="btn btn-spin"><i class="fas fa-play"></i> DRAW</button>
-            </div>
-
-            <div class="result-area" id="resultArea">
-                <div id="winMessage" style="font-size:1.05rem;">✨ SELECT NUMBERS & DRAW ✨</div>
-                <div id="bigWinDisplay" class="big-win-display"></div>
-                <div id="matchDetail" style="font-size:0.85rem;color:#bfb6a4;"></div>
-                <div id="sessionProfitDisplay" style="font-size:0.85rem;color:#b5afa4;margin-top:0.3rem;"></div>
-            </div>
-
-            <div class="payout-table-compact" id="payoutTableCompact">
-                <span style="color:#bfb6a4;font-size:0.75rem;">📋 Payout tiers appear after selecting numbers</span>
-            </div>
-        </div>
+  <!-- ══════════ TOP NAV ══════════ -->
+  <header class="top-nav">
+    <a href="../home.html" class="back-home"><i class="fas fa-arrow-left" aria-hidden="true"></i> Lobby</a>
+    <span class="picks-indicator" id="picksIndicator">🎯 0 / 20 picks</span>
+    <div class="balance-tag" id="balanceTag">
+      <i class="fas fa-coins" aria-hidden="true"></i> <span id="headerBalance">0.00</span> GOLD
     </div>
+    <button id="soundToggleBtn" class="sound-btn" type="button" aria-label="Sound enabled" aria-pressed="true">
+      <i class="fas fa-volume-up" aria-hidden="true"></i>
+    </button>
+  </header>
 
-    <script>
-        (function() {
-            // ── AUDIO ENGINE ──
-            let audioCtx = null;
-            let soundEnabled = true;
+  <main class="main-card">
 
-            function initAudio() { if (!audioCtx && soundEnabled) audioCtx = new(window.AudioContext || window
-                    .webkitAudioContext)(); }
+    <!-- ══════════ POOL CONFIG ══════════ -->
+    <section class="panel" aria-labelledby="poolHead">
+      <div class="section-head" id="poolHead">
+        <i class="fas fa-sliders-h" aria-hidden="true"></i> Board Setup
+      </div>
+      <div class="pool-slider-row">
+        <div class="label"><i class="fas fa-layer-group" aria-hidden="true"></i> Number pool</div>
+        <div class="pool-value"><span id="poolSizeDisplay">200</span></div>
+      </div>
+      <input type="range" id="poolSizeSlider" min="80" max="750" value="200" step="10"
+             aria-label="Number pool size" aria-valuemin="80" aria-valuemax="750" aria-valuenow="200">
+      <div class="pool-stats">
+        <div class="stat"><span class="k">Numbers drawn</span><span class="v" id="drawnCountDisplay">50 <small>(25%)</small></span></div>
+        <div class="stat"><span class="k">Max picks</span><span class="v" id="maxPicksDisplay">20 <small>(10%)</small></span></div>
+        <div class="stat"><span class="k">Expected matches</span><span class="v" id="expectedMatchesDisplay">--</span></div>
+        <div class="stat"><span class="k">Return to player</span><span class="v">~78%</span></div>
+      </div>
+      <p class="pool-note">
+        <i class="fas fa-circle-info" aria-hidden="true"></i>
+        A larger pool means more numbers to choose from and more numbers drawn — the 25% draw ratio stays the same,
+        so the odds of any single pick hitting remain 1 in 4. <strong>Expected matches</strong> is the statistical
+        average for your current picks, not a prediction.
+      </p>
+    </section>
 
-            function playTone(type) {
-                if (!soundEnabled) return;
-                try {
-                    initAudio();
-                    if (!audioCtx) return;
-                    const now = audioCtx.currentTime;
-                    const osc = audioCtx.createOscillator();
-                    const gain = audioCtx.createGain();
-                    osc.connect(gain);
-                    gain.connect(audioCtx.destination);
-                    osc.type = 'sine';
-                    gain.gain.setValueAtTime(0.12, now);
-                    gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
-                    if (type === 'draw') { osc.frequency.value = 440;
-                        osc.start();
-                        osc.stop(now + 0.3); } else if (type === 'match') { osc.frequency.value = 880;
-                        gain.gain.setValueAtTime(0.06, now);
-                        osc.start();
-                        osc.stop(now + 0.08); } else if (type === 'win') { osc.frequency.value = 1100;
-                        osc.start();
-                        osc.stop(now + 0.4); } else if (type === 'bigwin') {
-                        osc.frequency.value = 880;
-                        osc.start();
-                        osc.stop(now + 0.5);
-                        const osc2 = audioCtx.createOscillator();
-                        osc2.connect(gain);
-                        osc2.frequency.value = 1760;
-                        osc2.start();
-                        osc2.stop(now + 0.45);
-                    } else if (type === 'select') { osc.frequency.value = 600;
-                        gain.gain.setValueAtTime(0.04, now);
-                        osc.start();
-                        osc.stop(now + 0.06); }
-                } catch (e) { /* silent */ }
+    <!-- ══════════ NUMBER BOARD ══════════ -->
+    <section aria-labelledby="boardHead">
+      <div class="section-head" id="boardHead">
+        <i class="fas fa-table-cells" aria-hidden="true"></i> Pick Your Numbers
+        <span class="badge" id="picksBadge">0 / 20</span>
+      </div>
+
+      <div class="legend" aria-hidden="true">
+        <span><i class="sw-default"></i> Available</span>
+        <span><i class="sw-selected"></i> Your pick</span>
+        <span><i class="sw-drawn"></i> Drawn</span>
+        <span><i class="sw-matched"></i> Matched</span>
+      </div>
+
+      <div class="board" id="board">
+        <div class="keno-grid" id="kenoGrid" role="group" aria-label="Keno number board"></div>
+      </div>
+
+      <div class="board-foot">
+        <span><i class="fas fa-keyboard" aria-hidden="true"></i> Arrows to move • Enter/Space to toggle • <strong>C</strong> to clear</span>
+        <span class="remaining" id="remainingPicks">20 selections remaining</span>
+      </div>
+
+      <div class="actions-row" style="margin-top:.7rem">
+        <button id="quickPick5Btn" class="btn btn-outline" type="button">🎲 Pick 5</button>
+        <button id="quickPick10Btn" class="btn btn-outline" type="button">🎲 Pick 10</button>
+        <button id="quickPickMaxBtn" class="btn btn-outline" type="button">🎲 Pick Max</button>
+        <button id="randomizeBtn" class="btn btn-outline" type="button">🔀 Randomize</button>
+        <button id="clearPicksBtn" class="btn btn-accent" type="button"><i class="fas fa-eraser" aria-hidden="true"></i> Clear</button>
+      </div>
+    </section>
+
+    <!-- ══════════ BET & DRAW ══════════ -->
+    <section aria-labelledby="betHead" style="margin-top:1rem">
+      <div class="section-head" id="betHead">
+        <i class="fas fa-coins" aria-hidden="true"></i> Place Your Bet
+      </div>
+
+      <div class="bet-bar">
+        <div class="bet-group">
+          <label for="betAmount">BET</label>
+          <input type="number" id="betAmount" class="bet-input" value="50" step="5" min="1" inputmode="decimal"
+                 aria-label="Bet amount in gold">
+          <button id="halfBetBtn" class="btn btn-outline bet-mini" type="button" aria-label="Halve bet">½</button>
+          <button id="doubleBetBtn" class="btn btn-outline bet-mini" type="button" aria-label="Double bet">2×</button>
+        </div>
+        <span class="available">Available: <strong id="availableBalance">0.00</strong> GOLD</span>
+      </div>
+
+      <div class="preset-row" id="presetRow">
+        <button class="btn btn-preset" type="button" data-amount="10">10</button>
+        <button class="btn btn-preset" type="button" data-amount="25">25</button>
+        <button class="btn btn-preset active" type="button" data-amount="50">50</button>
+        <button class="btn btn-preset" type="button" data-amount="100">100</button>
+        <button class="btn btn-preset" type="button" data-amount="250">250</button>
+      </div>
+
+      <div class="actions-row" style="margin-top:.85rem">
+        <button id="drawButton" class="btn btn-draw" type="button" disabled>
+          <i class="fas fa-play" aria-hidden="true"></i> DRAW
+        </button>
+      </div>
+
+      <div class="draw-progress" id="drawProgress" hidden>
+        <div class="dp-track"><div class="dp-fill" id="progressFill"></div></div>
+        <div class="dp-text" id="progressText">Revealing 0 / 50</div>
+      </div>
+    </section>
+
+    <!-- ══════════ RESULTS ══════════ -->
+    <section aria-labelledby="resultHead" style="margin-top:1rem">
+      <div class="section-head" id="resultHead">
+        <i class="fas fa-chart-simple" aria-hidden="true"></i> Round Result
+      </div>
+      <div class="result-area" id="resultArea" aria-live="polite">
+        <div class="result-msg" id="winMessage">✨ Select numbers and place your bet ✨</div>
+        <div class="big-win-display" id="bigWinDisplay"></div>
+        <div class="result-stats" id="resultStats"></div>
+        <div class="session-pl" id="sessionProfitDisplay">📊 Session P/L: <strong>+0.00</strong> GOLD</div>
+      </div>
+    </section>
+
+    <!-- ══════════ PAYOUT TABLE ══════════ -->
+    <section class="panel" aria-labelledby="payoutHead" style="margin-top:1rem">
+      <div class="section-head" id="payoutHead">
+        <i class="fas fa-list-ol" aria-hidden="true"></i> Payout Tiers
+        <span class="badge" id="payoutBadge">thresholds</span>
+      </div>
+      <div class="payout-list" id="payoutList">
+        <div class="empty-note">Select numbers to see your payout tiers.</div>
+      </div>
+      <p class="payout-note">
+        Each tier is a <strong>threshold</strong>: “3+ matches” pays if you match 3 <em>or more</em>.
+        The multiplier is derived from the cumulative chance of reaching that threshold, then scaled to a
+        <strong>~78% return to player</strong>. Payouts are rounded to 2 decimals and the exact same rounded
+        multiplier is used for the payout, the display and your statistics.
+      </p>
+    </section>
+
+    <!-- ══════════ RECENT RESULTS ══════════ -->
+    <section class="panel" aria-labelledby="recentHead">
+      <div class="section-head" id="recentHead">
+        <i class="fas fa-clock-rotate-left" aria-hidden="true"></i> Recent Rounds
+      </div>
+      <div class="recent" id="recentResults">
+        <div class="empty-note">No rounds played yet this session.</div>
+      </div>
+    </section>
+
+    <!-- ══════════ STATISTICS ══════════ -->
+    <details class="info" id="statsDetails">
+      <summary><i class="fas fa-chart-line" aria-hidden="true"></i> Statistics</summary>
+      <div class="info-body">
+        <div class="stats-grid" id="statsGrid"></div>
+      </div>
+    </details>
+
+    <!-- ══════════ RULES ══════════ -->
+    <details class="info" id="rulesDetails">
+      <summary><i class="fas fa-book" aria-hidden="true"></i> How GOLD KENO works</summary>
+      <div class="info-body">
+        <ul>
+          <li><strong>Board setup.</strong> Choose a pool of 80–750 numbers. Exactly <strong>25%</strong> of the pool is
+              drawn each round, and you may pick up to <strong>10%</strong> of the pool.</li>
+          <li><strong>Selecting.</strong> Click numbers (or use the arrow keys and Enter/Space). Quick-pick buttons fill
+              your card instantly. Press <code>C</code> to clear.</li>
+          <li><strong>Betting.</strong> Bets are deducted when you press DRAW. Minimum bet is 1 GOLD and you can never
+              wager more than your available balance.</li>
+          <li><strong>Drawing.</strong> Numbers are revealed in staggered batches. Every pick that appears in the draw is
+              a <em>match</em>.</li>
+          <li><strong>Payouts.</strong> Payouts use <strong>thresholds</strong> — “3+ matches” pays if you match 3 or more.
+              The multiplier for a threshold is <code>0.78 ÷ P(matching at least that many)</code>, which targets a
+              ~78% return to player (≈22% house edge).</li>
+          <li><strong>Payout vs. profit.</strong> Your <em>payout</em> is the gold returned to your balance. Your
+              <em>net</em> is payout minus bet. A round is a win only when the net is positive.</li>
+          <li><strong>Zero matches.</strong> Because tiers are cumulative, the “0+ matches” tier always returns a
+              partial payout; you still lose the difference on your stake.</li>
+          <li><strong>Fairness.</strong> Every number is drawn uniformly without replacement using a Fisher–Yates
+              shuffle, so each number has the same 25% chance of appearing.</li>
+        </ul>
+      </div>
+    </details>
+
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ════════════════════════════════════════════════════════════
+     HELPERS
+  ════════════════════════════════════════════════════════════ */
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const round2 = (v) => Math.round((v + Number.EPSILON) * 100) / 100;
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  function fmtGold(v) {
+    return round2(Number(v) || 0).toLocaleString(undefined, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function fmtMult(m) {
+    if (!isFinite(m) || m <= 0) return '—';
+    if (m >= 1000) return Math.round(m).toLocaleString() + '×';
+    if (m >= 100) return Math.round(m) + '×';
+    const s = m.toFixed(2).replace(/\.?0+$/, '');
+    return s + '×';
+  }
+
+  function fmtPct(p) {
+    if (!isFinite(p) || p <= 0) return '0%';
+    if (p < 0.00001) return '<0.001%';
+    if (p >= 0.1) return (p * 100).toFixed(1) + '%';
+    if (p >= 0.01) return (p * 100).toFixed(2) + '%';
+    return (p * 100).toFixed(3) + '%';
+  }
+
+  function safeParse(raw, fallback) {
+    if (!raw) return fallback;
+    try {
+      const v = JSON.parse(raw);
+      return (v === null || v === undefined) ? fallback : v;
+    } catch (e) {
+      console.warn('Corrupted storage entry, using fallback.', e);
+      return fallback;
+    }
+  }
+
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isSmallScreen = window.innerWidth <= 760;
+
+  /* ════════════════════════════════════════════════════════════
+     AUDIO
+  ════════════════════════════════════════════════════════════ */
+  let audioCtx = null;
+  let soundEnabled = true;
+  let lastMatchSoundAt = 0;
+
+  function ensureAudio() {
+    if (!soundEnabled) return null;
+    try {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  function beep(freq, dur, type, vol, slideTo) {
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    try {
+      const t = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type || 'sine';
+      osc.frequency.setValueAtTime(freq, t);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+      gain.gain.setValueAtTime(vol || 0.07, t);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + dur + 0.03);
+    } catch (e) { /* silent */ }
+  }
+
+  function playSound(name) {
+    if (!soundEnabled) return;
+    switch (name) {
+      case 'select':   beep(620, 0.06, 'sine', 0.05); break;
+      case 'deselect': beep(380, 0.06, 'sine', 0.04); break;
+      case 'draw':     beep(330, 0.28, 'sine', 0.09, 660); break;
+      case 'reveal':   beep(520, 0.035, 'sine', 0.018); break;
+      case 'match':    beep(900, 0.07, 'sine', 0.055); break;
+      case 'win':      beep(880, 0.16, 'sine', 0.09, 1320); break;
+      case 'bigwin':
+        beep(880, 0.35, 'sine', 0.1, 1760);
+        setTimeout(() => beep(1320, 0.4, 'sine', 0.09, 2000), 110);
+        break;
+      case 'lose':     beep(260, 0.2, 'sine', 0.06, 180); break;
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     CONFETTI (scaled + motion aware)
+  ════════════════════════════════════════════════════════════ */
+  function triggerConfetti() {
+    if (reduceMotion) return;
+    const canvas = $('confettiCanvas');
+    const ctx = canvas.getContext('2d');
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const count = clamp(Math.round(w / 5), 90, 260);
+    const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#ff6b6b', '#81c784'];
+    const parts = [];
+    for (let i = 0; i < count; i++) {
+      parts.push({
+        x: Math.random() * w,
+        y: -30 - Math.random() * 120,
+        size: Math.random() * 6 + 3,
+        vy: Math.random() * 7 + 4,
+        vx: (Math.random() - 0.5) * 5,
+        color: colors[(Math.random() * colors.length) | 0],
+        rot: Math.random() * 360,
+        vr: (Math.random() - 0.5) * 12,
+        star: Math.random() > 0.5
+      });
+    }
+    const start = performance.now();
+    let raf = 0;
+
+    function draw(now) {
+      if (now - start > 2800) {
+        ctx.clearRect(0, 0, w, h);
+        cancelAnimationFrame(raf);
+        return;
+      }
+      ctx.clearRect(0, 0, w, h);
+      for (let i = 0; i < parts.length; i++) {
+        const p = parts[i];
+        p.y += p.vy;
+        p.x += p.vx;
+        p.rot += p.vr;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate(p.rot * Math.PI / 180);
+        ctx.fillStyle = p.color;
+        if (p.star) {
+          ctx.beginPath();
+          for (let s = 0; s < 5; s++) {
+            const a = (s * 72) * Math.PI / 180;
+            const x1 = Math.cos(a) * p.size / 2;
+            const y1 = Math.sin(a) * p.size / 2;
+            if (s === 0) ctx.moveTo(x1, y1); else ctx.lineTo(x1, y1);
+          }
+          ctx.closePath();
+          ctx.fill();
+        } else {
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+        }
+        ctx.restore();
+      }
+      raf = requestAnimationFrame(draw);
+    }
+    raf = requestAnimationFrame(draw);
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     STATE
+  ════════════════════════════════════════════════════════════ */
+  let currentUser = null;
+  let poolSize = 200;
+  let drawnCount = 50;
+  let maxPicks = 20;
+
+  const selectedNumbers = new Set();
+  const drawnNumbers = new Set();
+  let drawing = false;
+  let sessionProfit = 0;
+  let displayedBalance = null;
+  let currentCols = 12;
+  let focusedIndex = 0;
+  const cellMap = new Map();
+
+  /* ════════════════════════════════════════════════════════════
+     DOM
+  ════════════════════════════════════════════════════════════ */
+  const poolSlider = $('poolSizeSlider');
+  const poolSizeDisplay = $('poolSizeDisplay');
+  const drawnCountDisplay = $('drawnCountDisplay');
+  const maxPicksDisplay = $('maxPicksDisplay');
+  const expectedMatchesDisplay = $('expectedMatchesDisplay');
+  const kenoGrid = $('kenoGrid');
+  const boardEl = $('board');
+  const picksIndicator = $('picksIndicator');
+  const picksBadge = $('picksBadge');
+  const remainingPicks = $('remainingPicks');
+  const drawBtn = $('drawButton');
+  const betInput = $('betAmount');
+  const availableBalance = $('availableBalance');
+  const winMessage = $('winMessage');
+  const bigWinDisplay = $('bigWinDisplay');
+  const resultStats = $('resultStats');
+  const resultArea = $('resultArea');
+  const sessionDisplay = $('sessionProfitDisplay');
+  const payoutList = $('payoutList');
+  const recentResults = $('recentResults');
+  const statsGrid = $('statsGrid');
+  const balanceTag = $('balanceTag');
+  const headerBalance = $('headerBalance');
+  const drawProgress = $('drawProgress');
+  const progressFill = $('progressFill');
+  const progressText = $('progressText');
+  const toastEl = $('toast');
+  const presetRow = $('presetRow');
+
+  /* ════════════════════════════════════════════════════════════
+     PROBABILITY (log-space hypergeometric — numerically stable)
+  ════════════════════════════════════════════════════════════ */
+  function logComb(n, k) {
+    if (k < 0 || k > n || n < 0) return -Infinity;
+    if (k === 0 || k === n) return 0;
+    const kMin = Math.min(k, n - k);
+    let result = 0;
+    for (let i = 1; i <= kMin; i++) {
+      result += Math.log(n - kMin + i) - Math.log(i);
+    }
+    return result;
+  }
+
+  function hypergeometricPMF(N, K, n, k) {
+    if (k < 0 || k > K || k > n || (n - k) > (N - K)) return 0;
+    const logP = logComb(K, k) + logComb(N - K, n - k) - logComb(N, n);
+    if (!isFinite(logP)) return 0;
+    return Math.exp(logP);
+  }
+
+  /** Cumulative chance of matching at least `m` numbers. */
+  function cumulativeProb(m, K, N, D) {
+    if (m <= 0) return 1;
+    let sum = 0;
+    for (let mm = m; mm <= K; mm++) sum += hypergeometricPMF(N, D, K, mm);
+    return clamp(sum, 0, 1);
+  }
+
+  /** House multiplier for a threshold — rounded once, used everywhere. */
+  function multiplierFor(m) {
+    const K = selectedNumbers.size;
+    if (K === 0) return 0;
+    const p = cumulativeProb(m, K, poolSize, drawnCount);
+    if (p <= 0) return 0;
+    const raw = (1 / p) * 0.78;
+    return round2(raw);
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     GRID
+  ════════════════════════════════════════════════════════════ */
+  function computeColumns() {
+    const width = boardEl.clientWidth - 20;
+    const target = window.innerWidth <= 760 ? 38 : 46;
+    let cols = Math.floor(width / target);
+    cols = clamp(cols, 5, 24);
+    cols = Math.min(cols, poolSize);
+    return Math.max(1, cols);
+  }
+
+  function applyGridLayout() {
+    if (!kenoGrid.children.length) return;
+    const cols = computeColumns();
+    currentCols = cols;
+    kenoGrid.style.gridTemplateColumns = `repeat(${cols}, minmax(0, 1fr))`;
+    const width = boardEl.clientWidth - 20;
+    const gap = window.innerWidth <= 760 ? 3 : 4;
+    const cellW = (width - gap * (cols - 1)) / cols;
+    kenoGrid.style.setProperty('--cell-font', clamp(cellW * 0.37, 8, 16).toFixed(1) + 'px');
+  }
+
+  function buildGrid() {
+    kenoGrid.innerHTML = '';
+    cellMap.clear();
+    const frag = document.createDocumentFragment();
+    for (let i = 1; i <= poolSize; i++) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'keno-cell';
+      b.textContent = String(i);
+      b.dataset.number = String(i);
+      b.tabIndex = -1;
+      b.setAttribute('aria-pressed', 'false');
+      b.setAttribute('aria-label', 'Number ' + i);
+      frag.appendChild(b);
+      cellMap.set(i, b);
+    }
+    kenoGrid.appendChild(frag);
+    applyGridLayout();
+    applyAllCellStates();
+    setRoving(focusedIndex);
+  }
+
+  function applyCellState(num) {
+    const cell = cellMap.get(num);
+    if (!cell) return;
+    const sel = selectedNumbers.has(num);
+    const drw = drawnNumbers.has(num);
+    cell.classList.toggle('selected', sel && !drw);
+    cell.classList.toggle('matched', sel && drw);
+    cell.classList.toggle('drawn', !sel && drw);
+    cell.setAttribute('aria-pressed', sel ? 'true' : 'false');
+    let label = 'Number ' + num;
+    if (sel) label += ', selected';
+    if (drw) label += ', drawn';
+    cell.setAttribute('aria-label', label);
+  }
+
+  function applyAllCellStates() {
+    for (let i = 1; i <= poolSize; i++) applyCellState(i);
+  }
+
+  function setRoving(index) {
+    const cells = kenoGrid.children;
+    if (!cells.length) return;
+    focusedIndex = clamp(index, 0, cells.length - 1);
+    for (let i = 0; i < cells.length; i++) {
+      cells[i].tabIndex = (i === focusedIndex) ? 0 : -1;
+    }
+  }
+
+  function focusCell(index) {
+    const cells = kenoGrid.children;
+    if (!cells.length) return;
+    const idx = clamp(index, 0, cells.length - 1);
+    setRoving(idx);
+    cells[idx].focus();
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     SELECTION
+  ════════════════════════════════════════════════════════════ */
+  function resetDrawVisuals() {
+    if (drawnNumbers.size === 0) return;
+    drawnNumbers.clear();
+    applyAllCellStates();
+    clearResults();
+    hideProgress();
+  }
+
+  function toggleNumber(num) {
+    if (drawing) return;
+    resetDrawVisuals();
+
+    if (selectedNumbers.has(num)) {
+      selectedNumbers.delete(num);
+      playSound('deselect');
+    } else {
+      if (selectedNumbers.size >= maxPicks) {
+        showToast('Maximum ' + maxPicks + ' picks for this board.', true);
+        return;
+      }
+      selectedNumbers.add(num);
+      playSound('select');
+    }
+    applyCellState(num);
+    afterSelectionChange();
+  }
+
+  function afterSelectionChange() {
+    updatePicksIndicator();
+    updateExpectedMatches();
+    updatePayoutTable();
+    refreshDrawState();
+  }
+
+  function clearPicks() {
+    if (drawing) return;
+    selectedNumbers.clear();
+    drawnNumbers.clear();
+    applyAllCellStates();
+    clearResults();
+    hideProgress();
+    afterSelectionChange();
+  }
+
+  function quickPick(count) {
+    if (drawing) return;
+    resetDrawVisuals();
+    const actual = clamp(count, 1, maxPicks);
+    selectedNumbers.clear();
+    const pool = new Array(poolSize);
+    for (let i = 0; i < poolSize; i++) pool[i] = i + 1;
+    for (let i = 0; i < actual; i++) {
+      const j = i + Math.floor(Math.random() * (poolSize - i));
+      const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+      selectedNumbers.add(pool[i]);
+    }
+    applyAllCellStates();
+    afterSelectionChange();
+    bumpPicksIndicator();
+    showToast('Picked ' + actual + ' number' + (actual === 1 ? '' : 's') + '.');
+  }
+
+  function randomizePicks() {
+    if (drawing) return;
+    const count = selectedNumbers.size > 0 ? selectedNumbers.size : Math.min(10, maxPicks);
+    quickPick(count);
+  }
+
+  function bumpPicksIndicator() {
+    picksIndicator.classList.remove('bump');
+    void picksIndicator.offsetWidth;
+    picksIndicator.classList.add('bump');
+  }
+
+  function updatePicksIndicator() {
+    const n = selectedNumbers.size;
+    picksIndicator.innerHTML = '🎯 <strong>' + n + '</strong> / ' + maxPicks + ' picks';
+    picksIndicator.classList.toggle('full', n >= maxPicks);
+    picksBadge.textContent = n + ' / ' + maxPicks;
+    const left = maxPicks - n;
+    remainingPicks.textContent = left > 0
+      ? left + ' selection' + (left === 1 ? '' : 's') + ' remaining'
+      : 'Maximum selections reached';
+  }
+
+  function updateExpectedMatches() {
+    if (selectedNumbers.size > 0) {
+      const expected = selectedNumbers.size * (drawnCount / poolSize);
+      expectedMatchesDisplay.innerHTML = expected.toFixed(1) + ' <small>avg</small>';
+    } else {
+      expectedMatchesDisplay.textContent = '--';
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     PAYOUT TABLE
+  ════════════════════════════════════════════════════════════ */
+  function buildPayoutTiers() {
+    const K = selectedNumbers.size;
+    if (K === 0) return [];
+
+    const N = poolSize;
+    const D = drawnCount;
+    const expected = K * (D / N);
+
+    const start = Math.max(0, Math.floor(expected) - 1);
+    const all = [];
+    for (let m = start; m <= K; m++) {
+      const prob = cumulativeProb(m, K, N, D);
+      const mult = round2((1 / prob) * 0.78);
+      all.push({
+        matches: m,
+        prob: prob,
+        multiplier: mult,
+        isKey: (m === Math.floor(expected) || m === Math.ceil(expected) || m === K)
+      });
+    }
+
+    // Keep the list readable: first 6 + the top tiers (always includes K).
+    if (all.length <= 8) return all;
+    const head = all.slice(0, 6);
+    const tail = all.slice(-2);
+    return head.concat(tail);
+  }
+
+  function updatePayoutTable() {
+    const tiers = buildPayoutTiers();
+    if (!tiers.length) {
+      payoutList.innerHTML = '<div class="empty-note">Select numbers to see your payout tiers.</div>';
+      return;
+    }
+    const bet = getBet();
+    const rows = [];
+    rows.push(
+      '<div class="payout-row head">' +
+        '<span>Threshold</span><span>Chance</span><span>Multiplier</span><span class="p-est">Pays</span>' +
+      '</div>'
+    );
+    tiers.forEach(function (t) {
+      const est = round2(bet * t.multiplier);
+      rows.push(
+        '<div class="payout-row' + (t.isKey ? ' key' : '') + '">' +
+          '<span class="p-th">' + t.matches + '+ matches</span>' +
+          '<span class="p-prob">' + fmtPct(t.prob) + '</span>' +
+          '<span class="p-mult">' + fmtMult(t.multiplier) + '</span>' +
+          '<span class="p-est">' + fmtGold(est) + '</span>' +
+        '</div>'
+      );
+    });
+    payoutList.innerHTML = rows.join('');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     BET
+  ════════════════════════════════════════════════════════════ */
+  function getBet() {
+    const v = parseFloat(betInput.value);
+    if (!isFinite(v) || v <= 0) return 0;
+    return round2(v);
+  }
+
+  function setBet(v) {
+    const balance = currentUser ? currentUser.balance : 0;
+    let next = round2(v);
+    if (!isFinite(next) || next < 1) next = 1;
+    if (next > balance) {
+      next = round2(balance);
+      if (next < 1) next = 1;
+      showToast('Bet capped at your available balance.', true);
+    }
+    betInput.value = next;
+    syncPresetHighlight();
+    updatePayoutTable();
+    refreshDrawState();
+  }
+
+  function syncPresetHighlight() {
+    const bet = getBet();
+    Array.prototype.forEach.call(presetRow.children, function (btn) {
+      btn.classList.toggle('active', round2(parseFloat(btn.dataset.amount)) === bet);
+    });
+  }
+
+  function refreshDrawState() {
+    const bet = getBet();
+    const balance = currentUser ? currentUser.balance : 0;
+    const tooHigh = bet > balance;
+    const tooLow = bet < 1;
+    betInput.classList.toggle('invalid', tooHigh || tooLow);
+    const ready = !drawing && selectedNumbers.size > 0 && !tooHigh && !tooLow;
+    drawBtn.disabled = !ready;
+    drawBtn.classList.toggle('ready', ready);
+    availableBalance.textContent = fmtGold(balance);
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     USER DATA
+  ════════════════════════════════════════════════════════════ */
+  const DEFAULT_KENO_STATS = {
+    gamesPlayed: 0, biggestWin: 0, totalBet: 0, totalWin: 0,
+    bestMultiplier: 1.0, totalMatches: 0, totalPicks: 0
+  };
+  const DEFAULT_GLOBAL_STATS = {
+    totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0,
+    currentStreak: 0, bestStreak: 0, lastGameWin: null, totalWins: 0
+  };
+
+  function mergeDefaults(target, defaults) {
+    if (!target || typeof target !== 'object' || Array.isArray(target)) {
+      return Object.assign({}, defaults);
+    }
+    for (const key in defaults) {
+      if (!Object.prototype.hasOwnProperty.call(target, key) || target[key] === undefined) {
+        target[key] = defaults[key];
+      }
+    }
+    return target;
+  }
+
+  function initializeUserStats(user) {
+    if (!user || typeof user !== 'object') return null;
+    user.globalStats = mergeDefaults(user.globalStats, DEFAULT_GLOBAL_STATS);
+    user.kenoStats = mergeDefaults(user.kenoStats, DEFAULT_KENO_STATS);
+    if (!Array.isArray(user.transactions)) user.transactions = [];
+    if (!Array.isArray(user.gameOutcomes)) user.gameOutcomes = [];
+    if (!user.gamePlayCount || typeof user.gamePlayCount !== 'object') user.gamePlayCount = {};
+    user.balance = Number(user.balance);
+    if (!isFinite(user.balance)) user.balance = 0;
+    user.balance = round2(user.balance);
+    if (typeof user.xp !== 'number' || !isFinite(user.xp)) user.xp = 0;
+    return user;
+  }
+
+  async function loadUser() {
+    const sessRaw = sessionStorage.getItem('gold_current_user');
+    const sess = safeParse(sessRaw, null);
+    if (!sess || !sess.username) {
+      window.location.href = '../../sign-in.html';
+      return false;
+    }
+    const users = safeParse(localStorage.getItem('gold_users'), {});
+    const user = users && users[sess.username];
+    if (!user) {
+      sessionStorage.removeItem('gold_current_user');
+      window.location.href = '../../sign-in.html';
+      return false;
+    }
+    currentUser = initializeUserStats(user);
+    if (!currentUser) {
+      sessionStorage.removeItem('gold_current_user');
+      window.location.href = '../../sign-in.html';
+      return false;
+    }
+    sess.balance = currentUser.balance;
+    try {
+      sessionStorage.setItem('gold_current_user', JSON.stringify(sess));
+    } catch (e) { /* ignore quota errors */ }
+    return true;
+  }
+
+  async function saveUser() {
+    if (!currentUser) return false;
+    try {
+      const users = safeParse(localStorage.getItem('gold_users'), {});
+      users[currentUser.username] = currentUser;
+      localStorage.setItem('gold_users', JSON.stringify(users));
+      const sess = safeParse(sessionStorage.getItem('gold_current_user'), null);
+      if (sess) {
+        sess.balance = currentUser.balance;
+        sessionStorage.setItem('gold_current_user', JSON.stringify(sess));
+      }
+      return true;
+    } catch (e) {
+      console.error('Failed to persist user data.', e);
+      return false;
+    }
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     BALANCE / UI REFRESH
+  ════════════════════════════════════════════════════════════ */
+  function updateBalanceDisplay() {
+    if (!currentUser) return;
+    const next = round2(currentUser.balance);
+    const prev = displayedBalance === null ? next : displayedBalance;
+
+    if (prev !== next && !reduceMotion) {
+      const range = next - prev;
+      const startTime = performance.now();
+      const duration = 380;
+      (function step(now) {
+        const p = Math.min((now - startTime) / duration, 1);
+        const eased = 1 - Math.pow(1 - p, 3);
+        headerBalance.textContent = fmtGold(prev + range * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else headerBalance.textContent = fmtGold(next);
+      })(performance.now());
+      if (next > prev) {
+        balanceTag.classList.add('pulse');
+        setTimeout(() => balanceTag.classList.remove('pulse'), 550);
+      }
+    } else {
+      headerBalance.textContent = fmtGold(next);
+    }
+
+    displayedBalance = next;
+    refreshDrawState();
+  }
+
+  function updateSessionDisplay() {
+    const cls = sessionProfit < 0 ? 'neg' : '';
+    sessionDisplay.innerHTML =
+      '📊 Session P/L: <strong class="' + cls + '">' +
+      (sessionProfit >= 0 ? '+' : '') + fmtGold(sessionProfit) +
+      '</strong> GOLD';
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     RESULTS
+  ════════════════════════════════════════════════════════════ */
+  function clearResults() {
+    resultArea.classList.remove('win', 'lose', 'push');
+    winMessage.innerHTML = '✨ Select numbers and place your bet ✨';
+    bigWinDisplay.style.display = 'none';
+    bigWinDisplay.textContent = '';
+    resultStats.innerHTML = '';
+  }
+
+  function hideProgress() {
+    drawProgress.hidden = true;
+    progressFill.style.width = '0%';
+    progressText.textContent = '';
+  }
+
+  function showProgress(total) {
+    drawProgress.hidden = false;
+    progressFill.style.width = '0%';
+    progressText.textContent = 'Revealing 0 / ' + total;
+  }
+
+  function updateProgress(done, total) {
+    const pct = total > 0 ? (done / total) * 100 : 100;
+    progressFill.style.width = pct.toFixed(1) + '%';
+    progressText.textContent = 'Revealing ' + done + ' / ' + total;
+  }
+
+  function renderResultStats(data) {
+    const chips = [
+      { k: 'Picks', v: data.picks, cls: '' },
+      { k: 'Matches', v: data.matches, cls: 'gold' },
+      { k: 'Expected', v: data.expected, cls: '' },
+      { k: 'Bet', v: fmtGold(data.bet), cls: '' },
+      { k: 'Multiplier', v: fmtMult(data.multiplier), cls: 'gold' },
+      { k: 'Payout', v: fmtGold(data.payout), cls: 'gold' },
+      { k: 'Net', v: (data.net >= 0 ? '+' : '') + fmtGold(data.net), cls: data.net >= 0 ? 'pos' : 'neg' }
+    ];
+    resultStats.innerHTML = chips.map(function (c) {
+      return '<div class="rstat ' + c.cls + '"><span class="k">' + c.k + '</span>' +
+             '<span class="v">' + c.v + '</span></div>';
+    }).join('');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     RECENT RESULTS + STATS
+  ════════════════════════════════════════════════════════════ */
+  function renderRecentResults() {
+    if (!currentUser) return;
+    const rounds = (currentUser.gameOutcomes || []).filter(function (o) {
+      return o && o.game === 'Keno';
+    }).slice(0, 6);
+
+    if (!rounds.length) {
+      recentResults.innerHTML = '<div class="empty-note">No rounds played yet this session.</div>';
+      return;
+    }
+
+    recentResults.innerHTML = rounds.map(function (o) {
+      const net = Number(o.profit) || 0;
+      const cls = net > 0 ? 'win' : (net < 0 ? 'loss' : 'push');
+      const sign = net > 0 ? '+' : '';
+      let time = '';
+      try {
+        time = new Date(o.date).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+      } catch (e) { time = ''; }
+      const info = (o.picks || 0) + ' picks · ' + (o.matchCount || 0) + ' matched · bet ' + fmtGold(o.bet || 0);
+      return '<div class="rr-row">' +
+        '<span class="rr-badge ' + cls + '">' + sign + fmtGold(net) + '</span>' +
+        '<span class="rr-info">' + info + '</span>' +
+        '<span class="rr-time">' + time + '</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function renderStats() {
+    if (!currentUser) return;
+    const ks = currentUser.kenoStats || DEFAULT_KENO_STATS;
+    const gs = currentUser.globalStats || DEFAULT_GLOBAL_STATS;
+    const avgMatches = ks.gamesPlayed > 0 ? (ks.totalMatches / ks.gamesPlayed) : 0;
+    const avgPicks = ks.gamesPlayed > 0 ? (ks.totalPicks / ks.gamesPlayed) : 0;
+
+    const items = [
+      { k: 'Rounds played', v: ks.gamesPlayed },
+      { k: 'Total wagered', v: fmtGold(ks.totalBet) },
+      { k: 'Total returned', v: fmtGold(ks.totalWin) },
+      { k: 'Biggest payout', v: fmtGold(ks.biggestWin) },
+      { k: 'Best multiplier', v: ks.bestMultiplier > 0 ? fmtMult(ks.bestMultiplier) : '—' },
+      { k: 'Avg. matches', v: avgMatches.toFixed(1) },
+      { k: 'Avg. picks', v: avgPicks.toFixed(1) },
+      { k: 'Session P/L', v: (sessionProfit >= 0 ? '+' : '') + fmtGold(sessionProfit) },
+      { k: 'Win streak', v: gs.currentStreak || 0 },
+      { k: 'Best streak', v: gs.bestStreak || 0 }
+    ];
+
+    statsGrid.innerHTML = items.map(function (i) {
+      return '<div class="sstat"><span class="k">' + i.k + '</span><span class="v">' + i.v + '</span></div>';
+    }).join('');
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     STATS RECORDING (no internal save — caller persists once)
+  ════════════════════════════════════════════════════════════ */
+  function recordStats(bet, payout, matchCount, multiplier) {
+    if (!currentUser) return;
+    const net = round2(payout - bet);
+    const ks = currentUser.kenoStats;
+    const gs = currentUser.globalStats;
+
+    gs.totalGames++;
+    gs.totalWagered = round2(gs.totalWagered + bet);
+    gs.totalWon = round2(gs.totalWon + payout);
+    if (net > 0) {
+      gs.currentStreak = (gs.currentStreak || 0) + 1;
+      if (gs.currentStreak > (gs.bestStreak || 0)) gs.bestStreak = gs.currentStreak;
+      gs.totalWins = (gs.totalWins || 0) + 1;
+      gs.lastGameWin = true;
+    } else {
+      gs.currentStreak = 0;
+      gs.totalLosses = (gs.totalLosses || 0) + 1;
+      gs.lastGameWin = false;
+    }
+
+    currentUser.xp = (Number(currentUser.xp) || 0) + bet;
+    currentUser.gamePlayCount['keno'] = (currentUser.gamePlayCount['keno'] || 0) + 1;
+
+    ks.gamesPlayed++;
+    ks.totalBet = round2(ks.totalBet + bet);
+    ks.totalWin = round2(ks.totalWin + payout);
+    ks.totalMatches += matchCount;
+    ks.totalPicks += selectedNumbers.size;
+    if (payout > ks.biggestWin) ks.biggestWin = round2(payout);
+    if (multiplier > ks.bestMultiplier) ks.bestMultiplier = multiplier;
+
+    currentUser.gameOutcomes.unshift({
+      game: 'Keno',
+      result: net > 0 ? 'win' : (net < 0 ? 'loss' : 'push'),
+      profit: net,
+      multiplier: multiplier,
+      bet: bet,
+      win: payout,
+      date: new Date().toISOString(),
+      matchCount: matchCount,
+      picks: selectedNumbers.size,
+      poolSize: poolSize,
+      drawnCount: drawnCount
+    });
+    if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.length = 50;
+
+    currentUser.transactions.unshift({
+      desc: '🎱 Keno | Bet ' + fmtGold(bet) + ' → Payout ' + fmtGold(payout) +
+            ' | ' + matchCount + '/' + selectedNumbers.size + ' matched',
+      amount: net,
+      type: net > 0 ? 'game_win' : (net < 0 ? 'game_loss' : 'game_push'),
+      date: new Date().toISOString()
+    });
+    if (currentUser.transactions.length > 30) currentUser.transactions.length = 30;
+  }
+
+  /* ════════════════════════════════════════════════════════════
+     DRAW
+  ════════════════════════════════════════════════════════════ */
+  function lockUI(locked) {
+    drawing = locked;
+    poolSlider.disabled = locked;
+    betInput.disabled = locked;
+    $('halfBetBtn').disabled = locked;
+    $('doubleBetBtn').disabled = locked;
+    $('quickPick5Btn').disabled = locked;
+    $('quickPick10Btn').disabled = locked;
+    $('quickPickMaxBtn').disabled = locked;
+    $('randomizeBtn').disabled = locked;
+    $('clearPicksBtn').disabled = locked;
+    Array.prototype.forEach.call(presetRow.children, function (b) { b.disabled = locked; });
+    boardEl.classList.toggle('locked', locked);
+    if (!locked) refreshDrawState();
+    else {
+      drawBtn.disabled = true;
+      drawBtn.classList.remove('ready');
+    }
+  }
+
+  async function performDraw() {
+    if (drawing || !currentUser) return;
+
+    const bet = getBet();
+    if (selectedNumbers.size === 0) {
+      showToast('Select at least one number first.', true);
+      return;
+    }
+    if (bet < 1) {
+      showToast('Minimum bet is 1.00 GOLD.', true);
+      return;
+    }
+    if (bet > currentUser.balance) {
+      showToast('Insufficient balance for that bet.', true);
+      return;
+    }
+
+    const picksSnapshot = new Set(selectedNumbers);
+    const picksCount = picksSnapshot.size;
+
+    lockUI(true);
+    hideProgress();
+    clearResults();
+    winMessage.innerHTML = '<i class="fas fa-sync-alt fa-spin" aria-hidden="true"></i> DRAWING...';
+    playSound('draw');
+
+    try {
+      /* --- 1. Take the stake ------------------------------------ */
+      currentUser.balance = round2(currentUser.balance - bet);
+      displayedBalance = null;
+      updateBalanceDisplay();
+      await saveUser();
+
+      /* --- 2. Draw the numbers ---------------------------------- */
+      drawnNumbers.clear();
+      const pool = new Array(poolSize);
+      for (let i = 0; i < poolSize; i++) pool[i] = i + 1;
+      for (let i = 0; i < drawnCount; i++) {
+        const j = i + Math.floor(Math.random() * (poolSize - i));
+        const t = pool[i]; pool[i] = pool[j]; pool[j] = t;
+        drawnNumbers.add(pool[i]);
+      }
+      const drawnArray = Array.from(drawnNumbers);
+
+      /* --- 3. Animate the reveal -------------------------------- */
+      showProgress(drawnArray.length);
+      const batchSize = Math.max(1, Math.ceil(drawnArray.length / 18));
+      const interval = reduceMotion ? 0 : 58;
+      let revealed = 0;
+
+      for (let i = 0; i < drawnArray.length; i += batchSize) {
+        const slice = drawnArray.slice(i, i + batchSize);
+        for (let s = 0; s < slice.length; s++) {
+          const num = slice[s];
+          applyCellState(num);
+          if (picksSnapshot.has(num)) {
+            const now = performance.now();
+            if (now - lastMatchSoundAt > 65) {
+              lastMatchSoundAt = now;
+              playSound('match');
             }
+          }
+        }
+        revealed += slice.length;
+        updateProgress(revealed, drawnArray.length);
+        if (interval) await sleep(interval);
+      }
+      if (!reduceMotion) await sleep(140);
 
-            // ── CONFETTI ──
-            function triggerConfetti() {
-                const canvas = document.getElementById('confettiCanvas');
-                canvas.width = window.innerWidth;
-                canvas.height = window.innerHeight;
-                const ctx = canvas.getContext('2d');
-                const particles = [];
-                const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#ff6b6b', '#81c784'];
-                for (let i = 0; i < 300; i++) {
-                    particles.push({
-                        x: Math.random() * canvas.width,
-                        y: -30,
-                        size: Math.random() * 7 + 3,
-                        speedY: Math.random() * 8 + 4,
-                        speedX: (Math.random() - 0.5) * 6,
-                        color: colors[Math.floor(Math.random() * colors.length)],
-                        rotation: Math.random() * 360,
-                        rotSpeed: (Math.random() - 0.5) * 14,
-                        shape: Math.random() > 0.4 ? 'star' : 'rect'
-                    });
-                }
-                let frame;
-                const start = performance.now();
+      /* --- 4. Settle -------------------------------------------- */
+      let matchCount = 0;
+      picksSnapshot.forEach(function (n) {
+        if (drawnNumbers.has(n)) matchCount++;
+      });
 
-                function draw(now) {
-                    if (now - start > 3000) { ctx.clearRect(0, 0, canvas.width, canvas.height);
-                        cancelAnimationFrame(frame); return; }
-                    ctx.clearRect(0, 0, canvas.width, canvas.height);
-                    particles.forEach(p => {
-                        p.y += p.speedY;
-                        p.x += p.speedX;
-                        p.rotation += p.rotSpeed;
-                        ctx.save();
-                        ctx.translate(p.x, p.y);
-                        ctx.rotate(p.rotation * Math.PI / 180);
-                        ctx.fillStyle = p.color;
-                        if (p.shape === 'star') {
-                            ctx.beginPath();
-                            for (let i = 0; i < 5; i++) {
-                                const angle = (i * 72) * Math.PI / 180;
-                                const x1 = Math.cos(angle) * p.size / 2;
-                                const y1 = Math.sin(angle) * p.size / 2;
-                                if (i === 0) ctx.moveTo(x1, y1);
-                                else ctx.lineTo(x1, y1);
-                            }
-                            ctx.closePath();
-                            ctx.fill();
-                        } else {
-                            ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
-                        }
-                        ctx.restore();
-                    });
-                    frame = requestAnimationFrame(draw);
-                }
-                frame = requestAnimationFrame(draw);
-            }
+      const multiplier = multiplierFor(matchCount);
+      const payout = round2(bet * multiplier);
+      const net = round2(payout - bet);
 
-            // ── STATE ──
-            let currentUser = null;
-            let poolSize = 200;
-            let drawnCount = 50;
-            let maxPicks = 20;
-            let selectedNumbers = new Set();
-            let drawnNumbers = new Set();
-            let drawing = false;
-            let sessionProfit = 0;
+      currentUser.balance = round2(currentUser.balance + payout);
+      sessionProfit = round2(sessionProfit + net);
 
-            const poolSlider = document.getElementById('poolSizeSlider');
-            const poolSizeDisplay = document.getElementById('poolSizeDisplay');
-            const drawnCountDisplay = document.getElementById('drawnCountDisplay');
-            const maxPicksDisplay = document.getElementById('maxPicksDisplay');
-            const expectedMatchesDisplay = document.getElementById('expectedMatchesDisplay');
-            const kenoGrid = document.getElementById('kenoGrid');
-            const kenoGridContainer = document.getElementById('kenoGridContainer');
-            const picksIndicator = document.getElementById('picksIndicator');
-            const drawBtn = document.getElementById('drawButton');
-            const betInput = document.getElementById('betAmount');
-            const winMessage = document.getElementById('winMessage');
-            const bigWinDisplay = document.getElementById('bigWinDisplay');
-            const matchDetail = document.getElementById('matchDetail');
-            const sessionDisplay = document.getElementById('sessionProfitDisplay');
-            const payoutTableCompact = document.getElementById('payoutTableCompact');
-            const balanceTag = document.getElementById('balanceTag');
+      recordStats(bet, payout, matchCount, multiplier);
+      await saveUser();
 
-            // ── HYPERGEOMETRIC PROBABILITY (log-space) ──
-            function logComb(n, k) {
-                if (k > n || k < 0 || n < 0) return -Infinity;
-                if (k === 0 || k === n) return 0;
-                let result = 0;
-                const kMin = Math.min(k, n - k);
-                for (let i = 1; i <= kMin; i++) {
-                    result += Math.log(n - kMin + i) - Math.log(i);
-                }
-                return result;
-            }
+      displayedBalance = null;
+      updateBalanceDisplay();
+      updateSessionDisplay();
 
-            function hypergeometricPMF(N, K, n, k) {
-                const logP = logComb(K, k) + logComb(N - K, n - k) - logComb(N, n);
-                return Math.exp(logP);
-            }
+      /* --- 5. Present the result -------------------------------- */
+      const expected = (picksCount * drawnCount / poolSize);
+      renderResultStats({
+        picks: picksCount,
+        matches: matchCount,
+        expected: expected.toFixed(1),
+        bet: bet,
+        multiplier: multiplier,
+        payout: payout,
+        net: net
+      });
 
-            // ── UPDATE POOL PARAMETERS ──
-            function updatePoolParameters() {
-                poolSize = parseInt(poolSlider.value);
-                drawnCount = Math.floor(poolSize * 0.25);
-                maxPicks = Math.floor(poolSize * 0.10);
-                if (maxPicks < 1) maxPicks = 1;
-                poolSizeDisplay.textContent = poolSize;
-                drawnCountDisplay.textContent = drawnCount;
-                maxPicksDisplay.textContent = maxPicks;
-                selectedNumbers.clear();
-                drawnNumbers.clear();
-                buildKenoGrid();
-                updatePicksIndicator();
-                updateExpectedMatches();
-                updatePayoutTable();
-                clearResults();
-                validateBetInput();
-            }
+      resultArea.classList.remove('win', 'lose', 'push');
 
-            function updateExpectedMatches() {
-                if (selectedNumbers.size > 0) {
-                    const expected = selectedNumbers.size * (drawnCount / poolSize);
-                    expectedMatchesDisplay.textContent = expected.toFixed(1);
-                } else {
-                    expectedMatchesDisplay.textContent = '--';
-                }
-            }
+      if (net > 0) {
+        resultArea.classList.add('win');
+        winMessage.innerHTML = '🎉 You matched <strong>' + matchCount + '</strong> — profit!';
+        playSound(multiplier >= 15 ? 'bigwin' : 'win');
+      } else if (net === 0) {
+        resultArea.classList.add('push');
+        winMessage.innerHTML = '➖ Break even on this round.';
+        playSound('win');
+      } else {
+        resultArea.classList.add('lose');
+        winMessage.innerHTML = '💔 No profit this round.';
+        playSound('lose');
+      }
 
-            function updatePicksIndicator() {
-                picksIndicator.innerHTML = `🎯 <strong>${selectedNumbers.size}</strong> / ${maxPicks} picks`;
-                if (selectedNumbers.size >= maxPicks) {
-                    picksIndicator.style.borderColor = '#ff6b6b';
-                    picksIndicator.style.color = '#ff8a80';
-                } else {
-                    picksIndicator.style.borderColor = 'rgba(255,217,102,0.25)';
-                    picksIndicator.style.color = 'var(--gold-bright)';
-                }
-            }
+      if (multiplier >= 10 && net > 0) {
+        bigWinDisplay.style.display = 'block';
+        bigWinDisplay.textContent = fmtMult(multiplier);
+      } else {
+        bigWinDisplay.style.display = 'none';
+      }
 
-            // ── BUILD NUMBER GRID ──
-            function buildKenoGrid() {
-                kenoGrid.innerHTML = '';
-                const cols = poolSize <= 120 ? 8 : poolSize <= 250 ? 12 : poolSize <= 450 ? 16 : 20;
-                kenoGrid.style.gridTemplateColumns = `repeat(${cols}, 1fr)`;
-                const fragment = document.createDocumentFragment();
-                for (let i = 1; i <= poolSize; i++) {
-                    const cell = document.createElement('div');
-                    cell.className = 'keno-cell';
-                    cell.textContent = i;
-                    cell.dataset.number = i;
-                    if (selectedNumbers.has(i)) cell.classList.add('selected');
-                    if (drawnNumbers.has(i) && selectedNumbers.has(i)) cell.classList.add('matched');
-                    else if (drawnNumbers.has(i)) cell.classList.add('drawn-not-matched');
-                    cell.addEventListener('click', () => toggleNumber(i, cell));
-                    fragment.appendChild(cell);
-                }
-                kenoGrid.appendChild(fragment);
-                updatePicksIndicator();
-                updateExpectedMatches();
-                updatePayoutTable();
-            }
+      if (multiplier >= 15 && net > 0) triggerConfetti();
 
-            function refreshCellVisuals() {
-                const cells = kenoGrid.querySelectorAll('.keno-cell');
-                cells.forEach(cell => {
-                    const num = parseInt(cell.dataset.number);
-                    cell.classList.remove('selected', 'matched', 'drawn-not-matched');
-                    if (selectedNumbers.has(num) && drawnNumbers.has(num)) cell.classList.add('matched');
-                    else if (selectedNumbers.has(num)) cell.classList.add('selected');
-                    else if (drawnNumbers.has(num)) cell.classList.add('drawn-not-matched');
-                });
-            }
+      renderRecentResults();
+      renderStats();
+      hideProgress();
 
-            function toggleNumber(num, cellElement) {
-                if (drawing) return;
-                if (drawnNumbers.size > 0 && !drawing) {
-                    // Starting fresh after previous draw
-                    drawnNumbers.clear();
-                    refreshCellVisuals();
-                    clearResults();
-                }
-                if (selectedNumbers.has(num)) {
-                    selectedNumbers.delete(num);
-                    if (cellElement) cellElement.classList.remove('selected');
-                    playTone('select');
-                } else {
-                    if (selectedNumbers.size >= maxPicks) {
-                        showToast(`Max ${maxPicks} picks allowed!`, true);
-                        return;
-                    }
-                    selectedNumbers.add(num);
-                    if (cellElement) {
-                        cellElement.classList.add('selected');
-                        cellElement.classList.remove('drawn-not-matched', 'matched');
-                    }
-                    playTone('select');
-                }
-                updatePicksIndicator();
-                updateExpectedMatches();
-                updatePayoutTable();
-                validateBetInput();
-            }
+    } catch (err) {
+      console.error('Draw failed:', err);
+      showToast('Something went wrong during the draw. Your balance was not double-charged.', true);
+      hideProgress();
+    } finally {
+      lockUI(false);
+      updatePayoutTable();
+      updateBalanceDisplay();
+    }
+  }
 
-            function clearPicks() {
-                selectedNumbers.clear();
-                drawnNumbers.clear();
-                refreshCellVisuals();
-                updatePicksIndicator();
-                updateExpectedMatches();
-                updatePayoutTable();
-                clearResults();
-                validateBetInput();
-            }
+  /* ════════════════════════════════════════════════════════════
+     TOAST
+  ════════════════════════════════════════════════════════════ */
+  let toastTimer = null;
+  function showToast(msg, isError) {
+    toastEl.textContent = msg;
+    toastEl.classList.toggle('err', !!isError);
+    toastEl.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      toastEl.classList.remove('show');
+    }, 2600);
+  }
 
-            function quickPick(count) {
-                drawnNumbers.clear();
-                const actualCount = Math.min(count, maxPicks);
-                selectedNumbers.clear();
-                const pool = [];
-                for (let i = 1; i <= poolSize; i++) pool.push(i);
-                // Fisher-Yates partial shuffle
-                for (let i = 0; i < actualCount; i++) {
-                    const j = i + Math.floor(Math.random() * (pool.length - i));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                    selectedNumbers.add(pool[i]);
-                }
-                refreshCellVisuals();
-                updatePicksIndicator();
-                updateExpectedMatches();
-                updatePayoutTable();
-                clearResults();
-                validateBetInput();
-                // Highlight selected cells
-                const cells = kenoGrid.querySelectorAll('.keno-cell');
-                cells.forEach(cell => {
-                    const num = parseInt(cell.dataset.number);
-                    if (selectedNumbers.has(num)) cell.classList.add('selected');
-                });
-            }
+  /* ════════════════════════════════════════════════════════════
+     RIPPLE
+  ════════════════════════════════════════════════════════════ */
+  function addRipple(e, btn) {
+    if (reduceMotion) return;
+    const rect = btn.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height);
+    const ripple = document.createElement('span');
+    ripple.className = 'ripple';
+    ripple.style.width = ripple.style.height = size + 'px';
+    ripple.style.left = (e.clientX - rect.left - size / 2) + 'px';
+    ripple.style.top = (e.clientY - rect.top - size / 2) + 'px';
+    btn.appendChild(ripple);
+    ripple.addEventListener('animationend', function () { ripple.remove(); });
+  }
 
-            // ── PAYOUT TABLE ──
-            function computePayoutTiers() {
-                if (selectedNumbers.size === 0) return [];
-                const K = selectedNumbers.size;
-                const N = poolSize;
-                const D = drawnCount;
-                const expected = K * (D / N);
-                const tiers = [];
-                // Generate tiers from max(0, floor(expected)-3) to K
-                const startM = Math.max(0, Math.floor(expected) - 3);
-                const endM = K;
-                // Show key tiers
-                const keyTiers = new Set();
-                keyTiers.add(Math.max(0, Math.floor(expected) - 2));
-                keyTiers.add(Math.max(0, Math.floor(expected) - 1));
-                keyTiers.add(Math.floor(expected));
-                keyTiers.add(Math.ceil(expected));
-                keyTiers.add(Math.min(K, Math.ceil(expected) + 1));
-                keyTiers.add(Math.min(K, Math.ceil(expected) + 2));
-                keyTiers.add(Math.min(K, Math.ceil(expected) + 4));
-                keyTiers.add(Math.min(K, Math.ceil(expected) + 7));
-                if (K >= Math.ceil(expected) + 10) keyTiers.add(Math.min(K, Math.ceil(expected) + 10));
-                keyTiers.add(K); // perfect match
-                const sortedTiers = [...keyTiers].filter(m => m >= 0 && m <= K).sort((a, b) => a - b);
+  /* ════════════════════════════════════════════════════════════
+     PARTICLES
+  ════════════════════════════════════════════════════════════ */
+  function initParticles() {
+    if (reduceMotion) return;
+    const container = $('particlesContainer');
+    const count = isSmallScreen ? 12 : 24;
+    for (let i = 0; i < count; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 4 + 2;
+      p.style.width = p.style.height = size + 'px';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.animationDuration = (Math.random() * 7 + 6) + 's';
+      container.appendChild(p);
+    }
+  }
 
-                for (const m of sortedTiers) {
-                    const prob = hypergeometricPMF(N, D, K, m);
-                    // Cumulative probability for m or more
-                    let cumProb = 0;
-                    for (let mm = m; mm <= K; mm++) {
-                        cumProb += hypergeometricPMF(N, D, K, mm);
-                    }
-                    const fairMultiplier = cumProb > 0 ? 1 / cumProb : 0;
-                    const houseMultiplier = fairMultiplier * 0.78; // ~22% house edge
-                    const displayMultiplier = Math.max(0, Math.round(houseMultiplier * 100) / 100);
-                    tiers.push({
-                        matches: m,
-                        probability: cumProb,
-                        fairMult: fairMultiplier,
-                        multiplier: displayMultiplier,
-                        isKey: m === Math.floor(expected) || m === Math.ceil(expected) || m === K
-                    });
-                }
-                // Filter to reasonable display count (keep most relevant)
-                const filtered = tiers.filter(t => t.multiplier >= 0.3 || t.matches === K || t.isKey);
-                // Ensure we don't have too many
-                const display = filtered.slice(0, 10);
-                return display;
-            }
+  /* ════════════════════════════════════════════════════════════
+     POOL PARAMETERS
+  ════════════════════════════════════════════════════════════ */
+  function updatePoolParameters() {
+    poolSize = parseInt(poolSlider.value, 10) || 200;
+    drawnCount = Math.floor(poolSize * 0.25);
+    maxPicks = Math.max(1, Math.floor(poolSize * 0.10));
 
-            function updatePayoutTable() {
-                const tiers = computePayoutTiers();
-                if (tiers.length === 0) {
-                    payoutTableCompact.innerHTML =
-                        '<span style="color:#bfb6a4;font-size:0.75rem;">📋 Payout tiers appear after selecting numbers</span>';
-                    return;
-                }
-                payoutTableCompact.innerHTML = tiers.map(t => {
-                    let cls = 'payout-chip';
-                    if (t.isKey) cls += ' highlight-tier';
-                    const multDisplay = t.multiplier >= 100 ? Math.round(t.multiplier) + 'x' :
-                        t.multiplier.toFixed(1) + 'x';
-                    return `<span class="${cls}">${t.matches}+ matches → <strong>${multDisplay}</strong></span>`;
-                }).join('');
-            }
+    poolSizeDisplay.textContent = poolSize;
+    drawnCountDisplay.innerHTML = drawnCount + ' <small>(25%)</small>';
+    maxPicksDisplay.innerHTML = maxPicks + ' <small>(10%)</small>';
+    poolSlider.setAttribute('aria-valuenow', poolSize);
 
-            function getMultiplierForMatches(matches) {
-                if (selectedNumbers.size === 0) return 0;
-                const K = selectedNumbers.size;
-                const N = poolSize;
-                const D = drawnCount;
-                let cumProb = 0;
-                for (let mm = matches; mm <= K; mm++) {
-                    cumProb += hypergeometricPMF(N, D, K, mm);
-                }
-                const fairMult = cumProb > 0 ? 1 / cumProb : 0;
-                const houseMult = fairMult * 0.78;
-                return Math.max(0, houseMult);
-            }
+    if (selectedNumbers.size > maxPicks) {
+      const arr = Array.from(selectedNumbers).slice(0, maxPicks);
+      selectedNumbers.clear();
+      arr.forEach(function (n) { selectedNumbers.add(n); });
+    }
 
-            // ── DRAW ──
-            async function performDraw() {
-                if (drawing) return;
-                if (selectedNumbers.size === 0) {
-                    showToast('Please select at least 1 number!', true);
-                    return;
-                }
-                let bet = parseFloat(betInput.value);
-                if (isNaN(bet) || bet <= 0) bet = 50;
-                bet = Math.floor(bet * 100) / 100;
-                if (bet < 1) bet = 1;
-                if (bet > currentUser.balance) {
-                    winMessage.innerHTML = '❌ Insufficient balance!';
-                    return;
-                }
+    buildGrid();
+    afterSelectionChange();
+    clearResults();
+    hideProgress();
+  }
 
-                drawing = true;
-                drawBtn.disabled = true;
-                document.querySelectorAll('.btn-outline, .btn-accent').forEach(b => b.disabled = true);
-                poolSlider.disabled = true;
-                winMessage.innerHTML = '<i class="fas fa-sync-alt fa-spin"></i> DRAWING...';
-                bigWinDisplay.style.display = 'none';
-                matchDetail.innerHTML = '';
+  /* ════════════════════════════════════════════════════════════
+     EVENTS
+  ════════════════════════════════════════════════════════════ */
+  poolSlider.addEventListener('input', function () {
+    updatePoolParameters();
+  });
 
-                // Deduct bet
-                currentUser.balance -= bet;
-                await saveUser();
-                updateBalanceDisplay();
-                playTone('draw');
+  kenoGrid.addEventListener('click', function (e) {
+    const btn = e.target.closest('.keno-cell');
+    if (!btn) return;
+    const num = parseInt(btn.dataset.number, 10);
+    if (!isFinite(num)) return;
+    focusedIndex = Array.prototype.indexOf.call(kenoGrid.children, btn);
+    toggleNumber(num);
+  });
 
-                // Generate drawn numbers
-                drawnNumbers.clear();
-                const pool = [];
-                for (let i = 1; i <= poolSize; i++) pool.push(i);
-                // Fisher-Yates partial shuffle for drawnCount numbers
-                for (let i = 0; i < drawnCount; i++) {
-                    const j = i + Math.floor(Math.random() * (pool.length - i));
-                    [pool[i], pool[j]] = [pool[j], pool[i]];
-                    drawnNumbers.add(pool[i]);
-                }
+  kenoGrid.addEventListener('keydown', function (e) {
+    const cells = kenoGrid.children;
+    const idx = Array.prototype.indexOf.call(cells, document.activeElement);
+    if (idx < 0) return;
+    let next = null;
+    switch (e.key) {
+      case 'ArrowRight': next = idx + 1; break;
+      case 'ArrowLeft': next = idx - 1; break;
+      case 'ArrowDown': next = idx + currentCols; break;
+      case 'ArrowUp': next = idx - currentCols; break;
+      case 'Home': next = 0; break;
+      case 'End': next = cells.length - 1; break;
+      default: return;
+    }
+    e.preventDefault();
+    focusCell(next);
+  });
 
-                // Animate reveal in batches
-                const drawnArray = [...drawnNumbers];
-                const batchSize = Math.max(5, Math.floor(drawnCount / 12));
-                const totalBatches = Math.ceil(drawnArray.length / batchSize);
+  kenoGrid.addEventListener('focusin', function (e) {
+    const idx = Array.prototype.indexOf.call(kenoGrid.children, e.target);
+    if (idx >= 0) setRoving(idx);
+  });
 
-                for (let batch = 0; batch < totalBatches; batch++) {
-                    const start = batch * batchSize;
-                    const end = Math.min(start + batchSize, drawnArray.length);
-                    const batchNums = drawnArray.slice(start, end);
+  drawBtn.addEventListener('click', function (e) {
+    addRipple(e, drawBtn);
+    performDraw();
+  });
 
-                    batchNums.forEach(num => {
-                        const cell = kenoGrid.querySelector(`[data-number="${num}"]`);
-                        if (cell) {
-                            if (selectedNumbers.has(num)) {
-                                cell.classList.add('matched');
-                                cell.classList.remove('selected');
-                                playTone('match');
-                            } else {
-                                cell.classList.add('drawn-not-matched');
-                            }
-                        }
-                    });
+  $('quickPick5Btn').addEventListener('click', function () { quickPick(5); });
+  $('quickPick10Btn').addEventListener('click', function () { quickPick(10); });
+  $('quickPickMaxBtn').addEventListener('click', function () { quickPick(maxPicks); });
+  $('randomizeBtn').addEventListener('click', randomizePicks);
+  $('clearPicksBtn').addEventListener('click', function () {
+    clearPicks();
+    showToast('Board cleared.');
+  });
 
-                    if (batch < totalBatches - 1) {
-                        await new Promise(r => setTimeout(r, 120));
-                    }
-                }
+  $('halfBetBtn').addEventListener('click', function () {
+    const cur = getBet() || 50;
+    setBet(Math.max(1, Math.floor(cur / 2)));
+  });
 
-                // Count matches
-                let matchCount = 0;
-                selectedNumbers.forEach(num => {
-                    if (drawnNumbers.has(num)) matchCount++;
-                });
+  $('doubleBetBtn').addEventListener('click', function () {
+    const cur = getBet() || 50;
+    const balance = currentUser ? currentUser.balance : 0;
+    setBet(Math.min(balance > 0 ? balance : cur * 2, cur * 2));
+  });
 
-                const multiplier = getMultiplierForMatches(matchCount);
-                const winAmount = bet * multiplier;
-                const netProfit = winAmount - bet;
-                currentUser.balance += winAmount;
-                sessionProfit += netProfit;
-                recordStats(bet, winAmount, matchCount, multiplier);
-                await saveUser();
-                updateBalanceDisplay();
+  betInput.addEventListener('input', function () {
+    syncPresetHighlight();
+    updatePayoutTable();
+    refreshDrawState();
+  });
 
-                // Display results
-                if (winAmount > 0) {
-                    winMessage.innerHTML =
-                        `<span style="color:#aaffaa;">🎉 WIN! +${winAmount.toFixed(2)} GOLD</span>`;
-                    bigWinDisplay.style.display = 'block';
-                    bigWinDisplay.textContent = `${multiplier >= 100 ? Math.round(multiplier) : multiplier.toFixed(1)}x`;
-                    if (multiplier >= 15) {
-                        triggerConfetti();
-                        playTone('bigwin');
-                    } else {
-                        playTone('win');
-                    }
-                } else {
-                    winMessage.innerHTML = '💔 No win this time.';
-                    bigWinDisplay.style.display = 'none';
-                }
-                matchDetail.innerHTML =
-                    `📊 Matched <strong>${matchCount}</strong> / ${selectedNumbers.size} numbers • Expected ~${(selectedNumbers.size * drawnCount / poolSize).toFixed(1)}`;
-                updateSessionDisplay();
+  betInput.addEventListener('blur', function () {
+    let v = getBet();
+    if (v < 1) v = 1;
+    if (currentUser && v > currentUser.balance) v = Math.max(1, round2(currentUser.balance));
+    betInput.value = v;
+    syncPresetHighlight();
+    updatePayoutTable();
+    refreshDrawState();
+  });
 
-                drawing = false;
-                drawBtn.disabled = false;
-                document.querySelectorAll('.btn-outline, .btn-accent').forEach(b => b.disabled = false);
-                poolSlider.disabled = false;
-                validateBetInput();
-                updatePayoutTable();
-            }
+  presetRow.addEventListener('click', function (e) {
+    const btn = e.target.closest('.btn-preset');
+    if (!btn) return;
+    addRipple(e, btn);
+    setBet(parseFloat(btn.dataset.amount));
+  });
 
-            function clearResults() {
-                winMessage.innerHTML = '✨ SELECT NUMBERS & DRAW ✨';
-                bigWinDisplay.style.display = 'none';
-                matchDetail.innerHTML = '';
-            }
+  $('soundToggleBtn').addEventListener('click', function () {
+    soundEnabled = !soundEnabled;
+    this.innerHTML = soundEnabled
+      ? '<i class="fas fa-volume-up" aria-hidden="true"></i>'
+      : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
+    this.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
+    this.setAttribute('aria-label', soundEnabled ? 'Sound enabled' : 'Sound disabled');
+    if (soundEnabled) {
+      ensureAudio();
+      playSound('select');
+    }
+    try { localStorage.setItem('gold_sound_enabled', soundEnabled ? 'true' : 'false'); } catch (e) {}
+  });
 
-            // ── USER DATA ──
-            function initializeUserStats(user) {
-                const defaults = {
-                    globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0,
-                        bestStreak: 0, lastGameWin: null, totalWins: 0 },
-                    minesStats: { gamesPlayed: 0, wins: 0, losses: 0, totalBet: 0, totalPayout: 0,
-                    bestMultiplier: 1.0 },
-                    transactions: [],
-                    gameOutcomes: [],
-                    gamePlayCount: {},
-                    bankBalance: 0,
-                    xp: 0,
-                    level: 1,
-                    dailyClaims: 0,
-                    wheelSpins: 0,
-                    dailyGuessWins: 0,
-                    giftsSent: 0,
-                    avatar: 'fas fa-crown',
-                    theme: 'theme-gold',
-                    autoTransfer: false,
-                    seasonalTheme: true,
-                    earnedAchievements: [],
-                    lastInterestDate: null,
-                    lastDailyBonusDate: null,
-                    lastWheelSpinDate: null,
-                    dailyBalanceSnapshots: [],
-                    kenoStats: { gamesPlayed: 0, biggestWin: 0, totalBet: 0, totalWin: 0, bestMultiplier: 1.0,
-                        totalMatches: 0, totalPicks: 0 }
-                };
-                for (const [key, value] of Object.entries(defaults)) {
-                    if (user[key] === undefined) user[key] = value;
-                }
-                if (!user.kenoStats) user.kenoStats = defaults.kenoStats;
-                return user;
-            }
+  document.addEventListener('keydown', function (e) {
+    const t = e.target;
+    const tag = t && t.tagName;
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' ||
+                   (t && t.isContentEditable);
+    if (typing) return;
+    if (tag === 'BUTTON' || tag === 'SUMMARY' || tag === 'A') return;
 
-            async function loadUser() {
-                const sess = sessionStorage.getItem('gold_current_user');
-                if (!sess) { window.location.href = '../../sign-in.html'; return false; }
-                const sessionUser = JSON.parse(sess);
-                const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
-                const user = users[sessionUser.username];
-                if (!user) { sessionStorage.removeItem('gold_current_user');
-                    window.location.href = '../../sign-in.html'; return false; }
-                currentUser = initializeUserStats(user);
-                sessionUser.balance = currentUser.balance;
-                sessionStorage.setItem('gold_current_user', JSON.stringify(sessionUser));
-                return true;
-            }
+    if (e.key === 'Enter' && !drawing) {
+      e.preventDefault();
+      performDraw();
+    } else if ((e.key === 'c' || e.key === 'C') && !e.ctrlKey && !e.metaKey && !e.altKey && !drawing) {
+      e.preventDefault();
+      clearPicks();
+      showToast('Board cleared.');
+    }
+  });
 
-            async function saveUser() {
-                const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
-                users[currentUser.username] = currentUser;
-                localStorage.setItem('gold_users', JSON.stringify(users));
-                const sess = JSON.parse(sessionStorage.getItem('gold_current_user'));
-                if (sess) { sess.balance = currentUser.balance;
-                    sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
-            }
+  window.addEventListener('focus', async function () {
+    if (!currentUser) return;
+    const sess = safeParse(sessionStorage.getItem('gold_current_user'), null);
+    if (sess && typeof sess.balance === 'number' && !drawing) {
+      const users = safeParse(localStorage.getItem('gold_users'), {});
+      const fresh = users && users[sess.username];
+      if (fresh && typeof fresh.balance === 'number') {
+        currentUser = initializeUserStats(fresh);
+        displayedBalance = null;
+        updateBalanceDisplay();
+      }
+    }
+  });
 
-            function recordStats(bet, winAmount, matchCount, multiplier) {
-                const net = winAmount - bet;
-                currentUser.globalStats.totalGames++;
-                currentUser.globalStats.totalWagered += bet;
-                currentUser.globalStats.totalWon += winAmount;
-                if (net > 0) {
-                    currentUser.globalStats.currentStreak = (currentUser.globalStats.currentStreak || 0) + 1;
-                    if (currentUser.globalStats.currentStreak > currentUser.globalStats.bestStreak)
-                        currentUser.globalStats.bestStreak = currentUser.globalStats.currentStreak;
-                    currentUser.globalStats.totalWins = (currentUser.globalStats.totalWins || 0) + 1;
-                } else if (net < 0) {
-                    currentUser.globalStats.currentStreak = 0;
-                }
-                currentUser.xp = (currentUser.xp || 0) + bet;
-                currentUser.gamePlayCount['keno'] = (currentUser.gamePlayCount['keno'] || 0) + 1;
+  /* ---- responsive grid ------------------------------------- */
+  let resizeTimer = null;
+  function onResize() {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      applyGridLayout();
+      setRoving(focusedIndex);
+    }, 120);
+  }
+  window.addEventListener('resize', onResize);
+  if (window.ResizeObserver) {
+    const ro = new ResizeObserver(onResize);
+    ro.observe(boardEl);
+  }
 
-                const ks = currentUser.kenoStats;
-                ks.gamesPlayed++;
-                ks.totalBet += bet;
-                ks.totalWin += winAmount;
-                ks.totalMatches += matchCount;
-                ks.totalPicks += selectedNumbers.size;
-                if (winAmount > ks.biggestWin) ks.biggestWin = winAmount;
-                if (multiplier > ks.bestMultiplier) ks.bestMultiplier = multiplier;
+  /* ════════════════════════════════════════════════════════════
+     INIT
+  ════════════════════════════════════════════════════════════ */
+  async function init() {
+    initParticles();
 
-                currentUser.gameOutcomes.unshift({
-                    game: 'Keno',
-                    result: net > 0 ? 'win' : (net < 0 ? 'loss' : 'push'),
-                    profit: net,
-                    multiplier: multiplier,
-                    bet,
-                    win: winAmount,
-                    date: new Date().toISOString(),
-                    matchCount,
-                    picks: selectedNumbers.size,
-                    poolSize
-                });
-                if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.pop();
-                currentUser.transactions.unshift({
-                    desc: `🎱 Keno | Bet ${bet} → ${winAmount > 0 ? 'Won ' + winAmount.toFixed(2) : 'No win'} | ${matchCount}/${selectedNumbers.size} matches`,
-                    amount: net,
-                    type: net > 0 ? 'game_win' : (net < 0 ? 'game_loss' : 'game_push'),
-                    date: new Date().toISOString()
-                });
-                if (currentUser.transactions.length > 30) currentUser.transactions.shift();
-                saveUser();
-            }
+    const savedSound = (function () {
+      try { return localStorage.getItem('gold_sound_enabled'); } catch (e) { return null; }
+    })();
+    if (savedSound === 'false') {
+      soundEnabled = false;
+      const btn = $('soundToggleBtn');
+      btn.innerHTML = '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
+      btn.setAttribute('aria-pressed', 'false');
+      btn.setAttribute('aria-label', 'Sound disabled');
+    }
 
-            // ── BALANCE DISPLAY ──
-            function updateBalanceDisplay() {
-                const balEl = document.getElementById('headerBalance');
-                const prev = parseInt(balEl.textContent.replace(/,/g, '')) || 0;
-                const next = currentUser.balance;
-                if (prev !== next) {
-                    animateNumber(balEl, prev, next, 400);
-                    if (next > prev) { balanceTag.classList.add('pulse');
-                        setTimeout(() => balanceTag.classList.remove('pulse'), 500); }
-                } else balEl.textContent = next.toLocaleString();
-                validateBetInput();
-            }
+    if (!(await loadUser())) return;
 
-            function animateNumber(el, start, end, duration) {
-                if (start === end) { el.textContent = end.toLocaleString(); return; }
-                const range = end - start;
-                const startTime = performance.now();
+    updatePoolParameters();
+    updateBalanceDisplay();
+    updateSessionDisplay();
+    updatePayoutTable();
+    renderRecentResults();
+    renderStats();
+    syncPresetHighlight();
+    refreshDrawState();
 
-                function step(now) {
-                    const progress = Math.min((now - startTime) / duration, 1);
-                    const eased = 1 - Math.pow(1 - progress, 3);
-                    el.textContent = Math.round(start + range * eased).toLocaleString();
-                    if (progress < 1) requestAnimationFrame(step);
-                    else el.textContent = end.toLocaleString();
-                }
-                requestAnimationFrame(step);
-            }
+    setTimeout(function () {
+      if (window.innerWidth > 760) betInput.focus();
+    }, 550);
+  }
 
-            function validateBetInput() {
-                const bet = parseFloat(betInput.value);
-                const invalid = bet <= 0 || bet > (currentUser?.balance || 0) || selectedNumbers.size === 0;
-                betInput.classList.toggle('invalid', bet > 0 && bet > (currentUser?.balance || 0));
-                drawBtn.disabled = invalid || drawing || selectedNumbers.size === 0;
-            }
-
-            function updateSessionDisplay() {
-                sessionDisplay.textContent =
-                    `📊 Session P/L: ${sessionProfit >= 0 ? '+' : ''}${sessionProfit.toFixed(2)} GOLD`;
-            }
-
-            // ── TOAST ──
-            let toastTimer;
-
-            function showToast(msg, isErr = false) {
-                let toast = document.getElementById('toastMsg');
-                if (!toast) {
-                    toast = document.createElement('div');
-                    toast.id = 'toastMsg';
-                    toast.style.cssText =
-                        'position:fixed;bottom:28px;right:28px;background:rgba(22,20,17,0.95);border-left:4px solid var(--gold);padding:14px 22px;border-radius:20px;font-weight:600;z-index:1000;opacity:0;transform:translateX(40px);transition:all 0.35s;max-width:400px;font-family:Inter,sans-serif;color:#f5f0e6;font-size:0.9rem;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 30px rgba(0,0,0,0.5);';
-                    document.body.appendChild(toast);
-                }
-                if (toastTimer) clearTimeout(toastTimer);
-                toast.classList.remove('show');
-                toast.textContent = msg;
-                toast.style.borderLeftColor = isErr ? '#ff6b6b' : 'var(--gold)';
-                void toast.offsetWidth;
-                toast.style.opacity = '1';
-                toast.style.transform = 'translateX(0)';
-                toast.classList.add('show');
-                toastTimer = setTimeout(() => {
-                    toast.style.opacity = '0';
-                    toast.style.transform = 'translateX(40px)';
-                }, 2800);
-            }
-
-            // ── RIPPLE ──
-            function addRipple(e, btn) {
-                const ripple = document.createElement('span');
-                ripple.className = 'ripple';
-                const rect = btn.getBoundingClientRect();
-                const size = Math.max(rect.width, rect.height);
-                ripple.style.width = ripple.style.height = size + 'px';
-                ripple.style.left = e.clientX - rect.left - size / 2 + 'px';
-                ripple.style.top = e.clientY - rect.top - size / 2 + 'px';
-                btn.appendChild(ripple);
-                ripple.addEventListener('animationend', () => ripple.remove());
-            }
-
-            // ── PARTICLES ──
-            function initParticles() {
-                const container = document.getElementById('particlesContainer');
-                for (let i = 0; i < 28; i++) {
-                    const p = document.createElement('div');
-                    p.className = 'particle';
-                    const size = Math.random() * 5 + 2;
-                    p.style.width = p.style.height = size + 'px';
-                    p.style.left = Math.random() * 100 + '%';
-                    p.style.animationDelay = Math.random() * 8 + 's';
-                    p.style.animationDuration = (Math.random() * 7 + 5) + 's';
-                    container.appendChild(p);
-                }
-            }
-
-            // ── EVENT BINDINGS ──
-            poolSlider.addEventListener('input', () => {
-                updatePoolParameters();
-                clearResults();
-                drawnNumbers.clear();
-                refreshCellVisuals();
-                updatePayoutTable();
-            });
-
-            drawBtn.addEventListener('click', (e) => {
-                addRipple(e, drawBtn);
-                performDraw();
-            });
-
-            document.getElementById('quickPick5Btn').addEventListener('click', () => quickPick(5));
-            document.getElementById('quickPick10Btn').addEventListener('click', () => quickPick(10));
-            document.getElementById('quickPickMaxBtn').addEventListener('click', () => quickPick(maxPicks));
-            document.getElementById('clearPicksBtn').addEventListener('click', clearPicks);
-
-            document.getElementById('halfBetBtn').addEventListener('click', () => {
-                const current = parseFloat(betInput.value) || 50;
-                betInput.value = Math.max(1, Math.floor(current / 2));
-                validateBetInput();
-            });
-            document.getElementById('doubleBetBtn').addEventListener('click', () => {
-                const current = parseFloat(betInput.value) || 50;
-                betInput.value = Math.min(currentUser?.balance || 999999, current * 2);
-                validateBetInput();
-            });
-
-            betInput.addEventListener('input', validateBetInput);
-
-            document.getElementById('soundToggleBtn').addEventListener('click', () => {
-                soundEnabled = !soundEnabled;
-                document.getElementById('soundToggleBtn').innerHTML = soundEnabled ?
-                    '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-                if (soundEnabled && !audioCtx) initAudio();
-                localStorage.setItem('gold_sound_enabled', soundEnabled);
-            });
-
-            window.addEventListener('focus', async () => {
-                if (currentUser) { await loadUser();
-                    updateBalanceDisplay(); }
-            });
-
-            // Keyboard shortcuts
-            document.addEventListener('keydown', (e) => {
-                if (e.key === 'Enter' && !drawing && selectedNumbers.size > 0) {
-                    e.preventDefault();
-                    performDraw();
-                }
-                if (e.key === 'c' && e.ctrlKey && !drawing) {
-                    e.preventDefault();
-                    clearPicks();
-                }
-            });
-
-            // ── INIT ──
-            async function init() {
-                initParticles();
-                if (!(await loadUser())) return;
-                updatePoolParameters();
-                buildKenoGrid();
-                updateBalanceDisplay();
-                updateSessionDisplay();
-                validateBetInput();
-                updatePayoutTable();
-                const savedSound = localStorage.getItem('gold_sound_enabled');
-                if (savedSound === 'false') {
-                    soundEnabled = false;
-                    document.getElementById('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
-                }
-                // Focus bet input
-                setTimeout(() => betInput.focus(), 600);
-            }
-
-            init();
-        })();
-    </script>
+  init();
+})();
+</script>
 </body>
 </html>

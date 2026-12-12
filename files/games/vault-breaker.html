@@ -24,6 +24,7 @@
             --transition-bounce: 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
             --danger: #ff6b6b;
             --success: #4caf50;
+            --warn: #ffaa00;
         }
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
@@ -38,9 +39,7 @@
             position: relative;
             overflow-x: hidden;
         }
-        .particles-container {
-            position: fixed; inset:0; pointer-events:none; z-index:0;
-        }
+        .particles-container { position: fixed; inset:0; pointer-events:none; z-index:0; }
         .particle {
             position: absolute; background: var(--gold); border-radius:50%;
             opacity:0; animation: floatUp 7s infinite ease-in;
@@ -52,7 +51,7 @@
             100% { transform: translateY(-20vh) scale(0); opacity:0; }
         }
         .game-container {
-            max-width: 580px; width:100%; display:flex; flex-direction:column; gap:1rem;
+            max-width: 620px; width:100%; display:flex; flex-direction:column; gap:1rem;
             position:relative; z-index:1;
         }
         .top-nav {
@@ -90,113 +89,162 @@
         }
         @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
 
-        .vault-display {
-            background: #0d0b07; border-radius:1.8rem; padding:1.2rem; margin:1rem 0;
-            border:2px solid var(--border-gold); box-shadow:inset 0 0 20px rgba(0,0,0,0.8);
-            display:flex; flex-direction:column; align-items:center; gap:0.8rem;
+        /* Difficulty selector */
+        .diff-row {
+            display:grid; grid-template-columns:repeat(4, 1fr); gap:0.4rem;
+            margin:0.8rem 0; padding:0.4rem;
+            background:rgba(0,0,0,0.3); border-radius:1rem;
         }
+        .diff-btn {
+            background:rgba(40,35,28,0.8); border:1px solid rgba(255,217,102,0.15);
+            color:#b5afa4; padding:0.5rem 0.3rem; border-radius:0.7rem;
+            cursor:pointer; font-family:inherit; font-weight:700; font-size:0.75rem;
+            transition:all 0.2s; display:flex; flex-direction:column; gap:0.1rem; align-items:center;
+            line-height:1.2;
+        }
+        .diff-btn small { font-size:0.65rem; font-weight:500; opacity:0.7; }
+        .diff-btn:hover:not(:disabled) { background:rgba(255,217,102,0.12); color:var(--gold); }
+        .diff-btn.active {
+            background:linear-gradient(135deg, rgba(245,176,66,0.3), rgba(255,217,102,0.2));
+            border-color:var(--gold); color:var(--gold-bright);
+            box-shadow:0 0 15px rgba(255,217,102,0.2);
+        }
+        .diff-btn:disabled { opacity:0.4; cursor:not-allowed; }
+
+        .vault-display {
+            background: #0d0b07; border-radius:1.8rem; padding:1.2rem 1rem; margin:0.8rem 0;
+            border:2px solid var(--border-gold); box-shadow:inset 0 0 20px rgba(0,0,0,0.8), 0 0 25px rgba(255,217,102,0.1);
+            display:flex; flex-direction:column; align-items:center; gap:0.7rem;
+            position:relative; transition:box-shadow 0.4s;
+        }
+        .vault-display.cracked { box-shadow:inset 0 0 30px rgba(255,217,102,0.4), 0 0 60px rgba(255,217,102,0.6); }
+        .vault-display.failed { box-shadow:inset 0 0 30px rgba(255,107,107,0.3), 0 0 40px rgba(255,107,107,0.3); }
+
+        .lock-indicator {
+            font-size:1.4rem; color:var(--gold); opacity:0.6;
+            transition:all 0.4s var(--transition-bounce);
+            display:flex; align-items:center; gap:0.4rem;
+        }
+        .vault-display.spinning .lock-indicator { animation: spin 0.6s ease-out; color:var(--gold-bright); opacity:1; }
+        .vault-display.cracked .lock-indicator { color:var(--success); opacity:1; transform:scale(1.3); }
+        @keyframes spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
+
         .code-digits {
-            display:flex; gap:0.6rem; justify-content:center;
+            display:flex; gap:0.5rem; justify-content:center; width:100%;
         }
         .digit-box {
-            width:60px; height:72px; background: #1f1a14; border:2px solid #5e5530;
+            background: #1f1a14; border:2px solid #5e5530;
             border-radius:0.8rem; display:flex; align-items:center; justify-content:center;
-            font-size:2rem; font-weight:800; color:var(--gold-bright);
+            font-weight:800; color:var(--gold-bright);
             text-shadow:0 0 10px rgba(255,217,102,0.6); transition:all 0.2s;
             position:relative; overflow:hidden;
         }
-        .digit-box::after {
-            content:''; position:absolute; inset:0; background:transparent;
-            border-radius:0.8rem; pointer-events:none;
-        }
+        .code-digits[data-count="3"] .digit-box { width:76px; height:92px; font-size:2.4rem; }
+        .code-digits[data-count="4"] .digit-box { width:62px; height:76px; font-size:2rem; }
+        .code-digits[data-count="5"] .digit-box { width:52px; height:64px; font-size:1.8rem; }
+        .code-digits[data-count="6"] .digit-box { width:44px; height:56px; font-size:1.5rem; }
+
         .digit-box.correct { border-color:var(--success); background:#1e3b1a; color:#aaffaa; }
-        .digit-box.correct::after { animation: correctGlow 0.6s ease-out; }
-        @keyframes correctGlow {
-            0% { box-shadow:inset 0 0 20px rgba(76,175,80,0.8); }
-            100% { box-shadow:inset 0 0 0 rgba(76,175,80,0); }
-        }
-        .digit-box.partial { border-color:#ffaa00; background:#3e2e10; color:#ffcc80; }
+        .digit-box.partial { border-color:var(--warn); background:#3e2e10; color:#ffcc80; }
         .digit-box.wrong { border-color:var(--danger); background:#3e1a1a; color:#ffaaaa; }
+        .digit-box.pop { animation: digitPop 0.3s var(--transition-bounce); }
+        @keyframes digitPop { 0% { transform:scale(1); } 50% { transform:scale(1.15); } 100% { transform:scale(1); } }
+
+        .feedback-text {
+            font-size:0.85rem; color:#b5afa4; min-height:1.2rem;
+            font-weight:500;
+        }
+
+        /* Economy panel */
+        .economy-panel {
+            display:grid; grid-template-columns:repeat(2, 1fr); gap:0.4rem;
+            width:100%; margin:0.3rem 0;
+        }
+        .econ-item {
+            background:rgba(0,0,0,0.35); border-radius:0.6rem; padding:0.4rem 0.6rem;
+            display:flex; justify-content:space-between; align-items:center;
+            font-size:0.72rem;
+        }
+        .econ-label { color:#8a8478; font-weight:500; }
+        .econ-value { color:var(--gold-bright); font-weight:700; font-size:0.85rem; }
+        .econ-value.profit { color:#aaffaa; }
+        .econ-value.loss { color:#ffaaaa; }
+        .econ-item.wide { grid-column: span 2; }
+        .econ-item.highlight {
+            background:rgba(255,217,102,0.1);
+            border:1px solid rgba(255,217,102,0.25);
+        }
 
         .keypad {
-            display:grid; grid-template-columns:repeat(3,1fr); gap:0.6rem; max-width:280px; margin:0 auto;
+            display:grid; grid-template-columns:repeat(3,1fr); gap:0.5rem; max-width:280px; margin:0.3rem auto;
         }
         .key-btn {
             background:linear-gradient(135deg, #2a241e, #1a1712); border:1px solid var(--border-gold);
             border-radius:1rem; padding:0.8rem; font-size:1.5rem; font-weight:700; color:var(--gold-bright);
             cursor:pointer; transition:all 0.15s; display:flex; align-items:center; justify-content:center;
             box-shadow:0 4px 0 #0a0805; position:relative; overflow:hidden;
+            font-family:'Inter', sans-serif;
         }
-        .key-btn::after {
-            content:''; position:absolute; inset:0; background:rgba(255,255,255,0);
-            transition:background 0.3s;
-        }
-        .key-btn:active { transform:translateY(2px); box-shadow:0 2px 0 #0a0805; }
-        .key-btn:active::after { background:rgba(255,255,255,0.1); }
+        .key-btn:active:not(:disabled) { transform:translateY(2px); box-shadow:0 2px 0 #0a0805; }
+        .key-btn:disabled { opacity:0.35; cursor:not-allowed; }
         .key-btn.clear-btn { background:#3a1f1f; border-color:#ff6b6b; color:#ffaaaa; }
         .key-btn.enter-btn { background:#1f3a1f; border-color:var(--success); color:#aaffaa; }
-        .key-btn.enter-btn:hover { box-shadow:0 4px 0 #0a0805, 0 0 15px rgba(76,175,80,0.5); }
+        .key-btn.enter-btn:not(:disabled):hover { box-shadow:0 4px 0 #0a0805, 0 0 15px rgba(76,175,80,0.5); }
 
-        /* Overlay styles */
-        .modal-overlay {
-            position: fixed; top:0; left:0; width:100%; height:100%;
-            background:rgba(0,0,0,0.7); display:flex; justify-content:center; align-items:center;
-            z-index:100; backdrop-filter:blur(4px);
-            animation: fadeIn 0.2s ease-out;
+        /* Attempt history */
+        .attempt-history {
+            width:100%; margin-top:0.5rem;
+            background:rgba(0,0,0,0.3); border-radius:0.8rem; padding:0.6rem;
+            max-height:180px; overflow-y:auto;
+            display:none;
         }
-        .modal-overlay.hidden { display:none; }
-        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
-        .modal-card {
-            background: linear-gradient(145deg, #1f1a14, #0d0b07);
-            border:2px solid var(--border-gold); border-radius:1.5rem; padding:2rem;
-            text-align:center; max-width:320px; width:90%;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        .attempt-history.visible { display:block; }
+        .attempt-history::-webkit-scrollbar { width:4px; }
+        .attempt-history::-webkit-scrollbar-thumb { background:var(--border-gold); border-radius:2px; }
+        .history-title { font-size:0.7rem; color:#8a8478; text-transform:uppercase; letter-spacing:0.05em; margin-bottom:0.3rem; text-align:left; font-weight:700; }
+        .history-row {
+            display:flex; align-items:center; gap:0.4rem; padding:0.25rem 0;
+            border-bottom:1px solid rgba(255,217,102,0.08); font-size:0.7rem;
         }
-        .guess-digits { display:flex; gap:0.6rem; justify-content:center; margin:1.2rem 0; }
-        .guess-digit {
-            width:60px; height:70px; border-radius:0.8rem; display:flex; align-items:center; justify-content:center;
-            font-size:2.2rem; font-weight:800; border:2px solid;
+        .history-row:last-child { border-bottom:none; }
+        .hist-num { color:#8a8478; font-weight:700; width:1.2rem; }
+        .hist-digits { display:flex; gap:0.2rem; }
+        .hd {
+            width:20px; height:24px; border-radius:0.3rem; display:flex; align-items:center; justify-content:center;
+            font-weight:800; font-size:0.75rem; border:1px solid;
         }
-        .guess-digit.green { background:#1e3b1a; border-color:#4caf50; color:#aaffaa; }
-        .guess-digit.yellow { background:#3e2e10; border-color:#ffaa00; color:#ffcc80; }
-        .guess-digit.red { background:#3e1a1a; border-color:#ff6b6b; color:#ffaaaa; }
-
-        .multiplier-preview {
-            background:rgba(0,0,0,0.3); border-radius:1.2rem; padding:0.6rem;
-            display:flex; align-items:center; justify-content:center; gap:0.5rem;
-            font-weight:700; font-size:1.1rem;
-        }
-        .multiplier-preview .preview-value {
-            font-size:2rem; font-weight:900; color:var(--gold-bright);
-            text-shadow:0 0 15px rgba(255,217,102,0.7);
-            transition:color 0.3s;
-        }
-        .multiplier-preview .preview-value.high { color:#ffed4e; text-shadow:0 0 25px gold; }
+        .hd.green { background:#1e3b1a; border-color:var(--success); color:#aaffaa; }
+        .hd.yellow { background:#3e2e10; border-color:var(--warn); color:#ffcc80; }
+        .hd.red { background:#3e1a1a; border-color:var(--danger); color:#ffaaaa; }
+        .hist-score { color:#b5afa4; margin-left:auto; font-size:0.68rem; }
+        .hist-cost { color:#ffaaaa; font-weight:600; font-size:0.68rem; min-width:40px; text-align:right; }
 
         .bet-row {
-            display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.5rem; margin:0.8rem 0;
+            display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:0.5rem; margin:0.6rem 0;
         }
+        .bet-row label { color:var(--gold); font-weight:600; font-size:0.85rem; }
         .bet-input {
             background:#0f0d0b; border:2px solid var(--gold); border-radius:40px;
-            padding:0.5rem 0.8rem; width:110px; text-align:center; font-weight:bold;
+            padding:0.5rem 0.8rem; width:100px; text-align:center; font-weight:bold;
             color:var(--gold-bright); font-size:1rem; outline:none; font-family:'Inter', sans-serif;
             transition:border-color 0.2s;
         }
         .bet-input:focus { box-shadow:0 0 0 4px rgba(255,217,102,0.1); }
         .bet-input.invalid { border-color:var(--danger); }
+        .bet-input:disabled { opacity:0.5; }
 
         .btn {
             border:none; border-radius:var(--radius-full); font-weight:700; cursor:pointer;
-            transition:all 0.15s; display:inline-flex; align-items:center; gap:0.4rem;
+            transition:all 0.15s; display:inline-flex; align-items:center; justify-content:center; gap:0.4rem;
             padding:0.6rem 1.4rem; font-size:0.9rem; font-family:'Inter', sans-serif;
             position:relative; overflow:hidden;
         }
-        .btn:active { transform:translateY(2px); }
+        .btn:active:not(:disabled) { transform:translateY(2px); }
         .btn-outline {
             background:rgba(255,217,102,0.1); border:1px solid var(--border-gold);
             color:var(--gold);
         }
-        .btn-outline:hover { background:rgba(255,217,102,0.2); }
+        .btn-outline:hover:not(:disabled) { background:rgba(255,217,102,0.2); }
         .btn-play {
             background:linear-gradient(135deg, #f5b042, #ffd966); color:#1a150e;
             box-shadow:0 4px 0 #a05f15;
@@ -207,6 +255,7 @@
         .result-area {
             background:rgba(0,0,0,0.5); backdrop-filter:blur(10px); border-radius:1.5rem;
             padding:0.8rem; font-weight:600; min-height:3rem; margin-top:0.8rem;
+            font-size:0.9rem;
         }
         .big-mult {
             font-size:2rem; font-weight:900; color:var(--gold-bright);
@@ -218,9 +267,7 @@
             80% { transform:scale(1.1); }
             100% { transform:scale(1); opacity:1; }
         }
-        .shake {
-            animation:shake 0.5s ease-out;
-        }
+        .shake { animation:shake 0.5s ease-out; }
         @keyframes shake {
             0%,100% { transform:translateX(0); }
             15% { transform:translateX(-6px); }
@@ -229,22 +276,69 @@
             60% { transform:translateX(4px); }
             75% { transform:translateX(-2px); }
         }
-        .vault-flash {
-            animation:flash 0.4s ease-out;
+
+        /* Stats panel */
+        .stats-panel {
+            margin-top:0.8rem; background:rgba(0,0,0,0.3); border-radius:1rem; padding:0.6rem 1rem;
+            font-size:0.8rem; color:#b5afa4; border:1px solid rgba(255,217,102,0.1);
         }
-        @keyframes flash {
-            0% { box-shadow:0 0 30px rgba(255,0,0,0.6); background:#3a0000; }
-            100% { box-shadow:none; background:none; }
+        .stats-panel summary {
+            cursor:pointer; font-weight:700; color:var(--gold); padding:0.3rem 0;
+            list-style:none; display:flex; align-items:center; gap:0.4rem;
         }
+        .stats-panel summary::-webkit-details-marker { display:none; }
+        .stats-panel summary::before { content:'▸'; transition:transform 0.2s; display:inline-block; }
+        .stats-panel[open] summary::before { transform:rotate(90deg); }
+        .stats-grid {
+            display:grid; grid-template-columns:repeat(2, 1fr); gap:0.4rem; margin-top:0.5rem;
+        }
+        .stat-cell {
+            background:rgba(255,217,102,0.05); border-radius:0.5rem; padding:0.4rem 0.6rem;
+            display:flex; justify-content:space-between; align-items:center;
+        }
+        .stat-cell .lbl { color:#8a8478; font-size:0.7rem; }
+        .stat-cell .val { color:var(--gold-bright); font-weight:700; font-size:0.8rem; }
 
         #confettiCanvas {
             position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:9999;
         }
-        @media (max-width:450px) {
-            .digit-box { width:48px; height:58px; font-size:1.6rem; }
+
+        /* Overlay */
+        .modal-overlay {
+            position: fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.75); display:flex; justify-content:center; align-items:center;
+            z-index:100; backdrop-filter:blur(6px);
+            animation: fadeIn 0.2s ease-out;
+        }
+        .modal-overlay.hidden { display:none; }
+        @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+        .modal-card {
+            background: linear-gradient(145deg, #1f1a14, #0d0b07);
+            border:2px solid var(--border-gold); border-radius:1.5rem; padding:1.8rem;
+            text-align:center; max-width:360px; width:90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.8);
+        }
+        .guess-digits { display:flex; gap:0.5rem; justify-content:center; margin:1rem 0; flex-wrap:wrap; }
+        .guess-digit {
+            width:48px; height:58px; border-radius:0.7rem; display:flex; align-items:center; justify-content:center;
+            font-size:1.8rem; font-weight:800; border:2px solid;
+        }
+        .guess-digit.green { background:#1e3b1a; border-color:#4caf50; color:#aaffaa; }
+        .guess-digit.yellow { background:#3e2e10; border-color:#ffaa00; color:#ffcc80; }
+        .guess-digit.red { background:#3e1a1a; border-color:#ff6b6b; color:#ffaaaa; }
+
+        @media (max-width: 500px) {
+            body { padding:0.8rem; }
+            .game-container { gap:0.6rem; }
+            .main-card { padding:1rem 0.9rem; }
+            .code-digits[data-count="3"] .digit-box { width:64px; height:78px; font-size:2rem; }
+            .code-digits[data-count="4"] .digit-box { width:52px; height:64px; font-size:1.7rem; }
+            .code-digits[data-count="5"] .digit-box { width:44px; height:54px; font-size:1.4rem; }
+            .code-digits[data-count="6"] .digit-box { width:38px; height:48px; font-size:1.2rem; }
             .keypad { max-width:240px; }
             .key-btn { padding:0.6rem; font-size:1.2rem; }
-            .guess-digit { width:48px; height:56px; font-size:1.8rem; }
+            .economy-panel { grid-template-columns:1fr 1fr; }
+            .guess-digit { width:38px; height:46px; font-size:1.4rem; }
         }
     </style>
 </head>
@@ -258,7 +352,7 @@
             <div class="balance-tag" id="balanceTag">
                 <i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD
             </div>
-            <button id="soundToggleBtn" class="sound-btn"><i class="fas fa-volume-up"></i></button>
+            <button id="soundToggleBtn" class="sound-btn" aria-label="Toggle sound"><i class="fas fa-volume-up"></i></button>
         </div>
 
         <div class="main-card">
@@ -266,581 +360,1026 @@
                 <i class="fas fa-lock"></i> VAULT BREAKER
             </h2>
 
+            <div class="diff-row" id="diffRow" role="group" aria-label="Difficulty">
+                <button class="diff-btn" data-diff="easy" type="button">Easy<small>3 digits</small></button>
+                <button class="diff-btn active" data-diff="normal" type="button">Normal<small>4 digits</small></button>
+                <button class="diff-btn" data-diff="hard" type="button">Hard<small>5 digits</small></button>
+                <button class="diff-btn" data-diff="expert" type="button">Expert<small>6 digits</small></button>
+            </div>
+
             <div class="vault-display" id="vaultDisplay">
-                <div class="code-digits" id="codeDigits">
-                    <div class="digit-box" id="digit0">•</div>
-                    <div class="digit-box" id="digit1">•</div>
-                    <div class="digit-box" id="digit2">•</div>
-                    <div class="digit-box" id="digit3">•</div>
-                </div>
-                <div class="feedback-text" id="feedback">Enter 4 digits & press 🔓</div>
+                <div class="lock-indicator" id="lockIndicator"><i class="fas fa-lock"></i></div>
+                <div class="code-digits digits-4" data-count="4" id="codeDigits"></div>
+                <div class="feedback-text" id="feedback">Enter code & press 🔓</div>
 
-                <div class="multiplier-preview" id="multiplierPreview">
-                    <i class="fas fa-chart-line"></i> Estimated: <span class="preview-value" id="previewMultiplier">-- x</span>
+                <div class="economy-panel">
+                    <div class="econ-item">
+                        <span class="econ-label">Attempts</span>
+                        <span class="econ-value" id="attemptsDisplay">0 / 12</span>
+                    </div>
+                    <div class="econ-item">
+                        <span class="econ-label">Cost / guess</span>
+                        <span class="econ-value" id="costDisplay">25 G</span>
+                    </div>
+                    <div class="econ-item">
+                        <span class="econ-label">Total wagered</span>
+                        <span class="econ-value" id="wageredDisplay">0 G</span>
+                    </div>
+                    <div class="econ-item">
+                        <span class="econ-label">Time</span>
+                        <span class="econ-value" id="timeDisplay">0.0s</span>
+                    </div>
+                    <div class="econ-item wide highlight">
+                        <span class="econ-label">If solved now</span>
+                        <span class="econ-value" id="previewCombined">--</span>
+                    </div>
                 </div>
 
-                <div class="keypad" id="keypad">
-                    <button class="key-btn" data-key="1">1</button>
-                    <button class="key-btn" data-key="2">2</button>
-                    <button class="key-btn" data-key="3">3</button>
-                    <button class="key-btn" data-key="4">4</button>
-                    <button class="key-btn" data-key="5">5</button>
-                    <button class="key-btn" data-key="6">6</button>
-                    <button class="key-btn" data-key="7">7</button>
-                    <button class="key-btn" data-key="8">8</button>
-                    <button class="key-btn" data-key="9">9</button>
-                    <button class="key-btn clear-btn" data-key="clear">⌫</button>
-                    <button class="key-btn" data-key="0">0</button>
-                    <button class="key-btn enter-btn" data-key="enter">🔓</button>
+                <div class="keypad" id="keypad" role="group" aria-label="Keypad">
+                    <button class="key-btn" data-key="1" type="button">1</button>
+                    <button class="key-btn" data-key="2" type="button">2</button>
+                    <button class="key-btn" data-key="3" type="button">3</button>
+                    <button class="key-btn" data-key="4" type="button">4</button>
+                    <button class="key-btn" data-key="5" type="button">5</button>
+                    <button class="key-btn" data-key="6" type="button">6</button>
+                    <button class="key-btn" data-key="7" type="button">7</button>
+                    <button class="key-btn" data-key="8" type="button">8</button>
+                    <button class="key-btn" data-key="9" type="button">9</button>
+                    <button class="key-btn clear-btn" data-key="clear" type="button" aria-label="Delete">⌫</button>
+                    <button class="key-btn" data-key="0" type="button">0</button>
+                    <button class="key-btn enter-btn" data-key="enter" type="button" aria-label="Submit guess">🔓</button>
+                </div>
+
+                <div class="attempt-history" id="attemptHistory">
+                    <div class="history-title">Attempt History</div>
+                    <div id="historyList"></div>
                 </div>
             </div>
 
             <div class="bet-row">
-                <span style="color:var(--gold); font-weight:600;">BET / GUESS</span>
-                <input type="number" id="betAmount" class="bet-input" value="50" step="5" min="1">
-                <button id="newGameBtn" class="btn btn-play"><i class="fas fa-play"></i> NEW GAME</button>
+                <label for="betAmount">COST / GUESS</label>
+                <input type="number" id="betAmount" class="bet-input" value="25" step="5" min="1" aria-label="Cost per guess">
+                <button id="newGameBtn" class="btn btn-play" type="button"><i class="fas fa-play"></i> NEW GAME</button>
             </div>
 
-            <button id="giveUpBtn" class="btn btn-outline" style="display:none; width:100%; justify-content:center;">
-                <i class="fas fa-unlock"></i> GIVE UP (lose cost)
+            <button id="giveUpBtn" class="btn btn-outline" style="display:none; width:100%; margin-top:0.3rem;" type="button">
+                <i class="fas fa-unlock"></i> GIVE UP (forfeit wager)
             </button>
 
-            <div class="result-area" id="resultArea">
-                <span id="resultMessage">✨ Set bet & start a new game</span>
+            <div class="result-area" id="resultArea" role="status" aria-live="polite">
+                <span id="resultMessage">✨ Choose difficulty, set cost & start a new game</span>
                 <div id="bigWinDisplay" class="big-mult"></div>
-                <div id="sessionProfitDisplay" style="font-size:0.85rem;color:#b5afa4;"></div>
+                <div id="sessionProfitDisplay" style="font-size:0.8rem;color:#8a8478;margin-top:0.2rem;"></div>
             </div>
+
+            <details class="stats-panel" id="statsPanel">
+                <summary><i class="fas fa-chart-bar"></i> Vault Statistics</summary>
+                <div class="stats-grid" id="statsGrid"></div>
+            </details>
         </div>
     </div>
 
-    <!-- Guess result overlay -->
-    <div id="guessOverlay" class="modal-overlay hidden">
+    <div id="guessOverlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
         <div class="modal-card">
-            <h3 style="color:var(--gold-bright); margin-bottom:0.5rem;">🔍 Your Guess</h3>
+            <h3 id="overlayTitle" style="color:var(--gold-bright); margin-bottom:0.5rem;">🔍 Guess Result</h3>
             <div class="guess-digits" id="overlayDigits"></div>
-            <p id="overlayFeedbackText" style="color:#ccc; margin-bottom:0.8rem;">...</p>
-            <button class="btn btn-play" id="overlayContinueBtn">Continue</button>
+            <p id="overlayFeedbackText" style="color:#ccc; margin-bottom:0.9rem; font-size:0.85rem;">...</p>
+            <button class="btn btn-play" id="overlayContinueBtn" type="button" style="width:100%;">Continue <kbd style="font-size:0.7rem;opacity:0.7;margin-left:0.3rem;">↵</kbd></button>
         </div>
     </div>
 
     <script>
-        (function() {
-            // ── AUDIO ENGINE ──
-            let audioCtx = null;
-            let soundEnabled = true;
-            function initAudio() { if (!audioCtx && soundEnabled) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-            function playTone(type) {
-                if (!soundEnabled) return;
-                try {
-                    initAudio();
-                    if (!audioCtx) return;
-                    const now = audioCtx.currentTime;
+    (function() {
+        'use strict';
+
+        // ── DIFFICULTY CONFIG ──
+        const DIFFICULTIES = {
+            easy:   { name:'EASY',   digits:3, maxAttempts:10, baseMult:5.0,  decay:0.88, timeScale:180, defaultCost:10 },
+            normal: { name:'NORMAL', digits:4, maxAttempts:12, baseMult:7.0,  decay:0.90, timeScale:240, defaultCost:25 },
+            hard:   { name:'HARD',   digits:5, maxAttempts:14, baseMult:10.0, decay:0.92, timeScale:300, defaultCost:50 },
+            expert: { name:'EXPERT', digits:6, maxAttempts:16, baseMult:14.0, decay:0.94, timeScale:360, defaultCost:100 }
+        };
+
+        // ── AUDIO ──
+        let audioCtx = null;
+        let soundEnabled = true;
+        function initAudio() {
+            if (!audioCtx) {
+                try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(()=>{});
+        }
+        function playTone(type) {
+            if (!soundEnabled || !audioCtx) return;
+            try {
+                const now = audioCtx.currentTime;
+                const make = (freq, dur, vol, wave='sine') => {
                     const osc = audioCtx.createOscillator();
                     const gain = audioCtx.createGain();
+                    osc.type = wave;
+                    osc.frequency.setValueAtTime(freq, now);
+                    gain.gain.setValueAtTime(0.0001, now);
+                    gain.gain.exponentialRampToValueAtTime(vol, now + 0.01);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + dur);
                     osc.connect(gain); gain.connect(audioCtx.destination);
-                    osc.type = 'sine';
-                    if (type === 'click') { gain.gain.setValueAtTime(0.05, now); osc.frequency.value = 600; osc.start(); osc.stop(now+0.05); }
-                    else if (type === 'clear') { gain.gain.setValueAtTime(0.07, now); osc.frequency.value = 300; osc.start(); osc.stop(now+0.1); }
-                    else if (type === 'guess') { gain.gain.setValueAtTime(0.12, now); osc.frequency.value = 440; osc.start(); osc.stop(now+0.15); }
-                    else if (type === 'correct') { gain.gain.setValueAtTime(0.1, now); osc.frequency.value = 880; osc.start(); osc.stop(now+0.3); }
-                    else if (type === 'win') { gain.gain.setValueAtTime(0.12, now); osc.frequency.value = 1100; osc.start(); osc.stop(now+0.5); }
-                    else if (type === 'bigwin') {
-                        gain.gain.setValueAtTime(0.15, now); osc.frequency.value = 880; osc.start(); osc.stop(now+0.5);
-                        const osc2 = audioCtx.createOscillator(); osc2.connect(gain); osc2.frequency.value = 1760; osc2.start(); osc2.stop(now+0.5);
-                    }
-                } catch(e) {}
-            }
-
-            // ── CONFETTI ──
-            function triggerConfetti() {
-                const canvas = document.getElementById('confettiCanvas');
-                canvas.width = window.innerWidth; canvas.height = window.innerHeight;
-                const ctx = canvas.getContext('2d');
-                const particles = [];
-                const colors = ['#ffd966','#f5b042','#ffed4e','#4caf50','#ffaa00','#81c784','#fff'];
-                for (let i=0;i<300;i++) {
-                    particles.push({
-                        x:Math.random()*canvas.width, y:-20,
-                        size:Math.random()*7+3, speedY:Math.random()*7+5,
-                        speedX:(Math.random()-0.5)*6,
-                        color:colors[Math.floor(Math.random()*colors.length)],
-                        rotation:Math.random()*360, rotSpeed:(Math.random()-0.5)*12,
-                        shape:Math.random()>0.5?'star':'rect'
-                    });
-                }
-                let frame; const start=performance.now();
-                function draw(now) {
-                    if (now-start>2800) { ctx.clearRect(0,0,canvas.width,canvas.height); cancelAnimationFrame(frame); return; }
-                    ctx.clearRect(0,0,canvas.width,canvas.height);
-                    particles.forEach(p=>{
-                        p.y+=p.speedY; p.x+=p.speedX; p.rotation+=p.rotSpeed;
-                        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.rotation*Math.PI/180);
-                        ctx.fillStyle=p.color;
-                        if (p.shape=='star') {
-                            ctx.beginPath();
-                            for (let i=0;i<5;i++) {
-                                const angle=(i*72)*Math.PI/180;
-                                const x1=Math.cos(angle)*p.size/2;
-                                const y1=Math.sin(angle)*p.size/2;
-                                if (i===0) ctx.moveTo(x1,y1);
-                                else ctx.lineTo(x1,y1);
-                            }
-                            ctx.closePath(); ctx.fill();
-                        } else {
-                            ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);
-                        }
-                        ctx.restore();
-                    });
-                    frame=requestAnimationFrame(draw);
-                }
-                frame=requestAnimationFrame(draw);
-            }
-
-            // ── GAME STATE ──
-            let currentUser = null;
-            let sessionProfit = 0;
-            let bet = 50;
-            let gameActive = false;
-            let combination = [];
-            let currentInput = [];
-            let guesses = 0;
-            let startTime = null;
-            let timerInterval = null;
-            let bestTime = null;
-            let paused = false;               // NEW: timer paused flag
-            let overlayTimeout = null;        // NEW: auto-dismiss timeout
-            let wonThisGuess = false;         // NEW: flag for win processing after overlay
-            let guessTimeSec = 0;             // NEW: elapsed time when guess was made
-
-            // DOM refs
-            const digitBoxes = [0,1,2,3].map(i => document.getElementById(`digit${i}`));
-            const feedbackEl = document.getElementById('feedback');
-            const previewMultiplier = document.getElementById('previewMultiplier');
-            const resultMessage = document.getElementById('resultMessage');
-            const bigWinDisplay = document.getElementById('bigWinDisplay');
-            const sessionDisplay = document.getElementById('sessionProfitDisplay');
-            const betInput = document.getElementById('betAmount');
-            const newGameBtn = document.getElementById('newGameBtn');
-            const giveUpBtn = document.getElementById('giveUpBtn');
-            const balanceTag = document.getElementById('balanceTag');
-            const keypad = document.getElementById('keypad');
-            const vaultDisplay = document.getElementById('vaultDisplay');
-
-            // Overlay elements
-            const overlay = document.getElementById('guessOverlay');
-            const overlayDigits = document.getElementById('overlayDigits');
-            const overlayFeedbackText = document.getElementById('overlayFeedbackText');
-            const overlayContinueBtn = document.getElementById('overlayContinueBtn');
-
-            // ── USER DATA (full sync) ──
-            function initializeUserStats(user) {
-                const defaults = {
-                    globalStats: { totalWagered:0, totalWon:0, totalLosses:0, totalGames:0, currentStreak:0, bestStreak:0, lastGameWin:null, totalWins:0 },
-                    transactions: [], gameOutcomes: [], gamePlayCount: {},
-                    bankBalance:0, xp:0, avatar:'fas fa-crown', theme:'theme-gold',
-                    autoTransfer:false, earnedAchievements:[], dailyBalanceSnapshots:[],
-                    vaultStats: { gamesPlayed:0, totalBet:0, totalWin:0, totalAttempts:0, fastestTime:null }
+                    osc.start(now); osc.stop(now + dur + 0.02);
                 };
-                for (const [k,v] of Object.entries(defaults)) {
-                    if (user[k] === undefined) user[k] = v;
+                if (type === 'click') make(660, 0.05, 0.04, 'triangle');
+                else if (type === 'clear') make(280, 0.08, 0.05, 'sine');
+                else if (type === 'guess') make(440, 0.12, 0.08, 'sine');
+                else if (type === 'correct') { make(880, 0.15, 0.09); make(1320, 0.2, 0.06); }
+                else if (type === 'win') { make(660, 0.1, 0.1); setTimeout(()=>make(880, 0.1, 0.1), 100); setTimeout(()=>make(1320, 0.25, 0.1), 200); }
+                else if (type === 'lose') { make(220, 0.2, 0.08, 'sawtooth'); setTimeout(()=>make(150, 0.3, 0.06, 'sawtooth'), 150); }
+                else if (type === 'bigwin') {
+                    [660, 880, 1100, 1320, 1760].forEach((f, i) => setTimeout(()=>make(f, 0.2, 0.08), i*70));
                 }
-                if (!user.vaultStats) user.vaultStats = defaults.vaultStats;
-                return user;
-            }
-            async function loadUser() {
-                const sess = sessionStorage.getItem('gold_current_user');
-                if (!sess) { window.location.href = '../../sign-in.html'; return false; }
-                const sessionUser = JSON.parse(sess);
-                const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
-                const user = users[sessionUser.username];
-                if (!user) { sessionStorage.removeItem('gold_current_user'); window.location.href = '../../sign-in.html'; return false; }
-                currentUser = initializeUserStats(user);
-                sessionUser.balance = currentUser.balance;
-                sessionStorage.setItem('gold_current_user', JSON.stringify(sessionUser));
-                return true;
-            }
-            async function saveUser() {
-                const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
-                users[currentUser.username] = currentUser;
-                localStorage.setItem('gold_users', JSON.stringify(users));
-                const sess = JSON.parse(sessionStorage.getItem('gold_current_user'));
-                if (sess) { sess.balance = currentUser.balance; sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
-            }
-            function updateBalanceDisplay() {
-                const balEl = document.getElementById('headerBalance');
-                const prev = parseInt(balEl.textContent.replace(/,/g,'')) || 0;
-                const next = currentUser.balance;
-                if (prev !== next) {
-                    animateNumber(balEl, prev, next, 400);
-                    if (next > prev) { balanceTag.classList.add('pulse'); setTimeout(()=>balanceTag.classList.remove('pulse'),500); }
-                } else balEl.textContent = next.toLocaleString();
-                validateUI();
-            }
-            function animateNumber(el, start, end, duration) {
-                if (start===end) { el.textContent=end.toLocaleString(); return; }
-                const range=end-start; const startTime=performance.now();
-                function step(now){ const progress=Math.min((now-startTime)/duration,1); const eased=1-Math.pow(1-progress,3); el.textContent=Math.round(start+range*eased).toLocaleString(); if(progress<1) requestAnimationFrame(step); else el.textContent=end.toLocaleString(); }
-                requestAnimationFrame(step);
-            }
-            function validateUI() {
-                const b = parseFloat(betInput.value);
-                const invalid = b<=0 || b>(currentUser?.balance||0);
-                betInput.classList.toggle('invalid', invalid);
-                newGameBtn.disabled = gameActive || invalid;
-                giveUpBtn.style.display = gameActive ? 'block' : 'none';
-            }
+            } catch(e) {}
+        }
 
-            function updateTimerDisplay() {
-                if (!gameActive || !startTime) return;
-                const elapsed = (Date.now() - startTime) / 1000;
-                feedbackEl.innerHTML = `⏱ ${elapsed.toFixed(1)}s | 🎯 ${guesses} guess${guesses!==1?'es':''} | ${getMultiplierPreview()}`
-                updateMultiplierPreview();
-            }
-            function updateMultiplierPreview() {
-                const elapsed = (Date.now() - (startTime || Date.now())) / 1000;
-                const multiplier = calculateMultiplier(elapsed, guesses);
-                previewMultiplier.textContent = `${multiplier.toFixed(1)}x`;
-                previewMultiplier.classList.toggle('high', multiplier >= 10);
-            }
-
-            function calculateMultiplier(timeSec, attempts) {
-                const base = 50;
-                const timeFactor = 1 / (1 + timeSec / 30);
-                const attemptFactor = 1 / (1 + attempts / 5);
-                return Math.max(1, Math.floor(base * timeFactor * attemptFactor * 10) / 10);
-            }
-            function getMultiplierPreview() {
-                const elapsed = (Date.now() - (startTime || Date.now())) / 1000;
-                return calculateMultiplier(elapsed, guesses).toFixed(1)+'x preview';
-            }
-
-            // ── TIMER CONTROL ──
-            function pauseTimer() {
-                paused = true;
-                if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-            }
-            function resumeTimer() {
-                if (!gameActive || paused) return;
-                timerInterval = setInterval(updateTimerDisplay, 200);
-            }
-
-            // ── NEW GAME ──
-            function startNewGame() {
-                bet = parseFloat(betInput.value);
-                if (isNaN(bet) || bet <= 0) bet = 50;
-                bet = Math.floor(bet*100)/100;
-                if (bet < 1) bet = 1;
-                if (bet > currentUser.balance) {
-                    resultMessage.textContent = '❌ Insufficient balance!';
-                    return;
-                }
-                combination = Array.from({length:4}, ()=>Math.floor(Math.random()*10));
-                currentInput = [];
-                guesses = 0;
-                startTime = Date.now();
-                gameActive = true;
-                paused = false;
-                wonThisGuess = false;
-                if (timerInterval) clearInterval(timerInterval);
-                timerInterval = setInterval(updateTimerDisplay, 200);
-                renderDigits();
-                updateMultiplierPreview();
-                feedbackEl.innerHTML = 'Enter 4 digits & press 🔓';
-                resultMessage.innerHTML = '🔒 Vault locked. Start guessing!';
-                bigWinDisplay.style.display = 'none';
-                betInput.disabled = true;
-                giveUpBtn.style.display = 'block';
-                newGameBtn.disabled = true;
-                validateUI();
-                playTone('click');
-                vaultDisplay.classList.remove('shake','vault-flash');
-            }
-
-            function renderDigits() {
-                digitBoxes.forEach((box,i) => {
-                    box.classList.remove('correct','partial','wrong');
-                    box.textContent = currentInput.length > i ? currentInput[i] : '•';
+        // ── CONFETTI ──
+        function triggerConfetti() {
+            const canvas = document.getElementById('confettiCanvas');
+            canvas.width = window.innerWidth; canvas.height = window.innerHeight;
+            const ctx = canvas.getContext('2d');
+            const particles = [];
+            const colors = ['#ffd966','#f5b042','#ffed4e','#4caf50','#ffaa00','#81c784','#fff'];
+            for (let i=0;i<220;i++) {
+                particles.push({
+                    x: Math.random()*canvas.width, y: -20,
+                    size: Math.random()*7+3, speedY: Math.random()*7+5,
+                    speedX: (Math.random()-0.5)*6,
+                    color: colors[Math.floor(Math.random()*colors.length)],
+                    rotation: Math.random()*360, rotSpeed: (Math.random()-0.5)*12,
+                    shape: Math.random()>0.5 ? 'star' : 'rect'
                 });
             }
-
-            // ── KEYPAD HANDLING ──
-            keypad.addEventListener('click', (e) => {
-                const btn = e.target.closest('button');
-                if (!btn || !gameActive || paused) return;   // paused blocks keypad
-                const key = btn.dataset.key;
-                if (key === 'clear') {
-                    if (currentInput.length > 0) {
-                        currentInput.pop();
-                        renderDigits();
-                        playTone('clear');
-                    }
-                } else if (key === 'enter') {
-                    if (currentInput.length === 4) {
-                        submitGuess();
-                    } else {
-                        feedbackEl.innerHTML = '🔢 Enter all 4 digits first';
-                        digitBoxes.forEach(b => b.classList.add('shake'));
-                        setTimeout(()=>digitBoxes.forEach(b=>b.classList.remove('shake')), 500);
-                    }
-                } else if (!isNaN(key)) {
-                    if (currentInput.length < 4) {
-                        currentInput.push(parseInt(key));
-                        renderDigits();
-                        playTone('click');
-                    }
-                }
-            });
-
-            function submitGuess() {
-                if (!gameActive || currentInput.length !== 4 || paused) return;
-                if (currentUser.balance < bet) {
-                    resultMessage.textContent = '❌ Not enough balance for another guess!';
-                    vaultDisplay.classList.add('shake');
-                    setTimeout(()=> vaultDisplay.classList.remove('shake'), 500);
-                    return;
-                }
-                // Deduct bet and update stats
-                currentUser.balance -= bet;
-                sessionProfit -= bet;
-                guesses++;
-                currentUser.vaultStats.totalAttempts = (currentUser.vaultStats.totalAttempts||0)+1;
-                saveUser().then(()=>updateBalanceDisplay());
-                updateSessionDisplay();
-                playTone('guess');
-
-                // Pause the game and timer
-                pauseTimer();
-                guessTimeSec = (Date.now() - startTime) / 1000;
-
-                const guess = [...currentInput];
-
-                // Compute per‑digit status (green / yellow / red)
-                let status = ['wrong','wrong','wrong','wrong'];
-                let combTemp = [...combination];
-                let guessTemp = [...guess];
-
-                // Exact matches (green)
-                for (let i=0; i<4; i++) {
-                    if (guessTemp[i] === combTemp[i]) {
-                        status[i] = 'exact';
-                        combTemp[i] = -1;
-                        guessTemp[i] = -2;
-                    }
-                }
-                // Partial matches (yellow)
-                for (let i=0; i<4; i++) {
-                    if (status[i] !== 'exact') {
-                        const idx = combTemp.indexOf(guessTemp[i]);
-                        if (idx !== -1) {
-                            status[i] = 'partial';
-                            combTemp[idx] = -1;
+            let frame; const start = performance.now();
+            function draw(now) {
+                if (now - start > 2800) { ctx.clearRect(0,0,canvas.width,canvas.height); cancelAnimationFrame(frame); return; }
+                ctx.clearRect(0,0,canvas.width,canvas.height);
+                particles.forEach(p => {
+                    p.y += p.speedY; p.x += p.speedX; p.rotation += p.rotSpeed;
+                    ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation*Math.PI/180);
+                    ctx.fillStyle = p.color;
+                    if (p.shape === 'star') {
+                        ctx.beginPath();
+                        for (let i=0;i<5;i++) {
+                            const a = (i*72)*Math.PI/180;
+                            const x1 = Math.cos(a)*p.size/2;
+                            const y1 = Math.sin(a)*p.size/2;
+                            if (i===0) ctx.moveTo(x1,y1); else ctx.lineTo(x1,y1);
                         }
+                        ctx.closePath(); ctx.fill();
+                    } else {
+                        ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2);
+                    }
+                    ctx.restore();
+                });
+                frame = requestAnimationFrame(draw);
+            }
+            frame = requestAnimationFrame(draw);
+        }
+
+        // ── STATE ──
+        const state = {
+            user: null,
+            difficulty: 'normal',
+            costPerGuess: 25,
+            gameActive: false,
+            submitting: false,
+            combination: [],
+            guesses: [],           // [{digits, status, exact, partial, timeSec, cost}]
+            currentInput: [],
+            totalWagered: 0,
+            elapsedAccumMs: 0,
+            lastResumeTime: null,
+            paused: false,
+            pauseReason: null,
+            timerInterval: null,
+            overlayTimeout: null,
+            wonThisGuess: false,
+            guessTimeSec: 0,
+            sessionProfit: 0,
+            wasPausedByVisibility: false
+        };
+
+        // ── DOM REFS ──
+        const $ = id => document.getElementById(id);
+        const codeDigitsEl = $('codeDigits');
+        const feedbackEl = $('feedback');
+        const previewCombined = $('previewCombined');
+        const attemptsDisplay = $('attemptsDisplay');
+        const wageredDisplay = $('wageredDisplay');
+        const timeDisplay = $('timeDisplay');
+        const costDisplay = $('costDisplay');
+        const resultMessage = $('resultMessage');
+        const bigWinDisplay = $('bigWinDisplay');
+        const sessionDisplay = $('sessionProfitDisplay');
+        const betInput = $('betAmount');
+        const newGameBtn = $('newGameBtn');
+        const giveUpBtn = $('giveUpBtn');
+        const balanceTag = $('balanceTag');
+        const keypad = $('keypad');
+        const vaultDisplay = $('vaultDisplay');
+        const lockIndicator = $('lockIndicator');
+        const diffRow = $('diffRow');
+        const attemptHistory = $('attemptHistory');
+        const historyList = $('historyList');
+        const statsGrid = $('statsGrid');
+        const overlay = $('guessOverlay');
+        const overlayDigits = $('overlayDigits');
+        const overlayFeedbackText = $('overlayFeedbackText');
+        const overlayContinueBtn = $('overlayContinueBtn');
+
+        // ── USER DATA ──
+        function defaultsForUser() {
+            return {
+                globalStats: { totalWagered:0, totalWon:0, totalLosses:0, totalGames:0, currentStreak:0, bestStreak:0, lastGameWin:null, totalWins:0 },
+                transactions: [], gameOutcomes: [], gamePlayCount: {},
+                bankBalance:0, xp:0, avatar:'fas fa-crown', theme:'theme-gold',
+                autoTransfer:false, earnedAchievements:[], dailyBalanceSnapshots:[],
+                vaultStats: {
+                    gamesPlayed:0, gamesWon:0, gamesLost:0,
+                    totalBet:0, totalWin:0, totalAttempts:0,
+                    fastestTime:null, bestMultiplier:0, largestProfit:0,
+                    sumGuessesWin:0, sumTimeWin:0,
+                    currentStreak:0, bestStreak:0,
+                    byDiff: {
+                        easy:   { played:0, won:0 },
+                        normal: { played:0, won:0 },
+                        hard:   { played:0, won:0 },
+                        expert: { played:0, won:0 }
                     }
                 }
+            };
+        }
+        function initializeUserStats(user) {
+            const d = defaultsForUser();
+            for (const [k,v] of Object.entries(d)) {
+                if (user[k] === undefined) user[k] = v;
+            }
+            // Deep-merge nested stat objects
+            for (const k of ['globalStats','vaultStats']) {
+                const def = d[k];
+                if (!user[k] || typeof user[k] !== 'object') { user[k] = JSON.parse(JSON.stringify(def)); continue; }
+                for (const [sk, sv] of Object.entries(def)) {
+                    if (user[k][sk] === undefined) user[k][sk] = sv;
+                }
+            }
+            // Ensure byDiff exists for each difficulty
+            for (const diff of Object.keys(DIFFICULTIES)) {
+                if (!user.vaultStats.byDiff) user.vaultStats.byDiff = {};
+                if (!user.vaultStats.byDiff[diff]) user.vaultStats.byDiff[diff] = { played:0, won:0 };
+            }
+            return user;
+        }
+        async function loadUser() {
+            const sess = sessionStorage.getItem('gold_current_user');
+            if (!sess) { window.location.href = '../../sign-in.html'; return false; }
+            let sessionUser;
+            try { sessionUser = JSON.parse(sess); } catch(e) { window.location.href = '../../sign-in.html'; return false; }
+            const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
+            const user = users[sessionUser.username];
+            if (!user) { sessionStorage.removeItem('gold_current_user'); window.location.href = '../../sign-in.html'; return false; }
+            state.user = initializeUserStats(user);
+            sessionUser.balance = state.user.balance;
+            sessionStorage.setItem('gold_current_user', JSON.stringify(sessionUser));
+            return true;
+        }
+        async function saveUser() {
+            if (!state.user) return;
+            const users = JSON.parse(localStorage.getItem('gold_users') || '{}');
+            users[state.user.username] = state.user;
+            localStorage.setItem('gold_users', JSON.stringify(users));
+            const sess = JSON.parse(sessionStorage.getItem('gold_current_user') || 'null');
+            if (sess) { sess.balance = state.user.balance; sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
+        }
 
-                const exactMatches = status.filter(s=>s==='exact').length;
-                const partialMatches = status.filter(s=>s==='partial').length;
+        // ── CENTRALIZED TRANSACTION ──
+        async function applyTransaction(delta, description, type) {
+            if (!state.user) return;
+            if (!Number.isFinite(delta)) return;
+            state.user.balance = Math.max(0, state.user.balance + delta);
+            state.user.transactions.unshift({
+                desc: description,
+                amount: delta,
+                type: type,
+                date: new Date().toISOString()
+            });
+            if (state.user.transactions.length > 30) state.user.transactions.pop();
+            await saveUser();
+            updateBalanceDisplay();
+        }
 
-                // Build overlay content
-                overlayDigits.innerHTML = '';
-                guess.forEach((digit, idx) => {
-                    const div = document.createElement('div');
-                    div.className = 'guess-digit ' + (status[idx]==='exact'?'green':status[idx]==='partial'?'yellow':'red');
-                    div.textContent = digit;
-                    overlayDigits.appendChild(div);
-                });
-                overlayFeedbackText.textContent = `Exact: ${exactMatches} | Out of place: ${partialMatches} | Wrong: ${4-exactMatches-partialMatches} | Time: ${guessTimeSec.toFixed(1)}s`;
+        function updateBalanceDisplay() {
+            const balEl = $('headerBalance');
+            const prev = parseInt(balEl.textContent.replace(/,/g,'')) || 0;
+            const next = state.user ? state.user.balance : 0;
+            if (prev !== next) {
+                animateNumber(balEl, prev, next, 400);
+                if (next > prev) { balanceTag.classList.add('pulse'); setTimeout(()=>balanceTag.classList.remove('pulse'), 500); }
+            } else {
+                balEl.textContent = next.toLocaleString();
+            }
+            validateUI();
+        }
+        function animateNumber(el, start, end, duration) {
+            if (start === end) { el.textContent = end.toLocaleString(); return; }
+            const range = end - start, t0 = performance.now();
+            function step(now) {
+                const p = Math.min((now - t0)/duration, 1);
+                const eased = 1 - Math.pow(1 - p, 3);
+                el.textContent = Math.round(start + range*eased).toLocaleString();
+                if (p < 1) requestAnimationFrame(step);
+                else el.textContent = end.toLocaleString();
+            }
+            requestAnimationFrame(step);
+        }
 
-                // Show overlay
-                overlay.classList.remove('hidden');
+        // ── UI VALIDATION ──
+        function validateUI() {
+            const cfg = DIFFICULTIES[state.difficulty];
+            const cost = parseFloat(betInput.value);
+            const invalidCost = !Number.isFinite(cost) || cost < 1 || (state.user && cost > state.user.balance && !state.gameActive);
+            betInput.classList.toggle('invalid', invalidCost);
+            if (!state.gameActive) {
+                newGameBtn.disabled = invalidCost || !state.user;
+            } else {
+                newGameBtn.disabled = true;
+            }
+            giveUpBtn.style.display = state.gameActive ? 'block' : 'none';
+            // Lock/unlock difficulty + cost input
+            diffRow.querySelectorAll('.diff-btn').forEach(b => b.disabled = state.gameActive);
+            betInput.disabled = state.gameActive;
+            // Keypad disabled state
+            keypad.querySelectorAll('.key-btn').forEach(b => {
+                b.disabled = !state.gameActive || state.paused;
+            });
+        }
 
-                // Determine if this guess cracked the vault
-                wonThisGuess = (exactMatches === 4);
+        // ── TIMER ──
+        function startTimer() {
+            state.elapsedAccumMs = 0;
+            state.lastResumeTime = Date.now();
+            state.paused = false;
+            state.pauseReason = null;
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(tickTimer, 200);
+        }
+        function pauseTimer(reason) {
+            if (state.paused) return;
+            if (state.lastResumeTime) {
+                state.elapsedAccumMs += Date.now() - state.lastResumeTime;
+                state.lastResumeTime = null;
+            }
+            state.paused = true;
+            state.pauseReason = reason || 'manual';
+            if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+            validateUI();
+        }
+        function resumeTimer() {
+            if (!state.gameActive || !state.paused) return;
+            state.paused = false;
+            state.pauseReason = null;
+            state.lastResumeTime = Date.now();
+            if (state.timerInterval) clearInterval(state.timerInterval);
+            state.timerInterval = setInterval(tickTimer, 200);
+            validateUI();
+        }
+        function getElapsedSec() {
+            let ms = state.elapsedAccumMs;
+            if (!state.paused && state.lastResumeTime) ms += Date.now() - state.lastResumeTime;
+            return ms / 1000;
+        }
+        function tickTimer() {
+            if (!state.gameActive) return;
+            updateTimeDisplay();
+            updatePreview();
+        }
+        function updateTimeDisplay() {
+            timeDisplay.textContent = getElapsedSec().toFixed(1) + 's';
+        }
 
-                // Auto‑dismiss after 2.5s, but allow manual continue
-                if (overlayTimeout) clearTimeout(overlayTimeout);
-                overlayTimeout = setTimeout(dismissOverlay, 2500);
+        // ── MULTIPLIER MATH ──
+        function calculateMultiplier(attempts, timeSec) {
+            const cfg = DIFFICULTIES[state.difficulty];
+            const attemptFactor = Math.pow(cfg.decay, Math.max(0, attempts - 1));
+            const timeFactor = Math.max(0.4, 1 - timeSec / cfg.timeScale);
+            return Math.max(0.5, cfg.baseMult * attemptFactor * timeFactor);
+        }
+
+        function updatePreview() {
+            if (!state.gameActive) {
+                previewCombined.textContent = '--';
+                previewCombined.classList.remove('profit','loss');
+                return;
+            }
+            const cfg = DIFFICULTIES[state.difficulty];
+            const nextAttempt = state.guesses.length + 1;
+            const elapsed = getElapsedSec();
+            const mult = calculateMultiplier(nextAttempt, elapsed);
+            const totalW = state.totalWagered + state.costPerGuess;
+            const payout = Math.floor(totalW * mult);
+            const net = payout - totalW;
+            previewCombined.innerHTML = `${mult.toFixed(2)}x → ${payout} G <span style="font-weight:600;color:${net>=0?'#aaffaa':'#ffaaaa'};margin-left:0.3rem;">(${net>=0?'+':''}${net})</span>`;
+            previewCombined.classList.toggle('profit', net >= 0);
+            previewCombined.classList.toggle('loss', net < 0);
+
+            // Also update economy panel
+            attemptsDisplay.textContent = `${state.guesses.length} / ${cfg.maxAttempts}`;
+            costDisplay.textContent = `${state.costPerGuess} G`;
+            wageredDisplay.textContent = `${state.totalWagered} G`;
+            updateTimeDisplay();
+        }
+
+        // ── GAME START ──
+        function startNewGame() {
+            if (state.gameActive) return;
+            const cfg = DIFFICULTIES[state.difficulty];
+            let cost = parseFloat(betInput.value);
+            if (!Number.isFinite(cost) || cost < 1) cost = cfg.defaultCost;
+            cost = Math.floor(cost);
+            if (cost < 1) cost = 1;
+            if (!state.user || cost > state.user.balance) {
+                resultMessage.textContent = '❌ Insufficient balance for this cost.';
+                return;
+            }
+            state.costPerGuess = cost;
+            state.combination = Array.from({length:cfg.digits}, () => Math.floor(Math.random()*10));
+            state.guesses = [];
+            state.currentInput = [];
+            state.totalWagered = 0;
+            state.gameActive = true;
+            state.submitting = false;
+            state.wonThisGuess = false;
+            state.sessionProfitReset();
+
+            // Reset UI
+            buildDigitBoxes(cfg.digits);
+            renderDigits();
+            digitBoxes().forEach(b => b.classList.remove('correct','partial','wrong'));
+            historyList.innerHTML = '';
+            attemptHistory.classList.remove('visible');
+            vaultDisplay.classList.remove('cracked','failed','spinning');
+            void vaultDisplay.offsetWidth;
+            vaultDisplay.classList.add('spinning');
+            setTimeout(() => vaultDisplay.classList.remove('spinning'), 800);
+
+            bigWinDisplay.style.display = 'none';
+            bigWinDisplay.textContent = '';
+            resultMessage.innerHTML = '🔒 Vault locked. Crack the code!';
+            feedbackEl.textContent = 'Enter code & press 🔓';
+
+            startTimer();
+            updatePreview();
+            validateUI();
+            playTone('click');
+        }
+
+        function buildDigitBoxes(count) {
+            codeDigitsEl.dataset.count = String(count);
+            codeDigitsEl.innerHTML = '';
+            for (let i = 0; i < count; i++) {
+                const box = document.createElement('div');
+                box.className = 'digit-box';
+                box.textContent = '•';
+                box.setAttribute('aria-label', `Digit ${i+1}`);
+                codeDigitsEl.appendChild(box);
+            }
+        }
+        function digitBoxes() {
+            return Array.from(codeDigitsEl.querySelectorAll('.digit-box'));
+        }
+        function renderDigits() {
+            const boxes = digitBoxes();
+            boxes.forEach((box, i) => {
+                box.classList.remove('correct','partial','wrong');
+                box.textContent = state.currentInput.length > i ? state.currentInput[i] : '•';
+            });
+        }
+
+        // Add missing method stub on state (used above)
+        state.sessionProfitReset = function() {};
+
+        // ── KEYPAD INPUT ──
+        function handleDigit(digit) {
+            if (!state.gameActive || state.paused || state.submitting) return;
+            const maxDigits = DIFFICULTIES[state.difficulty].digits;
+            if (state.currentInput.length < maxDigits) {
+                state.currentInput.push(digit);
+                renderDigits();
+                const boxes = digitBoxes();
+                const box = boxes[state.currentInput.length - 1];
+                if (box) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+                playTone('click');
+            }
+        }
+        function handleClear() {
+            if (!state.gameActive || state.paused || state.submitting) return;
+            if (state.currentInput.length > 0) {
+                state.currentInput.pop();
+                renderDigits();
+                playTone('clear');
+            }
+        }
+        function handleEnter() {
+            if (!state.gameActive || state.paused || state.submitting) return;
+            const maxDigits = DIFFICULTIES[state.difficulty].digits;
+            if (state.currentInput.length !== maxDigits) {
+                feedbackEl.textContent = `🔢 Enter all ${maxDigits} digits first`;
+                vaultDisplay.classList.add('shake');
+                setTimeout(() => vaultDisplay.classList.remove('shake'), 500);
+                return;
+            }
+            submitGuess();
+        }
+
+        keypad.addEventListener('click', (e) => {
+            const btn = e.target.closest('button');
+            if (!btn || btn.disabled) return;
+            initAudio();
+            const key = btn.dataset.key;
+            if (key === 'clear') handleClear();
+            else if (key === 'enter') handleEnter();
+            else if (/^\d$/.test(key)) handleDigit(parseInt(key));
+        });
+
+        // ── GUESS SUBMISSION ──
+        function submitGuess() {
+            if (!state.gameActive || state.submitting) return;
+            const cfg = DIFFICULTIES[state.difficulty];
+            if (state.currentInput.length !== cfg.digits) return;
+            if (state.user.balance < state.costPerGuess) {
+                resultMessage.textContent = '❌ Not enough balance for another guess. Give up to end.';
+                vaultDisplay.classList.add('shake');
+                setTimeout(() => vaultDisplay.classList.remove('shake'), 500);
+                return;
+            }
+            if (state.guesses.length >= cfg.maxAttempts) {
+                return;
             }
 
-            function dismissOverlay() {
-                overlay.classList.add('hidden');
-                if (overlayTimeout) { clearTimeout(overlayTimeout); overlayTimeout = null; }
+            state.submitting = true;
+            const guess = [...state.currentInput];
+            const timeAtGuess = getElapsedSec();
 
-                if (wonThisGuess) {
-                    processWin();
-                } else {
-                    // Resume normal play: clear input and restart timer
-                    currentInput = [];
+            // Deduct cost via centralized transaction
+            state.totalWagered += state.costPerGuess;
+            state.sessionProfit -= state.costPerGuess;
+            applyTransaction(-state.costPerGuess,
+                `Vault guess #${state.guesses.length + 1} (${state.difficulty})`,
+                'game_wager');
+
+            // Compute feedback (green / yellow / red)
+            const status = computeFeedback(guess, state.combination);
+            const exact = status.filter(s => s === 'exact').length;
+            const partial = status.filter(s => s === 'partial').length;
+
+            state.guesses.push({
+                digits: guess,
+                status: status,
+                exact: exact,
+                partial: partial,
+                timeSec: timeAtGuess,
+                cost: state.costPerGuess
+            });
+
+            // Update user vault stats attempts
+            if (state.user && state.user.vaultStats) {
+                state.user.vaultStats.totalAttempts = (state.user.vaultStats.totalAttempts || 0) + 1;
+            }
+
+            // Render history
+            renderHistory();
+
+            // Pause game; record win-condition
+            pauseTimer('overlay');
+            state.guessTimeSec = timeAtGuess;
+            state.wonThisGuess = (exact === cfg.digits);
+            const hitMaxAttempts = (state.guesses.length >= cfg.maxAttempts);
+
+            // Build overlay
+            overlayDigits.innerHTML = '';
+            guess.forEach((d, i) => {
+                const div = document.createElement('div');
+                div.className = 'guess-digit ' + (status[i] === 'exact' ? 'green' : status[i] === 'partial' ? 'yellow' : 'red');
+                div.textContent = d;
+                overlayDigits.appendChild(div);
+            });
+            overlayFeedbackText.textContent =
+                `Exact: ${exact}  •  Misplaced: ${partial}  •  Wrong: ${cfg.digits - exact - partial}  •  Time: ${timeAtGuess.toFixed(1)}s`;
+            overlay.classList.remove('hidden');
+            if (state.overlayTimeout) clearTimeout(state.overlayTimeout);
+            // No auto-dismiss — user must click or press Enter
+            overlayContinueBtn.focus();
+
+            playTone('guess');
+            updatePreview();
+
+            // Store max-attempt flag for dismiss handler
+            state._hitMaxAttempts = hitMaxAttempts;
+        }
+
+        function computeFeedback(guess, combination) {
+            const n = combination.length;
+            const status = new Array(n).fill('wrong');
+            const combTemp = [...combination];
+            const guessTemp = [...guess];
+            // First pass: exact
+            for (let i = 0; i < n; i++) {
+                if (guessTemp[i] === combTemp[i]) {
+                    status[i] = 'exact';
+                    combTemp[i] = -1;
+                    guessTemp[i] = -2;
+                }
+            }
+            // Second pass: misplaced
+            for (let i = 0; i < n; i++) {
+                if (status[i] === 'exact') continue;
+                const idx = combTemp.indexOf(guessTemp[i]);
+                if (idx !== -1) {
+                    status[i] = 'partial';
+                    combTemp[idx] = -1;
+                }
+            }
+            return status;
+        }
+
+        function renderHistory() {
+            if (state.guesses.length === 0) {
+                attemptHistory.classList.remove('visible');
+                return;
+            }
+            attemptHistory.classList.add('visible');
+            historyList.innerHTML = '';
+            state.guesses.forEach((g, idx) => {
+                const row = document.createElement('div');
+                row.className = 'history-row';
+                const num = document.createElement('span');
+                num.className = 'hist-num';
+                num.textContent = (idx+1) + '.';
+                const digitsWrap = document.createElement('div');
+                digitsWrap.className = 'hist-digits';
+                g.digits.forEach((d, i) => {
+                    const cell = document.createElement('span');
+                    cell.className = 'hd ' + (g.status[i] === 'exact' ? 'green' : g.status[i] === 'partial' ? 'yellow' : 'red');
+                    cell.textContent = d;
+                    digitsWrap.appendChild(cell);
+                });
+                const score = document.createElement('span');
+                score.className = 'hist-score';
+                score.textContent = `${g.exact}✓ ${g.partial}↔`;
+                const cost = document.createElement('span');
+                cost.className = 'hist-cost';
+                cost.textContent = `-${g.cost}G`;
+                row.appendChild(num);
+                row.appendChild(digitsWrap);
+                row.appendChild(score);
+                row.appendChild(cost);
+                historyList.appendChild(row);
+            });
+            // Scroll to bottom
+            attemptHistory.scrollTop = attemptHistory.scrollHeight;
+        }
+
+        // ── OVERLAY DISMISS ──
+        function dismissOverlay() {
+            if (overlay.classList.contains('hidden')) return;
+            overlay.classList.add('hidden');
+            if (state.overlayTimeout) { clearTimeout(state.overlayTimeout); state.overlayTimeout = null; }
+
+            if (state.wonThisGuess) {
+                processWin();
+                return;
+            }
+            if (state._hitMaxAttempts) {
+                processLoss('max_attempts');
+                return;
+            }
+
+            // Continue normal play
+            state.submitting = false;
+            state.currentInput = [];
+            renderDigits();
+            resumeTimer();
+            feedbackEl.textContent = `Attempt ${state.guesses.length + 1} ready — enter ${DIFFICULTIES[state.difficulty].digits} digits`;
+            updatePreview();
+        }
+
+        overlayContinueBtn.addEventListener('click', dismissOverlay);
+
+        // ── WIN ──
+        function processWin() {
+            state.gameActive = false;
+            state.paused = false;
+            state.submitting = false;
+            if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+
+            const cfg = DIFFICULTIES[state.difficulty];
+            const attempts = state.guesses.length;
+            const multiplier = calculateMultiplier(attempts, state.guessTimeSec);
+            const payout = Math.floor(state.totalWagered * multiplier);
+            const net = payout - state.totalWagered;
+
+            // Credit balance
+            applyTransaction(payout, `🔓 Vault cracked! ${cfg.name} ${multiplier.toFixed(2)}x → ${payout} GOLD`, 'game_win');
+            state.sessionProfit += payout;
+
+            // Update stats
+            const gs = state.user.globalStats;
+            gs.totalGames++;
+            gs.totalWagered += state.totalWagered;
+            gs.totalWon += payout;
+            if (net > 0) {
+                gs.currentStreak = (gs.currentStreak || 0) + 1;
+                if (gs.currentStreak > gs.bestStreak) gs.bestStreak = gs.currentStreak;
+                gs.totalWins = (gs.totalWins || 0) + 1;
+            } else {
+                gs.currentStreak = 0;
+            }
+            gs.lastGameWin = net > 0;
+
+            const vs = state.user.vaultStats;
+            vs.gamesPlayed++;
+            vs.gamesWon++;
+            vs.totalBet += state.totalWagered;
+            vs.totalWin += payout;
+            vs.sumGuessesWin += attempts;
+            vs.sumTimeWin += state.guessTimeSec;
+            if (vs.fastestTime === null || state.guessTimeSec < vs.fastestTime) vs.fastestTime = state.guessTimeSec;
+            if (multiplier > vs.bestMultiplier) vs.bestMultiplier = multiplier;
+            if (net > vs.largestProfit) vs.largestProfit = net;
+            vs.currentStreak = (vs.currentStreak || 0) + 1;
+            if (vs.currentStreak > (vs.bestStreak || 0)) vs.bestStreak = vs.currentStreak;
+            const db = vs.byDiff[state.difficulty];
+            db.played++; db.won++;
+
+            state.user.xp = (state.user.xp || 0) + state.totalWagered;
+            state.user.gamePlayCount['vault-breaker'] = (state.user.gamePlayCount['vault-breaker'] || 0) + 1;
+
+            state.user.gameOutcomes.unshift({
+                game:'VaultBreaker', result:'win', difficulty:state.difficulty,
+                profit:net, multiplier, bet:state.costPerGuess,
+                wagered:state.totalWagered, payout, time:state.guessTimeSec, guesses:attempts,
+                date:new Date().toISOString()
+            });
+            if (state.user.gameOutcomes.length > 50) state.user.gameOutcomes.pop();
+            saveUser();
+
+            // Visuals
+            vaultDisplay.classList.add('cracked');
+            lockIndicator.innerHTML = '<i class="fas fa-lock-open"></i>';
+            revealCombination(true);
+            playTone('bigwin');
+            triggerConfetti();
+
+            resultMessage.innerHTML = `<span style="color:#aaffaa;">🎉 VAULT CRACKED!</span>`;
+            bigWinDisplay.style.display = 'block';
+            bigWinDisplay.textContent = `${multiplier.toFixed(2)}x = +${net} GOLD`;
+            feedbackEl.textContent = `⏱ ${state.guessTimeSec.toFixed(1)}s | 🎯 ${attempts} guesses | Code: ${state.combination.join('')}`;
+
+            updateSessionDisplay();
+            updateStatsPanel();
+            updatePreview();
+            finalizeGameUI();
+        }
+
+        // ── LOSS ──
+        function processLoss(reason) {
+            state.gameActive = false;
+            state.paused = false;
+            state.submitting = false;
+            if (state.timerInterval) { clearInterval(state.timerInterval); state.timerInterval = null; }
+
+            const cfg = DIFFICULTIES[state.difficulty];
+            const attempts = state.guesses.length;
+
+            // Stats
+            const gs = state.user.globalStats;
+            gs.totalGames++;
+            gs.totalWagered += state.totalWagered;
+            gs.totalLosses = (gs.totalLosses || 0) + 1;
+            gs.currentStreak = 0;
+            gs.lastGameWin = false;
+
+            const vs = state.user.vaultStats;
+            vs.gamesPlayed++;
+            vs.gamesLost++;
+            vs.totalBet += state.totalWagered;
+            vs.currentStreak = 0;
+            const db = vs.byDiff[state.difficulty];
+            db.played++;
+
+            state.user.xp = (state.user.xp || 0) + state.totalWagered;
+            state.user.gamePlayCount['vault-breaker'] = (state.user.gamePlayCount['vault-breaker'] || 0) + 1;
+
+            state.user.gameOutcomes.unshift({
+                game:'VaultBreaker', result:'loss', difficulty:state.difficulty,
+                profit:-state.totalWagered, bet:state.costPerGuess,
+                wagered:state.totalWagered, payout:0, time:getElapsedSec(), guesses:attempts,
+                reason, date:new Date().toISOString()
+            });
+            if (state.user.gameOutcomes.length > 50) state.user.gameOutcomes.pop();
+
+            saveUser();
+
+            vaultDisplay.classList.add('failed');
+            lockIndicator.innerHTML = '<i class="fas fa-lock"></i>';
+            revealCombination(false);
+            playTone('lose');
+
+            if (reason === 'max_attempts') {
+                resultMessage.innerHTML = `<span style="color:#ff6b6b;">⛔ Max attempts reached — vault sealed.</span>`;
+            } else {
+                resultMessage.innerHTML = `<span style="color:#ff6b6b;">🏳️ Vault secured. Better luck next time.</span>`;
+            }
+            bigWinDisplay.style.display = 'none';
+            feedbackEl.textContent = `The code was: ${state.combination.join(' ')}`;
+
+            updateSessionDisplay();
+            updateStatsPanel();
+            updatePreview();
+            finalizeGameUI();
+        }
+
+        function giveUp() {
+            if (!state.gameActive) return;
+            if (state.paused && state.pauseReason === 'overlay') {
+                // Don't allow giving up during overlay
+                return;
+            }
+            processLoss('give_up');
+        }
+
+        // ── HELPERS ──
+        function revealCombination(success) {
+            const boxes = digitBoxes();
+            boxes.forEach((box, i) => {
+                box.textContent = state.combination[i];
+                box.classList.remove('wrong');
+                box.classList.add(success ? 'correct' : 'partial');
+            });
+        }
+
+        function finalizeGameUI() {
+            if (state.overlayTimeout) { clearTimeout(state.overlayTimeout); state.overlayTimeout = null; }
+            overlay.classList.add('hidden');
+            state._hitMaxAttempts = false;
+            validateUI();
+            state.wasPausedByVisibility = false;
+        }
+
+        function updateSessionDisplay() {
+            sessionDisplay.textContent = `📊 Session P/L: ${state.sessionProfit >= 0 ? '+' : ''}${state.sessionProfit.toFixed(2)} GOLD`;
+        }
+
+        function updateStatsPanel() {
+            const vs = state.user?.vaultStats;
+            if (!vs) return;
+            const winRate = vs.gamesPlayed > 0 ? (vs.gamesWon / vs.gamesPlayed * 100).toFixed(0) : 0;
+            const avgGuesses = vs.gamesWon > 0 ? (vs.sumGuessesWin / vs.gamesWon).toFixed(1) : '—';
+            const avgTime = vs.gamesWon > 0 ? (vs.sumTimeWin / vs.gamesWon).toFixed(1) + 's' : '—';
+            const fastest = vs.fastestTime != null ? vs.fastestTime.toFixed(1) + 's' : '—';
+            const rows = [
+                ['Vaults cracked', `${vs.gamesWon}`],
+                ['Vaults failed', `${vs.gamesLost}`],
+                ['Win rate', `${winRate}%`],
+                ['Best multiplier', vs.bestMultiplier > 0 ? vs.bestMultiplier.toFixed(2) + 'x' : '—'],
+                ['Fastest crack', fastest],
+                ['Avg. guesses (win)', avgGuesses],
+                ['Avg. time (win)', avgTime],
+                ['Largest profit', vs.largestProfit > 0 ? `+${vs.largestProfit}` : '—'],
+                ['Current streak', `${vs.currentStreak || 0}`],
+                ['Best streak', `${vs.bestStreak || 0}`]
+            ];
+            statsGrid.innerHTML = rows.map(([l, v]) =>
+                `<div class="stat-cell"><span class="lbl">${l}</span><span class="val">${v}</span></div>`
+            ).join('');
+        }
+
+        // ── DIFFICULTY SELECTOR ──
+        diffRow.addEventListener('click', (e) => {
+            const btn = e.target.closest('.diff-btn');
+            if (!btn || btn.disabled) return;
+            const diff = btn.dataset.diff;
+            if (!DIFFICULTIES[diff]) return;
+            state.difficulty = diff;
+            diffRow.querySelectorAll('.diff-btn').forEach(b => b.classList.toggle('active', b === btn));
+            const cfg = DIFFICULTIES[diff];
+            // Update cost input default to recommended
+            if (!state.gameActive) {
+                betInput.value = cfg.defaultCost;
+            }
+            // Update displayed digit count
+            codeDigitsEl.dataset.count = String(cfg.digits);
+            if (!state.gameActive) buildDigitBoxes(cfg.digits);
+            updatePreview();
+            validateUI();
+            playTone('click');
+        });
+
+        // ── KEYBOARD ──
+        document.addEventListener('keydown', (e) => {
+            // Ignore if focused on text input
+            const tag = (e.target.tagName || '').toLowerCase();
+            const isTextInput = tag === 'input' || tag === 'textarea' || tag === 'select';
+            if (isTextInput && e.target !== betInput) return;
+
+            // Overlay: Enter/Space/Escape dismisses
+            if (!overlay.classList.contains('hidden')) {
+                if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') {
+                    e.preventDefault();
+                    dismissOverlay();
+                }
+                return;
+            }
+            if (!state.gameActive) {
+                if (e.key === 'Enter' && !newGameBtn.disabled) { e.preventDefault(); newGameBtn.click(); }
+                return;
+            }
+            if (state.paused) return;
+            if (e.target === betInput) return;
+
+            if (/^\d$/.test(e.key)) {
+                e.preventDefault();
+                handleDigit(parseInt(e.key));
+            } else if (e.key === 'Backspace') {
+                e.preventDefault();
+                handleClear();
+            } else if (e.key === 'Enter') {
+                e.preventDefault();
+                handleEnter();
+            } else if (e.key === 'Escape') {
+                if (state.gameActive && !state.paused) {
+                    // subtle: don't auto-give-up, just clear input
+                    state.currentInput = [];
                     renderDigits();
-                    digitBoxes.forEach(b => b.classList.remove('correct','partial','wrong'));
-                    paused = false;
+                }
+            }
+        });
+
+        // ── VISIBILITY (pause timer when tab hidden) ──
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) {
+                if (state.gameActive && !state.paused) {
+                    state.wasPausedByVisibility = true;
+                    pauseTimer('visibility');
+                }
+            } else {
+                if (state.gameActive && state.paused && state.pauseReason === 'visibility') {
                     resumeTimer();
+                    state.wasPausedByVisibility = false;
                 }
             }
+        });
 
-            // ── WIN PROCESSING (called after overlay dismisses on win) ──
-            function processWin() {
-                gameActive = false;
-                if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-                const multiplier = calculateMultiplier(guessTimeSec, guesses);
-                const winAmount = Math.floor(bet * multiplier);
-                currentUser.balance += winAmount;
-                sessionProfit += winAmount;
+        // ── BUTTON EVENTS ──
+        newGameBtn.addEventListener('click', () => { initAudio(); startNewGame(); });
+        giveUpBtn.addEventListener('click', () => { initAudio(); giveUp(); });
+        betInput.addEventListener('input', () => { updatePreview(); validateUI(); });
+        $('soundToggleBtn').addEventListener('click', () => {
+            soundEnabled = !soundEnabled;
+            $('soundToggleBtn').innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+            localStorage.setItem('gold_sound_enabled', soundEnabled);
+            if (soundEnabled) { initAudio(); playTone('click'); }
+        });
 
-                // Update global stats
-                currentUser.globalStats.totalGames++;
-                currentUser.globalStats.totalWagered += bet * guesses;
-                currentUser.globalStats.totalWon += winAmount;
-                if (winAmount - bet*guesses > 0) {
-                    currentUser.globalStats.currentStreak = (currentUser.globalStats.currentStreak||0)+1;
-                    if (currentUser.globalStats.currentStreak > currentUser.globalStats.bestStreak) currentUser.globalStats.bestStreak = currentUser.globalStats.currentStreak;
-                    currentUser.globalStats.totalWins = (currentUser.globalStats.totalWins||0)+1;
-                }
-                currentUser.xp = (currentUser.xp||0) + bet * guesses;
-                currentUser.gamePlayCount['vault-breaker'] = (currentUser.gamePlayCount['vault-breaker']||0)+1;
-
-                const vs = currentUser.vaultStats;
-                vs.gamesPlayed++;
-                vs.totalBet += bet * guesses;
-                vs.totalWin += winAmount;
-                if (!vs.fastestTime || guessTimeSec < vs.fastestTime) vs.fastestTime = guessTimeSec;
-
-                currentUser.gameOutcomes.unshift({
-                    game:'VaultBreaker', result:'win', profit: winAmount - bet*guesses,
-                    multiplier, bet, win:winAmount, date:new Date().toISOString(), time:guessTimeSec, guesses
-                });
-                if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.pop();
-                currentUser.transactions.unshift({
-                    desc:`🔓 Vault cracked! ${guesses} guesses, ${guessTimeSec.toFixed(1)}s → ${multiplier}x = +${winAmount} GOLD`,
-                    amount: winAmount - bet*guesses, type:'game_win', date:new Date().toISOString()
-                });
-                if (currentUser.transactions.length > 30) currentUser.transactions.shift();
-                saveUser().then(()=>updateBalanceDisplay());
-
-                playTone('bigwin');
-                triggerConfetti();
-                resultMessage.innerHTML = `<span style="color:#aaffaa;">🎉 VAULT CRACKED!</span>`;
-                bigWinDisplay.style.display = 'block';
-                bigWinDisplay.textContent = `${multiplier}x = +${winAmount} GOLD`;
-                feedbackEl.innerHTML = `⏱ ${guessTimeSec.toFixed(1)}s | 🎯 ${guesses} guesses | Code: ${combination.join('')}`;
-                updateSessionDisplay();
-                revealCombination(true);
-                resetAfterGame();
+        // ── PARTICLES ──
+        function initParticles() {
+            const container = $('particlesContainer');
+            for (let i = 0; i < 30; i++) {
+                const p = document.createElement('div');
+                p.className = 'particle';
+                const size = Math.random()*5 + 2;
+                p.style.width = p.style.height = size + 'px';
+                p.style.left = Math.random()*100 + '%';
+                p.style.animationDelay = Math.random()*8 + 's';
+                p.style.animationDuration = (Math.random()*6 + 5) + 's';
+                container.appendChild(p);
             }
+        }
 
-            function giveUp() {
-                if (!gameActive || paused) return;   // prevent during pause
-                if (currentUser.balance < bet) {
-                    // still allow
-                } else {
-                    currentUser.balance -= bet;
-                    sessionProfit -= bet;
-                    guesses++;
-                    currentUser.vaultStats.totalAttempts = (currentUser.vaultStats.totalAttempts||0)+1;
-                }
-                gameActive = false;
-                if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-                const totalTimeSec = (Date.now() - startTime) / 1000;
-                feedbackEl.innerHTML = `The code was: ${combination.join(' ')}`;
-                resultMessage.innerHTML = '<span style="color:#ff6b6b;">🏳️ Vault secured. Better luck next time.</span>';
-                bigWinDisplay.style.display = 'none';
-                vaultDisplay.classList.add('vault-flash');
-                setTimeout(()=> vaultDisplay.classList.remove('vault-flash'), 400);
+        // ── INIT ──
+        async function init() {
+            initParticles();
+            if (!(await loadUser())) return;
+            const cfg = DIFFICULTIES[state.difficulty];
+            betInput.value = cfg.defaultCost;
+            buildDigitBoxes(cfg.digits);
+            updateBalanceDisplay();
+            updateSessionDisplay();
+            updatePreview();
+            validateUI();
+            updateStatsPanel();
 
-                currentUser.globalStats.totalGames++;
-                currentUser.globalStats.totalWagered += bet * guesses;
-                currentUser.globalStats.currentStreak = 0;
-                currentUser.globalStats.totalLosses = (currentUser.globalStats.totalLosses||0)+1;
-                currentUser.xp = (currentUser.xp||0) + bet * guesses;
-                currentUser.gamePlayCount['vault-breaker'] = (currentUser.gamePlayCount['vault-breaker']||0)+1;
-                const vs = currentUser.vaultStats;
-                vs.gamesPlayed++;
-                vs.totalBet += bet * guesses;
-                currentUser.gameOutcomes.unshift({
-                    game:'VaultBreaker', result:'loss', profit: -(bet*guesses),
-                    bet, win:0, date:new Date().toISOString(), time:totalTimeSec, guesses
-                });
-                if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.pop();
-                currentUser.transactions.unshift({
-                    desc:`🏳️ Vault give up. Code: ${combination.join('')}`,
-                    amount: -(bet*guesses), type:'game_loss', date:new Date().toISOString()
-                });
-                if (currentUser.transactions.length > 30) currentUser.transactions.shift();
-                saveUser().then(()=>updateBalanceDisplay());
-                updateSessionDisplay();
-                revealCombination(false);
-                resetAfterGame();
+            const savedSound = localStorage.getItem('gold_sound_enabled');
+            if (savedSound === 'false') {
+                soundEnabled = false;
+                $('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
             }
-
-            function revealCombination(success) {
-                digitBoxes.forEach((box,i) => {
-                    box.textContent = combination[i];
-                    box.classList.add(success ? 'correct' : 'partial');
-                });
-            }
-
-            function resetAfterGame() {
-                gameActive = false;
-                paused = false;
-                betInput.disabled = false;
-                newGameBtn.disabled = false;
-                giveUpBtn.style.display = 'none';
-                validateUI();
-                if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
-                if (overlayTimeout) { clearTimeout(overlayTimeout); overlayTimeout = null; }
-                overlay.classList.add('hidden');
-            }
-
-            function updateSessionDisplay() {
-                sessionDisplay.textContent = `📊 Session P/L: ${sessionProfit>=0?'+':''}${sessionProfit.toFixed(2)} GOLD`;
-            }
-
-            // ── PARTICLES ──
-            function initParticles() {
-                const container = document.getElementById('particlesContainer');
-                for (let i=0;i<30;i++) {
-                    const p = document.createElement('div');
-                    p.className = 'particle';
-                    const size = Math.random()*5+2;
-                    p.style.width = p.style.height = size+'px';
-                    p.style.left = Math.random()*100+'%';
-                    p.style.animationDelay = Math.random()*8+'s';
-                    p.style.animationDuration = (Math.random()*6+5)+'s';
-                    container.appendChild(p);
-                }
-            }
-
-            // ── EVENT BINDINGS ──
-            newGameBtn.addEventListener('click', startNewGame);
-            giveUpBtn.addEventListener('click', giveUp);
-            betInput.addEventListener('input', validateUI);
-            document.getElementById('soundToggleBtn').addEventListener('click', ()=>{
-                soundEnabled = !soundEnabled;
-                document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-                localStorage.setItem('gold_sound_enabled', soundEnabled);
-            });
-            overlayContinueBtn.addEventListener('click', dismissOverlay);
-
-            window.addEventListener('focus', async ()=>{
-                if (currentUser) { await loadUser(); updateBalanceDisplay(); }
-            });
-
-            // ── INIT ──
-            async function init() {
-                initParticles();
-                if (!(await loadUser())) return;
-                updateBalanceDisplay();
-                updateSessionDisplay();
-                validateUI();
-                updateMultiplierPreview();
-                const savedSound = localStorage.getItem('gold_sound_enabled');
-                if (savedSound === 'false') {
-                    soundEnabled = false;
-                    document.getElementById('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
-                }
-            }
-            init();
-        })();
+        }
+        init();
+    })();
     </script>
 </body>
 </html>
