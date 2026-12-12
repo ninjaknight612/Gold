@@ -34,7 +34,6 @@ body::before{
 }
 canvas#particleCanvas{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.8}
 .game-container{max-width:1180px;width:100%;margin:0 auto;position:relative;z-index:1;display:flex;flex-direction:column;gap:.9rem}
-
 button{font-family:inherit}
 :focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 
@@ -74,10 +73,10 @@ button{font-family:inherit}
 .main-card{
   background:var(--bg-card);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
   border-radius:var(--radius-xl);border:1px solid var(--border-subtle);
-  padding:clamp(.9rem,2.5vw,1.5rem);box-shadow:var(--shadow-card);position:relative;overflow:hidden;
+  padding:clamp(.9rem,2.5vw,1.5rem);box-shadow:var(--shadow-card);position:relative;
 }
 .main-card::after{
-  content:'';position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;pointer-events:none;border-radius:var(--radius-xl) var(--radius-xl) 0 0;
   background:linear-gradient(90deg,transparent,rgba(240,200,80,.2),transparent);
 }
 .darts-layout{display:flex;flex-wrap:wrap;gap:1.5rem;justify-content:center;align-items:flex-start}
@@ -105,7 +104,7 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
 .timer-bar.low > i{background:linear-gradient(90deg,#ff5252,#ff8c42)}
 
 /* ── Controls ────────────────────────────── */
-.controls-panel{flex:1.2;min-width:290px;display:flex;flex-direction:column;gap:.7rem}
+.controls-panel{flex:1.2;min-width:290px;display:flex;flex-direction:column;gap:.7rem;max-height:none}
 .mode-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
 .mode-btn{
   padding:.5rem .3rem;border-radius:12px;background:rgba(0,0,0,.5);border:1px solid var(--border-subtle);
@@ -119,10 +118,7 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
   transform:translateY(-1px);
 }
 .mode-btn:hover:not(.active){background:rgba(240,200,80,.12);color:#fff}
-.mode-desc{
-  font-size:.66rem;color:var(--text-muted);text-align:center;line-height:1.45;min-height:2.6em;
-  padding:.15rem .3rem;border-radius:10px;transition:color .2s;
-}
+.mode-desc{font-size:.66rem;color:var(--text-muted);text-align:center;line-height:1.45;min-height:2.6em;padding:.15rem .3rem;border-radius:10px;transition:color .2s}
 .mode-desc b{color:var(--gold)}
 
 .bet-area{background:rgba(0,0,0,.35);border-radius:var(--radius-lg);padding:.75rem;border:1px solid var(--border-subtle)}
@@ -164,25 +160,17 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
   gap:.4rem;letter-spacing:-.2px;user-select:none;font-family:inherit;min-height:42px;justify-content:center;
 }
 .btn:active{transform:scale(.95)}
-.btn-throw{
-  background:linear-gradient(135deg,#b8860b,#daa520);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);
-  font-size:.88rem;padding:.62rem 1.8rem;
-}
-.btn-throw:hover:not(:disabled){
-  background:linear-gradient(135deg,#c99718,#e6b800);transform:scale(1.03);
-  box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 30px rgba(240,200,80,.2);
-}
+.btn-throw{background:linear-gradient(135deg,#b8860b,#daa520);color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4);font-size:.88rem;padding:.62rem 1.8rem}
+.btn-throw:hover:not(:disabled){background:linear-gradient(135deg,#c99718,#e6b800);transform:scale(1.03);box-shadow:0 6px 20px rgba(0,0,0,.5),0 0 30px rgba(240,200,80,.2)}
 .btn-cashout{background:#2e7d32;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 .btn-cashout:hover:not(:disabled){background:#388e3c;transform:scale(1.03)}
 .btn-ghost{background:rgba(0,229,255,.1);border:1px solid rgba(0,229,255,.35);color:var(--cyan)}
 .btn-ghost:hover:not(:disabled){background:rgba(0,229,255,.2)}
+.btn-ghost.active{background:rgba(0,229,255,.25);border-color:var(--cyan);box-shadow:0 0 14px rgba(0,229,255,.35)}
 .btn:disabled{opacity:.4;cursor:not-allowed;transform:none!important;filter:grayscale(.2)}
 
 /* ── Panels ──────────────────────────────── */
-.info-strip{
-  background:rgba(0,0,0,.4);border-radius:var(--radius-md);padding:.5rem .7rem;text-align:center;
-  font-size:.74rem;border:1px solid var(--border-subtle);display:none;
-}
+.info-strip{background:rgba(0,0,0,.4);border-radius:var(--radius-md);padding:.5rem .7rem;text-align:center;font-size:.74rem;border:1px solid var(--border-subtle);display:none}
 .info-strip.on{display:block}
 .info-strip strong{color:var(--gold-bright)}
 .lives{letter-spacing:2px}
@@ -209,10 +197,7 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
 .xp-label{font-size:.6rem;color:var(--text-muted);text-align:center;margin-top:2px}
 
 .stats-row{display:flex;justify-content:space-between;flex-wrap:wrap;gap:.35rem;margin-top:.45rem}
-.stat-card{
-  background:rgba(255,255,255,.022);padding:.35rem .4rem;border-radius:var(--radius-sm);flex:1;
-  text-align:center;font-size:.62rem;letter-spacing:-.2px;min-width:56px;
-}
+.stat-card{background:rgba(255,255,255,.022);padding:.35rem .4rem;border-radius:var(--radius-sm);flex:1;text-align:center;font-size:.62rem;letter-spacing:-.2px;min-width:56px}
 .stat-card strong{display:block;font-size:.82rem;color:var(--gold);margin-top:1px}
 
 .nav-row{display:flex;gap:.35rem;flex-wrap:wrap;justify-content:center;margin-top:.2rem}
@@ -223,17 +208,16 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
 }
 .nav-btn:hover{background:rgba(240,200,80,.18);color:#fff}
 
-.leaderboard-mini{
-  background:rgba(0,0,0,.3);border-radius:var(--radius-md);padding:.5rem .6rem;font-size:.64rem;
-  border:1px solid var(--border-subtle);max-height:120px;overflow-y:auto;line-height:1.7;
-}
+.leaderboard-mini{background:rgba(0,0,0,.3);border-radius:var(--radius-md);padding:.5rem .6rem;font-size:.64rem;border:1px solid var(--border-subtle);max-height:120px;overflow-y:auto;line-height:1.7}
 .leaderboard-mini .lb-head{font-size:.56rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.7px;margin-bottom:2px}
+.leaderboard-mini .lb-row{display:flex;justify-content:space-between;gap:.4rem}
+.leaderboard-mini .lb-row .v{color:var(--gold);font-weight:800}
 .milestone-note{text-align:center;font-size:.62rem;color:var(--gold);min-height:1em}
 
 /* ── Modals ──────────────────────────────── */
 .modal-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);z-index:20000;
-  display:none;align-items:center;justify-content:center;padding:1rem;
+  position:fixed;inset:0;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  z-index:20000;display:none;align-items:center;justify-content:center;padding:1rem;
 }
 .modal-overlay.on{display:flex}
 .modal{
@@ -243,10 +227,7 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
   animation:modal-in .25s cubic-bezier(.4,0,.2,1);
 }
 @keyframes modal-in{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
-.modal-head{
-  display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;
-  border-bottom:1px solid var(--border-subtle);
-}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;border-bottom:1px solid var(--border-subtle)}
 .modal-head h3{font-size:.92rem;letter-spacing:.4px;color:var(--gold-bright)}
 .modal-close{background:none;border:none;color:var(--text-muted);font-size:1.1rem;cursor:pointer;padding:.3rem .5rem;border-radius:8px}
 .modal-close:hover{background:rgba(255,255,255,.08);color:#fff}
@@ -255,10 +236,7 @@ canvas#dartCanvas.aiming{cursor:crosshair;animation:board-glow 1.6s ease-in-out 
 .modal-body::-webkit-scrollbar-thumb{background:rgba(240,200,80,.25);border-radius:8px}
 
 .tabs{display:flex;gap:.35rem;flex-wrap:wrap;margin-bottom:.8rem}
-.tab{
-  padding:.34rem .8rem;border-radius:20px;background:rgba(0,0,0,.4);border:1px solid var(--border-subtle);
-  font-size:.68rem;font-weight:700;cursor:pointer;color:var(--text-muted);font-family:inherit;min-height:32px;
-}
+.tab{padding:.34rem .8rem;border-radius:20px;background:rgba(0,0,0,.4);border:1px solid var(--border-subtle);font-size:.68rem;font-weight:700;cursor:pointer;color:var(--text-muted);font-family:inherit;min-height:32px}
 .tab.active{background:var(--gold-dim);color:#1a1712;border-color:var(--gold)}
 
 .record-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.55rem}
@@ -272,10 +250,7 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 .win-txt{color:#7bd88f}.loss-txt{color:#ef9a9a}
 
 .shop-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.6rem}
-.shop-item{
-  background:rgba(255,255,255,.03);border:1px solid var(--border-subtle);border-radius:12px;
-  padding:.65rem;text-align:center;cursor:pointer;transition:.2s;
-}
+.shop-item{background:rgba(255,255,255,.03);border:1px solid var(--border-subtle);border-radius:12px;padding:.65rem;text-align:center;cursor:pointer;transition:.2s}
 .shop-item:hover{border-color:var(--border-medium);background:rgba(240,200,80,.06)}
 .shop-item.owned{border-color:rgba(76,175,80,.35)}
 .shop-item.equipped{border-color:var(--gold);box-shadow:0 0 16px rgba(240,200,80,.28)}
@@ -283,21 +258,18 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 .shop-name{font-size:.68rem;font-weight:800}
 .shop-price{font-size:.6rem;color:var(--gold);margin-top:3px;font-weight:700}
 .shop-state{font-size:.56rem;color:var(--text-muted);margin-top:2px}
+.shop-buy{background:linear-gradient(135deg,#b8860b,#daa520);border:none;color:#fff;font-weight:800;font-size:.6rem;padding:.32rem .7rem;border-radius:20px;cursor:pointer;font-family:inherit;margin-top:.35rem}
+.shop-buy:disabled{opacity:.4;cursor:not-allowed}
+.shop-buy.equip{background:linear-gradient(135deg,#2e7d32,#43a047)}
 
-.mission-item{
-  display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .6rem;
-  border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:.45rem;border:1px solid transparent;
-}
+.mission-item{display:flex;align-items:center;justify-content:space-between;gap:.6rem;padding:.55rem .6rem;border-radius:10px;background:rgba(255,255,255,.03);margin-bottom:.45rem;border:1px solid transparent}
 .mission-item.done{border-color:rgba(76,175,80,.35);background:rgba(76,175,80,.08)}
 .mission-info{flex:1;min-width:0}
 .mission-name{font-size:.7rem;font-weight:700}
 .mission-bar{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin-top:5px;overflow:hidden}
 .mission-bar>i{display:block;height:100%;background:linear-gradient(90deg,#b89830,#ffe478);transition:width .4s}
 .mission-reward{font-size:.62rem;color:var(--gold);white-space:nowrap;font-weight:800}
-.claim-btn{
-  background:linear-gradient(135deg,#2e7d32,#43a047);border:none;color:#fff;font-weight:800;
-  font-size:.6rem;padding:.32rem .7rem;border-radius:20px;cursor:pointer;font-family:inherit;
-}
+.claim-btn{background:linear-gradient(135deg,#2e7d32,#43a047);border:none;color:#fff;font-weight:800;font-size:.6rem;padding:.32rem .7rem;border-radius:20px;cursor:pointer;font-family:inherit}
 .claim-btn:disabled{opacity:.4;cursor:not-allowed}
 .claim-btn.ready{animation:pulse-claim 1.4s infinite}
 @keyframes pulse-claim{0%,100%{box-shadow:0 0 0 rgba(76,175,80,0)}50%{box-shadow:0 0 14px rgba(76,175,80,.7)}}
@@ -312,16 +284,9 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 .ach-prog{font-size:.58rem;color:var(--gold);font-weight:700;margin-left:auto;white-space:nowrap}
 
 /* ── Tutorial ────────────────────────────── */
-.tut-overlay{
-  position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);z-index:30000;
-  display:none;align-items:center;justify-content:center;padding:1rem;
-}
+.tut-overlay{position:fixed;inset:0;background:rgba(0,0,0,.88);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);z-index:30000;display:none;align-items:center;justify-content:center;padding:1rem}
 .tut-overlay.on{display:flex}
-.tut-box{
-  background:linear-gradient(160deg,#17140f,#0a0806);border:1px solid var(--border-medium);
-  border-radius:var(--radius-lg);max-width:430px;width:100%;padding:1.2rem 1.1rem 1rem;
-  box-shadow:0 30px 80px rgba(0,0,0,.85);animation:modal-in .3s cubic-bezier(.4,0,.2,1);
-}
+.tut-box{background:linear-gradient(160deg,#17140f,#0a0806);border:1px solid var(--border-medium);border-radius:var(--radius-lg);max-width:430px;width:100%;padding:1.2rem 1.1rem 1rem;box-shadow:0 30px 80px rgba(0,0,0,.85);animation:modal-in .3s cubic-bezier(.4,0,.2,1)}
 .tut-icon{font-size:2rem;text-align:center;margin-bottom:.4rem}
 .tut-title{font-size:.95rem;font-weight:900;color:var(--gold-bright);text-align:center;margin-bottom:.5rem}
 .tut-text{font-size:.76rem;color:var(--text-secondary);line-height:1.65;text-align:center;min-height:5.2em}
@@ -333,23 +298,11 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 .tut-btn.primary{background:linear-gradient(135deg,#b8860b,#daa520);color:#fff;border:none}
 
 /* ── Floating FX ─────────────────────────── */
-.floating-score{
-  position:fixed;pointer-events:none;z-index:10001;font-weight:900;font-size:1.6rem;color:#ffe478;
-  text-shadow:0 0 20px rgba(240,200,80,.8);animation:float-up 1.25s ease-out forwards;white-space:nowrap;
-}
+.floating-score{position:fixed;pointer-events:none;z-index:10001;font-weight:900;font-size:1.6rem;color:#ffe478;text-shadow:0 0 20px rgba(240,200,80,.8);animation:float-up 1.25s ease-out forwards;white-space:nowrap}
 @keyframes float-up{0%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-110px) scale(1.5)}}
 .shake{animation:screen-shake .4s ease}
-@keyframes screen-shake{
-  0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}30%{transform:translateX(6px)}
-  45%{transform:translateX(-4px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}90%{transform:translateX(2px)}
-}
-.achievement-popup{
-  position:fixed;top:20px;right:20px;z-index:10000;background:rgba(20,16,10,.97);
-  border:1px solid var(--gold);border-radius:var(--radius-md);padding:.6rem 1rem;font-size:.7rem;
-  font-weight:700;color:var(--gold-bright);box-shadow:0 0 30px rgba(240,200,80,.4);pointer-events:none;
-  display:flex;align-items:center;gap:.45rem;animation:ach-in .5s ease,ach-out .5s ease 3.2s forwards;
-  max-width:min(320px,80vw);
-}
+@keyframes screen-shake{0%,100%{transform:translateX(0)}15%{transform:translateX(-6px)}30%{transform:translateX(6px)}45%{transform:translateX(-4px)}60%{transform:translateX(4px)}75%{transform:translateX(-2px)}90%{transform:translateX(2px)}}
+.achievement-popup{position:fixed;top:20px;right:20px;z-index:10000;background:rgba(20,16,10,.97);border:1px solid var(--gold);border-radius:var(--radius-md);padding:.6rem 1rem;font-size:.7rem;font-weight:700;color:var(--gold-bright);box-shadow:0 0 30px rgba(240,200,80,.4);pointer-events:none;display:flex;align-items:center;gap:.45rem;animation:ach-in .5s ease,ach-out .5s ease 3.2s forwards;max-width:min(320px,80vw)}
 @keyframes ach-in{from{transform:translateX(120%);opacity:0}to{transform:translateX(0);opacity:1}}
 @keyframes ach-out{from{transform:translateX(0);opacity:1}to{transform:translateX(120%);opacity:0}}
 
@@ -366,6 +319,7 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
   .top-bar{padding:.4rem .8rem;gap:.35rem;justify-content:center}
   .record-grid{grid-template-columns:repeat(2,1fr)}
   .preset-sm{padding:.4rem .6rem}
+  .modal{max-height:92vh}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
@@ -376,7 +330,6 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 <canvas id="particleCanvas" aria-hidden="true"></canvas>
 
 <div class="game-container">
-  <!-- ═══════ TOP BAR ═══════ -->
   <header class="top-bar">
     <a href="../home.html" class="back-link"><i class="fas fa-arrow-left" aria-hidden="true"></i> Lobby</a>
     <div class="balance-chip" id="balanceChip" title="Your GOLD balance">
@@ -386,22 +339,17 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
     <button id="soundToggle" class="sound-toggle" aria-label="Toggle sound" aria-pressed="true"><i class="fas fa-volume-up" aria-hidden="true"></i></button>
   </header>
 
-  <!-- ═══════ MAIN CARD ═══════ -->
   <main class="main-card" id="mainCard">
     <div class="darts-layout">
-
-      <!-- Board -->
       <section class="board-panel" aria-label="Dartboard">
         <div class="board-wrapper" id="boardWrapper">
-          <canvas id="dartCanvas" width="400" height="400" role="img" aria-label="Dartboard. Ring multipliers from centre: 50x golden bull, 10x bullseye, 5x double, 3x triple, 2x inner single, 1.5x outer single."></canvas>
+          <canvas id="dartCanvas" width="400" height="400" role="img" aria-label="Dartboard. Rings from centre: 50x golden bull, 10x bullseye, 5x double, 3x triple, 2x inner single, 1.5x outer single."></canvas>
           <div class="timer-bar" id="timerBar" aria-hidden="true"><i id="timerFill"></i></div>
         </div>
         <p class="board-label" id="boardLabel">🎯 Pick a mode and throw</p>
       </section>
 
-      <!-- Controls -->
       <section class="controls-panel" aria-label="Game controls">
-
         <div class="mode-grid" id="modeGrid" role="group" aria-label="Game mode">
           <button class="mode-btn" data-mode="practice" aria-pressed="false"><span class="ico" aria-hidden="true">🎓</span>Practice</button>
           <button class="mode-btn active" data-mode="quick" aria-pressed="true"><span class="ico" aria-hidden="true">🎲</span>Quick</button>
@@ -432,11 +380,11 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
           </div>
 
           <div class="powerup-row" id="powerupRow" role="group" aria-label="Power-ups">
-            <button class="powerup-btn" id="scopePw" data-pw="scope" aria-describedby="pwDesc">🔭 Scope <span class="cost">30g</span></button>
-            <button class="powerup-btn" id="visionPw" data-pw="vision" aria-describedby="pwDesc">👁️ Vision <span class="cost">30g</span></button>
-            <button class="powerup-btn" id="stabilizerPw" data-pw="stabilizer" aria-describedby="pwDesc">💨 Stabilizer <span class="cost">30g</span></button>
-            <button class="powerup-btn" id="featherPw" data-pw="feather" aria-describedby="pwDesc">🪶 Lucky <span class="cost">40g</span></button>
-            <button class="powerup-btn" id="freezePw" data-pw="freeze" aria-describedby="pwDesc">❄️ Freeze <span class="cost">40g</span></button>
+            <button class="powerup-btn" data-pw="scope" aria-describedby="pwDesc">🔭 Scope <span class="cost">30g</span></button>
+            <button class="powerup-btn" data-pw="vision" aria-describedby="pwDesc">👁️ Vision <span class="cost">30g</span></button>
+            <button class="powerup-btn" data-pw="stabilizer" aria-describedby="pwDesc">💨 Stabilizer <span class="cost">30g</span></button>
+            <button class="powerup-btn" data-pw="feather" aria-describedby="pwDesc">🪶 Lucky <span class="cost">40g</span></button>
+            <button class="powerup-btn" data-pw="freeze" aria-describedby="pwDesc">❄️ Freeze <span class="cost">40g</span></button>
           </div>
           <p class="pw-desc" id="pwDesc">Hover or focus a power-up to see what it does.</p>
 
@@ -448,7 +396,7 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
         </div>
 
         <div class="info-strip" id="skillInfo">
-          <div>🎯 <span id="skillStatus">Click the board (or press Space) to lock your aim</span></div>
+          <div>🎯 <span id="skillStatus">Click the board to lock your aim</span></div>
           <div style="font-weight:900;font-size:1rem;color:var(--gold-bright)" id="aimGrade"></div>
         </div>
 
@@ -509,7 +457,6 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
   </main>
 </div>
 
-<!-- ═══════ MODAL ═══════ -->
 <div class="modal-overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal">
     <div class="modal-head">
@@ -520,7 +467,6 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
   </div>
 </div>
 
-<!-- ═══════ TUTORIAL ═══════ -->
 <div class="tut-overlay" id="tutOverlay" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
   <div class="tut-box">
     <div class="tut-icon" id="tutIcon">🎯</div>
@@ -536,17 +482,9 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
 
 <script>
 /* ============================================================================
-   DARTS — Gold Arcade  ·  v2.1.0
-   ----------------------------------------------------------------------------
-   Single-file build of a modular project. Namespace map (all within one IIFE,
-   no circular imports — everything talks through Engine / UIManager facades):
-
-     core/        CONFIG · U (utils) · RNG · Economy
-     systems/     Store · AudioMgr · Progression · Records · Missions
-                  ACHIEVEMENTS · Session · Leaderboard · Ghosts
-     render/      BoardRenderer · Effects
-     ui/          UIManager (modals, panels, tutorial, accessibility)
-     modes/       Engine (_throwPractice / _throwQuick / … )
+   DARTS — Gold Arcade  ·  v3.0.0
+   Single-file rebuild. Everything is in one IIFE; modules talk through the
+   Engine / UIManager facades, no circular imports.
    ========================================================================== */
 (() => {
 'use strict';
@@ -555,41 +493,21 @@ table.hist th{color:var(--text-muted);font-weight:700;position:sticky;top:0;back
    1. CONFIG
    ══════════════════════════════════════════════════════════════════════════ */
 const CONFIG = Object.freeze({
-  VERSION: '2.1.0',
-
+  VERSION: '3.0.0',
   KEYS: {
     USERS      : 'gold_users',
     SESSION    : 'gold_current_user',
-    SOUND      : 'darts_sound_v2',
+    SOUND      : 'darts_sound_v3',
     LEADERBOARD: 'darts_weekly_lb',
-    HISTORY    : 'darts_history_v2',
-    MISSIONS   : 'darts_missions_v2',
-    JACKPOT    : 'darts_jackpot_v2',
+    HISTORY    : 'darts_history_v3',
+    MISSIONS   : 'darts_missions_v3',
+    JACKPOT    : 'darts_jackpot_v3',
   },
-
   BOARD: { SIZE: 400, RADIUS: 200 },
-
-  /* ── Economy ───────────────────────────────────────────────────────────
-     Base table RTP  = Σ(p·m) = .002·50 + .01·10 + .03·5 + .05·3
-                              + .09·2 + .17·1.5
-                     = .100 + .100 + .150 + .150 + .180 + .255 = 0.935
-     Σ p = .352 (+ .648 miss) = 1.000
-
-     NOTE: 93.5 % is the BASE theoretical return of the weighted table.
-     Skill mode applies an aim bonus of up to +7 % on winning throws, and
-     the MAX_PAYOUT cap reduces the effective return of very large bets.
-     Neither number is a guarantee for an individual session.
-     ─────────────────────────────────────────────────────────────────────── */
   ECON: {
-    MIN_BET       : 1,
-    MAX_BET       : 1000,
-    MAX_PAYOUT    : 25000,
-    JACKPOT_SEED  : 250,
-    JACKPOT_RAKE  : 0.01,     // 1 % of every wager feeds the pool
-    JACKPOT_CAP   : 25000,
-    JACKPOT_CHANCE: 0.005,    // 0.5 % per paid jackpot-mode throw
+    MIN_BET:1, MAX_BET:1000, MAX_PAYOUT:25000,
+    JACKPOT_SEED:250, JACKPOT_RAKE:0.01, JACKPOT_CAP:25000, JACKPOT_CHANCE:0.005,
   },
-
   RINGS: [
     { id:'golden', name:'Golden Bull',  radius:9,   mult:50,  prob:0.002, color:'#ffd700', glow:'#fff8c0' },
     { id:'bull',   name:'Bullseye',     radius:21,  mult:10,  prob:0.010, color:'#e53935', glow:'#ff6b6b' },
@@ -599,10 +517,8 @@ const CONFIG = Object.freeze({
     { id:'outer',  name:'Outer Single', radius:170, mult:1.5, prob:0.170, color:'#6d8a5e', glow:'#8faa7e' },
     { id:'miss',   name:'Miss',         radius:200, mult:0,   prob:0.648, color:'#33302c', glow:'#4a4a4a' },
   ],
-
   RANKS: ['Beginner','Amateur','Skilled','Expert','Master','Elite','Champion','Legend'],
   RANK_THRESHOLDS: [0, 8, 24, 55, 110, 210, 400, 700],
-
   DART_STYLES: [
     { name:'Classic', color:'#c0c0c0', trail:'#aaaaaa', price:0    },
     { name:'Gold',    color:'#ffd700', trail:'#ffe478', price:750  },
@@ -612,33 +528,29 @@ const CONFIG = Object.freeze({
     { name:'Dragon',  color:'#ff6d3a', trail:'#ff6d3a', price:5000 },
   ],
   BOARD_SKINS: [
-    { name:'Classic',  price:0,    tint:'#2a2018', accent:'#f0c850' },
-    { name:'Royal',    price:1200, tint:'#1d1a2e', accent:'#ffe478' },
-    { name:'Diamond',  price:2200, tint:'#101c22', accent:'#b9f2ff' },
-    { name:'Temple',   price:3000, tint:'#1e2418', accent:'#9ccc65' },
-    { name:'Cyber',    price:4200, tint:'#0d1620', accent:'#00e5ff' },
-    { name:'Cosmic',   price:6000, tint:'#150d20', accent:'#e040fb' },
+    { name:'Classic', price:0,    tint:'#2a2018', accent:'#f0c850' },
+    { name:'Royal',   price:1200, tint:'#1d1a2e', accent:'#ffe478' },
+    { name:'Diamond', price:2200, tint:'#101c22', accent:'#b9f2ff' },
+    { name:'Temple',  price:3000, tint:'#1e2418', accent:'#9ccc65' },
+    { name:'Cyber',   price:4200, tint:'#0d1620', accent:'#00e5ff' },
+    { name:'Cosmic',  price:6000, tint:'#150d20', accent:'#e040fb' },
   ],
-
-  /* Power-ups: 'single' = consumed on the next throw, 'timed' = duration. */
   POWERUPS: {
     scope:      { name:'Scope',      icon:'🔭', cost:30, kind:'single',
-                  desc:'Next throw: +0.2 % Golden Bull and +0.4 % Bullseye, at the cost of some miss weight.' },
+                  desc:'Next throw: +0.2% Golden Bull and +0.4% Bullseye, at the cost of some miss weight.' },
     vision:     { name:'Vision',     icon:'👁️', cost:30, kind:'single',
-                  desc:'Next throw: +0.4 % Double Ring and +0.4 % Triple Ring.' },
+                  desc:'Next throw: +0.4% Double Ring and +0.4% Triple Ring.' },
     stabilizer: { name:'Stabilizer', icon:'💨', cost:30, kind:'single',
                   desc:'Next throw (best in Skill mode): halves landing spread for a tighter aim grade.' },
     feather:    { name:'Lucky',      icon:'🪶', cost:40, kind:'single',
                   desc:'Next throw: small boost to Golden Bull and Bullseye odds.' },
     freeze:     { name:'Freeze',     icon:'❄️', cost:40, kind:'timed', duration:8,
-                  desc:'Freezes the moving crosshair for 8 seconds so you can pick your spot.' },
+                  desc:'Freezes the sweeping crosshair for 8 seconds so you can pick your spot.' },
   },
-
   SURVIVAL:   { lives:3, potFactor:0.22 },
   TOURNAMENT: { rounds:5, payoutFactor:0.20, maxMult:25 },
-  TIMEATTACK: { seconds:20, cooldownMs:600, payoutFactor:0.030, maxMult:25 },
+  TIMEATTACK: { seconds:20, payoutFactor:0.030, maxMult:25 },
   CHALLENGE:  { darts:3 },
-
   MISSIONS_POOL: [
     { id:'throw20',   name:'Throw 20 darts',               target:20, reward:150, track:'dartsThrown' },
     { id:'bull3',     name:'Hit 3 bullseyes',              target:3,  reward:250, track:'bullseyes'   },
@@ -652,7 +564,7 @@ const CONFIG = Object.freeze({
 const TAU = Math.PI * 2;
 
 /* ══════════════════════════════════════════════════════════════════════════
-   2. UTILS
+   2. UTILITIES
    ══════════════════════════════════════════════════════════════════════════ */
 const U = {
   clamp:(v,a,b)=>Math.max(a,Math.min(b,v)),
@@ -665,13 +577,7 @@ const U = {
   now:()=>Date.now(),
   safeJson(str,fb){ try{ const v=JSON.parse(str); return v==null?fb:v; }catch{ return fb; } },
   easeOut(t){ return 1-Math.pow(1-t,3); },
-  /** Escape untrusted strings before inserting into innerHTML. */
-  esc(s){
-    return String(s==null?'':s).replace(/[&<>"']/g, c => (
-      {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]
-    ));
-  },
-  /* Approximate standard-normal sample in roughly [-1.6, 1.6]. */
+  esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); },
   gauss(){ return (Math.random()+Math.random()+Math.random()+Math.random()-2) / 1.25; },
 };
 
@@ -688,8 +594,6 @@ const Store = {
    4. RNG
    ══════════════════════════════════════════════════════════════════════════ */
 const RNG = {
-  /* Weighted roll over CONFIG.RINGS, re-weighted by active single-use mods.
-     Weights are normalised implicitly (r = rand() * total). */
   rollRing(mods){
     const rings = CONFIG.RINGS;
     let total = 0;
@@ -711,8 +615,6 @@ const RNG = {
     }
     return rings.length - 1;
   },
-
-  /* Random landing radius inside ring index i. */
   radiusInRing(i){
     const rings = CONFIG.RINGS;
     const inner = i > 0 ? rings[i-1].radius : 0;
@@ -720,9 +622,6 @@ const RNG = {
     if (i === rings.length - 1) return U.rand(172, 198);
     return U.rand(inner, outer);
   },
-
-  /* 2-D skill landing: aim point + Gaussian noise in both radius and angle.
-     Stabilizer halves the radial spread. */
   skillLanding(aimX, aimY, mods){
     const cx = CONFIG.BOARD.SIZE/2, cy = CONFIG.BOARD.SIZE/2;
     const dx = aimX - cx, dy = aimY - cy;
@@ -815,14 +714,6 @@ const Progression = {
     for (let i = th.length - 1; i >= 0; i--) if (l >= th[i]) return CONFIG.RANKS[i];
     return CONFIG.RANKS[0];
   },
-  nextRankInfo(xp){
-    const l = Progression.level(xp);
-    const th = CONFIG.RANK_THRESHOLDS;
-    for (let i = 0; i < th.length; i++){
-      if (l < th[i]) return { name: CONFIG.RANKS[i], level: th[i] };
-    }
-    return null;
-  },
 };
 
 /* ══════════════════════════════════════════════════════════════════════════
@@ -831,19 +722,17 @@ const Progression = {
 const Records = {
   blank(){
     return {
-      bestMultiplier: 0, bestPayout: 0, biggestProfit: 0,
-      longestStreak: 0, totalTargets: 0, totalDarts: 0,
-      bestTournamentScore: 0, bestTimeAttackScore: 0,
-      bestSurvivalPot: 0, jackpotsWon: 0,
+      bestMultiplier:0, bestPayout:0, biggestProfit:0,
+      longestStreak:0, totalTargets:0, totalDarts:0,
+      bestTournamentScore:0, bestTimeAttackScore:0,
+      bestSurvivalPot:0, jackpotsWon:0,
     };
   },
-  merge(base){
-    return Object.assign(Records.blank(), base || {});
-  },
+  merge(base){ return Object.assign(Records.blank(), base || {}); },
 };
 
 /* ══════════════════════════════════════════════════════════════════════════
-   8. MISSIONS
+   8. MISSIONS (delta-based — resets daily and only counts new activity)
    ══════════════════════════════════════════════════════════════════════════ */
 const Missions = {
   ensure(user){
@@ -858,13 +747,13 @@ const Missions = {
     return user.missions;
   },
   def(id){ return CONFIG.MISSIONS_POOL.find(m => m.id === id); },
-  /* Absolute progress — never decreases, never exceeds target. */
-  bump(user, track, value){
+  /** Increment the given track by `delta` for all matching active missions. */
+  bump(user, track, delta = 1){
     const m = Missions.ensure(user);
     for (const entry of m.list){
       const d = Missions.def(entry.id);
       if (!d || d.track !== track || entry.claimed) continue;
-      entry.progress = U.clamp(Math.max(entry.progress, Math.floor(value)), 0, d.target);
+      entry.progress = U.clamp(entry.progress + delta, 0, d.target);
     }
   },
   active(user){
@@ -873,10 +762,20 @@ const Missions = {
       .map(e => ({ entry:e, def:Missions.def(e.id) }))
       .filter(x => x.def && !x.entry.claimed);
   },
+  claim(user, id){
+    const m = Missions.ensure(user);
+    const entry = m.list.find(e => e.id === id);
+    if (!entry || entry.claimed) return null;
+    const d = Missions.def(id);
+    if (!d || entry.progress < d.target) return null;
+    entry.claimed = true;
+    user.balance = Math.max(0, (user.balance||0) + d.reward);
+    return d;
+  },
 };
 
 /* ══════════════════════════════════════════════════════════════════════════
-   9. ACHIEVEMENTS  (each has a progress function for the modal)
+   9. ACHIEVEMENTS
    ══════════════════════════════════════════════════════════════════════════ */
 const ACHIEVEMENTS = [
   { id:'first_throw',  icon:'🎯', name:'First Throw',           desc:'Complete your first game',            target:1,   val:s=>s.games },
@@ -884,7 +783,7 @@ const ACHIEVEMENTS = [
   { id:'triple_hunt',  icon:'🥉', name:'Triple Ring Hunter',    desc:'Land a 3× or higher multiplier',      target:3,   val:s=>s.bestMultiplier },
   { id:'bull_master',  icon:'🎯', name:'Bullseye Master',       desc:'Hit 3 bullseyes',                     target:3,   val:s=>s.bullseyes },
   { id:'golden_bull',  icon:'🌟', name:'Golden Bull Collector', desc:'Hit the Golden Bull once',            target:1,   val:s=>s.goldenBulls },
-  { id:'precision',    icon:'📐', name:'Precision Expert',      desc:'60 % win rate over 20+ games',        target:60,  val:s=>s.games>=20 ? Math.round(s.winRate) : 0 },
+  { id:'precision',    icon:'📐', name:'Precision Expert',      desc:'60% win rate over 20+ games',         target:60,  val:s=>s.games>=20 ? Math.round(s.winRate) : 0 },
   { id:'games50',      icon:'🎲', name:'50 Games Played',       desc:'Play 50 games',                       target:50,  val:s=>s.games },
   { id:'games100',     icon:'💯', name:'100 Games Played',      desc:'Play 100 games',                      target:100, val:s=>s.games },
   { id:'big_winner',   icon:'💎', name:'Golden Bullseye Hit',   desc:'Land a 50× multiplier',               target:50,  val:s=>s.bestMultiplier },
@@ -896,45 +795,63 @@ const ACHIEVEMENTS = [
 ];
 
 /* ══════════════════════════════════════════════════════════════════════════
-   10. SESSION
+   10. SESSION (rebuilt — no more infinite sign-in loop)
    ══════════════════════════════════════════════════════════════════════════ */
 class Session {
-  constructor(){ this.user = null; }
+  constructor(){ this.user = null; this.redirecting = false; }
 
   async load(){
-    const s = Store.get(CONFIG.KEYS.SESSION, null);
-    if (!s || !s.username){
-      if (location.protocol === 'file:'){ this._makeGuest(); return true; }
-      this._redirect(); return false;
-    }
-    const users = Store.get(CONFIG.KEYS.USERS, {});
-    const u = users[s.username];
-    if (!u){ this._redirect(); return false; }
+    if (this.redirecting) return false;
 
-    u.globalStats = u.globalStats || {
-      totalWagered:0, totalWon:0, totalGames:0, totalWins:0,
-      totalLosses:0, currentStreak:0, bestStreak:0,
-    };
-    u.gamePlayCount = u.gamePlayCount || {};
-    u.gameOutcomes  = u.gameOutcomes  || [];
-    u.transactions  = u.transactions  || [];
-    u.bankBalance   = u.bankBalance   ?? 0;
-    u.xp            = u.xp            ?? 0;
-    u.dartsStats    = u.dartsStats    || Session.blankStats();
-    u.earnedAchievements = u.earnedAchievements || [];
-    u.cosmetics     = u.cosmetics     || { dartStyle:0, boardSkin:0 };
+    const s = Store.get(CONFIG.KEYS.SESSION, null);
+
+    if (!s || typeof s.username !== 'string' || !s.username){
+      if (this._canUseGuest()){ this._makeGuest(); return true; }
+      return this._redirect('no-session');
+    }
+
+    const users = Store.get(CONFIG.KEYS.USERS, {});
+    let u = users[s.username];
+    if (!u){
+      for (const k of Object.keys(users)){
+        if (users[k] && users[k].username === s.username){ u = users[k]; break; }
+      }
+    }
+    if (!u){
+      if (this._canUseGuest()){ this._makeGuest(); return true; }
+      return this._redirect('missing-user');
+    }
+
+    u.username = u.username || s.username;
+    u.globalStats = u.globalStats || { totalWagered:0, totalWon:0, totalGames:0, totalWins:0, totalLosses:0, currentStreak:0, bestStreak:0 };
+    u.gamePlayCount     = u.gamePlayCount     || {};
+    u.gameOutcomes      = u.gameOutcomes      || [];
+    u.transactions      = u.transactions      || [];
+    u.bankBalance       = u.bankBalance       ?? 0;
+    u.xp                = u.xp                ?? 0;
+    u.dartsStats        = u.dartsStats        || Session.blankStats();
+    u.earnedAchievements= u.earnedAchievements|| [];
+    u.cosmetics         = u.cosmetics         || { dartStyle:0, boardSkin:0 };
     u.unlockedCosmetics = u.unlockedCosmetics || { darts:[0], boards:[0] };
-    u.records       = Records.merge(u.records);
-    u.history       = u.history       || [];
-    u.ghosts        = u.ghosts        || {};
-    u.jackpot       = u.jackpot       || { lastFree:'', pool:CONFIG.ECON.JACKPOT_SEED };
-    u.dailyStats    = u.dailyStats    || { date:'', darts:0, wins:0, profit:0 };
-    u.tutorialSeen  = !!u.tutorialSeen;
+    u.records           = Records.merge(u.records);
+    u.history           = u.history           || [];
+    u.ghosts            = u.ghosts            || {};
+    u.jackpot           = u.jackpot           || { lastFree:'', pool:CONFIG.ECON.JACKPOT_SEED };
+    u.dailyStats        = u.dailyStats        || { date:'', darts:0, wins:0, profit:0 };
+    u.tutorialSeen      = !!u.tutorialSeen;
+    if (typeof u.balance !== 'number' || !isFinite(u.balance) || u.balance < 0) u.balance = 1000;
 
     this.user = u;
     Missions.ensure(u);
-    Store.set(CONFIG.KEYS.SESSION, { username:u.username, balance:u.balance });
+    await this.save();
     return true;
+  }
+
+  _canUseGuest(){
+    try {
+      const p = location.protocol, h = location.hostname;
+      return p === 'file:' || h === 'localhost' || h === '127.0.0.1' || h === '[::1]' || h === '';
+    } catch { return false; }
   }
 
   static blankStats(){
@@ -963,13 +880,39 @@ class Session {
     this.save();
   }
 
-  _redirect(){
-    Store.del(CONFIG.KEYS.SESSION);
-    try{ window.location.href = '../../sign-in.html'; }catch{}
+  _redirect(reason){
+    if (this.redirecting) return false;
+    this.redirecting = true;
+    const target = this._signInUrl(reason);
+    console.warn(`[Session] → sign-in (${reason}): ${target}`);
+    try { window.location.replace(target); return false; }
+    catch {
+      try {
+        const el = document.createElement('div');
+        el.setAttribute('role','alert');
+        el.style.cssText = 'position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050505;color:#f2efe8;font-family:Inter,system-ui,sans-serif;text-align:center;padding:2rem;z-index:2147483647;';
+        el.innerHTML = '<div><h2 style="color:#f0c850;margin:0 0 1rem;font-size:1.4rem;">Sign-in required</h2><p style="color:#b8b2a6;margin:0 0 1.5rem;">We couldn\'t redirect automatically.</p><a href="' + target.replace(/"/g,'&quot;') + '" style="display:inline-block;padding:.7rem 1.4rem;background:linear-gradient(135deg,#b8860b,#daa520);color:#fff;font-weight:800;text-decoration:none;border-radius:999px;">Tap here to sign in →</a></div>';
+        document.body.appendChild(el);
+      } catch {}
+      return false;
+    }
+  }
+
+  _signInUrl(reason){
+    let base;
+    try { base = new URL('../../sign-in.html', location.href).href; }
+    catch { base = '../../sign-in.html'; }
+    try {
+      const u = new URL(base);
+      if (reason) u.searchParams.set('reason', reason);
+      u.searchParams.set('next', location.pathname + location.search);
+      return u.href;
+    } catch { return base; }
   }
 
   async save(){
     if (!this.user) return;
+    if (!this.user.username){ console.error('[Session] save() aborted: user has no username'); return; }
     const users = Store.get(CONFIG.KEYS.USERS, {});
     users[this.user.username] = this.user;
     Store.set(CONFIG.KEYS.USERS, users);
@@ -978,7 +921,6 @@ class Session {
 
   get balance(){ return this.user ? this.user.balance : 0; }
   set balance(v){ if (this.user) this.user.balance = Math.max(0, Math.floor(v)); }
-
   get xp(){ return this.user ? this.user.xp : 0; }
   get level(){ return Progression.level(this.xp); }
   get rank(){ return Progression.rank(this.xp); }
@@ -992,44 +934,34 @@ class Session {
     const after = Progression.level(this.user.xp);
     return after > before ? after : null;
   }
-
   addTransaction(desc, amount, type){
     if (!this.user) return;
     this.user.transactions.unshift({ desc, amount, type, date:new Date().toISOString() });
     if (this.user.transactions.length > 200) this.user.transactions.length = 200;
   }
-
   logThrow(entry){
     if (!this.user) return;
     this.user.history.unshift(entry);
     if (this.user.history.length > 200) this.user.history.length = 200;
   }
-
-  /** Normalised snapshot for achievement evaluation. */
   achievementState(){
     const s = this.stats;
     return {
-      games: s.gamesPlayed || 0,
-      wins: s.wins || 0,
+      games: s.gamesPlayed || 0, wins: s.wins || 0,
       bestMultiplier: s.bestMultiplier || 0,
-      bullseyes: s.bullseyeCount || 0,
-      goldenBulls: s.goldenBullCount || 0,
+      bullseyes: s.bullseyeCount || 0, goldenBulls: s.goldenBullCount || 0,
       winRate: s.gamesPlayed > 0 ? (s.wins / s.gamesPlayed) * 100 : 0,
       bestStreak: s.bestStreak || 0,
       practiceThrows: s.practiceThrows || 0,
       tournaments: s.tournaments || 0,
-      bestTAScore: s.bestTAScore || 0,
-      jackpots: s.jackpots || 0,
+      bestTAScore: s.bestTAScore || 0, jackpots: s.jackpots || 0,
     };
   }
-
   sessionSnapshot(){
     const s = this.stats;
-    const profit = (s.totalPayout || 0) - (s.totalWagered || 0);
     return {
-      games: s.gamesPlayed || 0,
-      wins: s.wins || 0,
-      profit,
+      games: s.gamesPlayed || 0, wins: s.wins || 0,
+      profit: (s.totalPayout||0) - (s.totalWagered||0),
       bestMultiplier: s.bestMultiplier || 0,
       winRate: s.gamesPlayed > 0 ? (s.wins / s.gamesPlayed * 100).toFixed(1) : '0',
       bestStreak: s.bestStreak || 0,
@@ -1048,42 +980,30 @@ const Economy = {
     if (bet > balance) return { ok:false, bet, reason:`Insufficient GOLD — you need ${U.fmt(bet)}.` };
     return { ok:true, bet };
   },
-
   payoutFor(bet, multiplier){
     const raw = Math.floor(bet * multiplier);
     return Math.min(raw, CONFIG.ECON.MAX_PAYOUT);
   },
-
-  /* Base theoretical return of the weighted table (no skill bonus / cap). */
-  computeRTP(){
-    return CONFIG.RINGS.reduce((sum, r) => sum + r.prob * r.mult, 0);
-  },
-
   jackpotPool(){
     const j = Store.get(CONFIG.KEYS.JACKPOT, null);
     if (j && typeof j.pool === 'number') return j.pool;
-    Store.set(CONFIG.KEYS.JACKPOT, { pool: CONFIG.ECON.JACKPOT_SEED });
+    Store.set(CONFIG.KEYS.JACKPOT, { pool:CONFIG.ECON.JACKPOT_SEED });
     return CONFIG.ECON.JACKPOT_SEED;
   },
-
   rakeJackpot(bet){
-    const pool = Math.min(
-      CONFIG.ECON.JACKPOT_CAP,
-      Economy.jackpotPool() + Math.max(1, Math.floor(bet * CONFIG.ECON.JACKPOT_RAKE))
-    );
+    const pool = Math.min(CONFIG.ECON.JACKPOT_CAP, Economy.jackpotPool() + Math.max(1, Math.floor(bet * CONFIG.ECON.JACKPOT_RAKE)));
     Store.set(CONFIG.KEYS.JACKPOT, { pool });
     return pool;
   },
-
   winJackpot(){
     const pool = Economy.jackpotPool();
-    Store.set(CONFIG.KEYS.JACKPOT, { pool: CONFIG.ECON.JACKPOT_SEED });
+    Store.set(CONFIG.KEYS.JACKPOT, { pool:CONFIG.ECON.JACKPOT_SEED });
     return pool;
   },
 };
 
 /* ══════════════════════════════════════════════════════════════════════════
-   12. LEADERBOARD  (local, per-device — clearly labelled as such in the UI)
+   12. LEADERBOARD
    ══════════════════════════════════════════════════════════════════════════ */
 const Leaderboard = {
   get(){ return Store.get(CONFIG.KEYS.LEADERBOARD, []); },
@@ -1091,12 +1011,21 @@ const Leaderboard = {
     const lb = Leaderboard.get();
     lb.push(entry);
     lb.sort((a,b)=> b.value - a.value);
-    Store.set(CONFIG.KEYS.LEADERBOARD, lb.slice(0, 20));
+    const seen = new Set();
+    const dedup = [];
+    for (const e of lb){
+      const key = `${e.username}|${e.label}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      dedup.push(e);
+      if (dedup.length >= 20) break;
+    }
+    Store.set(CONFIG.KEYS.LEADERBOARD, dedup);
   },
 };
 
 /* ══════════════════════════════════════════════════════════════════════════
-   13. GHOSTS  (stores the real landing coordinates of the best run)
+   13. GHOSTS
    ══════════════════════════════════════════════════════════════════════════ */
 const Ghosts = {
   get(user, mode){ return user.ghosts ? user.ghosts[mode] : null; },
@@ -1113,45 +1042,36 @@ const Ghosts = {
 class BoardRenderer {
   constructor(canvas, getters){
     this.canvas = canvas;
-    this.ctx    = canvas.getContext('2d');
-    this.size   = CONFIG.BOARD.SIZE;
-    this.cx     = this.size / 2;
-    this.cy     = this.size / 2;
-    this.get    = getters;               // { skin, dartStyle }
-
+    this.ctx = canvas.getContext('2d');
+    this.size = CONFIG.BOARD.SIZE;
+    this.cx = this.size/2;
+    this.cy = this.size/2;
+    this.get = getters;
     this.dpr = Math.min(window.devicePixelRatio || 1, 2.5);
     this._setupHiDPI();
-
-    /* Offscreen static layer, redrawn only when the skin changes. */
     this.bg = document.createElement('canvas');
     this.bgCtx = this.bg.getContext('2d');
     this._bgSkin = -1;
-
-    /* 2-D sweeping crosshair for Skill mode. */
-    this.aim = { active:false, x:this.cx, y:this.cy, t:0, speed:1.15, wobble:1 };
+    this.aim = { active:false, x:this.cx, y:this.cy, t:0, speed:1.15 };
+    this.aimLocked = false;
     this.frozen = false;
     this.freezeTimer = 0;
-
-    this.dart   = null;      // in-flight dart
-    this.landed = [];        // recent landed darts {radius, angle, life, style}
-    this.fx     = [];        // impact effects {kind, x, y, t, life, parts}
+    this.dart = null;
+    this.landed = [];
+    this.fx = [];
     this.highlight = -1;
     this.highlightT = 0;
     this.ghostMarker = null;
-
     this._last = performance.now();
-    this._raf  = null;
+    this._raf = null;
     this._visible = true;
     this._loop = this._loop.bind(this);
-
     document.addEventListener('visibilitychange', () => {
       this._visible = !document.hidden;
       this._last = performance.now();
       if (this._visible && !this._raf) this._raf = requestAnimationFrame(this._loop);
     });
-
     window.addEventListener('resize', () => this._setupHiDPI());
-
     this._raf = requestAnimationFrame(this._loop);
   }
 
@@ -1164,38 +1084,34 @@ class BoardRenderer {
     this.bg.height = this.size * dpr;
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.bgCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this._bgSkin = -1;   // force static re-render
+    this._bgSkin = -1;
   }
 
-  /* ── public API ─────────────────────────────────────────────────────── */
   setAimActive(on){
     this.aim.active = on;
-    if (on){
-      this.aim.t = Math.random() * 10;
-      this.aim.x = this.cx;
-      this.aim.y = this.cy;
-    }
+    this.aimLocked = false;
+    if (on){ this.aim.t = Math.random() * 10; this.aim.x = this.cx; this.aim.y = this.cy; }
     if (!on) this.frozen = false;
   }
 
-  /** Freeze the sweeping crosshair for `seconds`. */
-  setFrozen(seconds){
-    this.frozen = true;
-    this.freezeTimer = seconds;
+  lockAim(){
+    if (!this.aim.active) return null;
+    this.aimLocked = true;
+    return { x:this.aim.x, y:this.aim.y };
   }
+  unlockAim(){ this.aimLocked = false; }
+  setFrozen(seconds){ this.frozen = true; this.freezeTimer = seconds; if (this.aim.active) this.aimLocked = true; }
 
   showGhost(marker){ this.ghostMarker = marker; }
   clearGhost(){ this.ghostMarker = null; }
-  clearLanded(){ this.landed = []; this.fx = []; this.highlight = -1; }
+  clearLanded(){ this.landed = []; this.fx = []; this.highlight = -1; this.aimLocked = false; }
 
-  /** Animate a dart travelling to (radius, angle); resolves on impact. */
   animateThrow(radius, angle, duration=0.38, ringIndex=-1, styleIndex=null){
     return new Promise(resolve => {
       this.dart = { radius, angle, progress:0, duration, ringIndex, styleIndex, onDone:resolve };
     });
   }
 
-  /** Impact effect selection by ring index. */
   _spawnImpact(radius, angle, ringIndex){
     const x = this.cx + Math.cos(angle) * radius;
     const y = this.cy + Math.sin(angle) * radius;
@@ -1213,7 +1129,7 @@ class BoardRenderer {
       }
     }
     this.fx.push(fx);
-    if (ringIndex >= 0) { this.highlight = ringIndex; this.highlightT = 1; }
+    if (ringIndex >= 0){ this.highlight = ringIndex; this.highlightT = 1; }
   }
 
   impact(radius, angle, ringIndex){
@@ -1222,15 +1138,9 @@ class BoardRenderer {
     this._spawnImpact(radius, angle, ringIndex);
   }
 
-  destroy(){
-    if (this._raf) cancelAnimationFrame(this._raf);
-    this._raf = null;
-  }
-
-  /* ── loop ───────────────────────────────────────────────────────────── */
   _loop(now){
     this._raf = null;
-    if (!this._visible){ return; }        // paused while tab is hidden
+    if (!this._visible) return;
     const dt = Math.min(0.05, (now - this._last) / 1000);
     this._last = now;
     this._update(dt);
@@ -1241,31 +1151,26 @@ class BoardRenderer {
   _update(dt){
     if (this.frozen){
       this.freezeTimer -= dt;
-      if (this.freezeTimer <= 0) this.frozen = false;
+      if (this.freezeTimer <= 0){ this.frozen = false; if (this.aim.active) this.aimLocked = false; }
     }
-
-    if (this.aim.active && !this.frozen){
+    if (this.aim.active && !this.frozen && !this.aimLocked){
       this.aim.t += dt * this.aim.speed;
-      /* Lissajous sweep covering the whole board. */
       this.aim.x = this.cx + Math.sin(this.aim.t * 1.7) * 112;
       this.aim.y = this.cy + Math.sin(this.aim.t * 2.31 + 1.2) * 112;
     }
-
     if (this.dart){
       this.dart.progress += dt / this.dart.duration;
       if (this.dart.progress >= 1){
         this.dart.progress = 1;
         const d = this.dart;
         this.dart = null;
-        const ringIdx = d.ringIndex >= 0 ? d.ringIndex
-          : CONFIG.RINGS.findIndex(r => d.radius <= r.radius);
+        const ringIdx = d.ringIndex >= 0 ? d.ringIndex : CONFIG.RINGS.findIndex(r => d.radius <= r.radius);
         this.landed.push({ radius:d.radius, angle:d.angle, life:1, styleIndex:d.styleIndex });
         if (this.landed.length > 6) this.landed.shift();
         this._spawnImpact(d.radius, d.angle, ringIdx < 0 ? 6 : ringIdx);
         if (d.onDone) d.onDone();
       }
     }
-
     for (let i = this.fx.length - 1; i >= 0; i--){
       const f = this.fx[i];
       f.t += dt;
@@ -1273,24 +1178,19 @@ class BoardRenderer {
       for (const p of f.parts){
         p.x += p.vx * dt;
         p.y += p.vy * dt;
-        p.vx *= 0.94; p.vy *= 0.94;
-        p.vy += 40 * dt;
+        p.vx *= 0.94; p.vy *= 0.94; p.vy += 40 * dt;
         p.life -= dt / f.life;
       }
     }
-
     if (this.highlightT > 0) this.highlightT = Math.max(0, this.highlightT - dt * 1.6);
     for (const d of this.landed) d.life = Math.max(0, d.life - dt * 0.3);
   }
 
-  /* ── static board layer ─────────────────────────────────────────────── */
   _renderStatic(){
     const ctx = this.bgCtx, S = this.size, cx = this.cx, cy = this.cy;
     const skin = CONFIG.BOARD_SKINS[this.get.skin()] || CONFIG.BOARD_SKINS[0];
-
     ctx.clearRect(0, 0, S, S);
 
-    /* outer metallic rim */
     const rim = ctx.createRadialGradient(cx, cy, 190, cx, cy, 207);
     rim.addColorStop(0, '#3a2f1e');
     rim.addColorStop(0.55, skin.accent);
@@ -1298,26 +1198,12 @@ class BoardRenderer {
     ctx.beginPath(); ctx.arc(cx, cy, 207, 0, TAU);
     ctx.fillStyle = rim; ctx.fill();
 
-    /* board base */
     const bg = ctx.createRadialGradient(cx, cy, 8, cx, cy, 200);
     bg.addColorStop(0, skin.tint);
     bg.addColorStop(1, '#070604');
     ctx.beginPath(); ctx.arc(cx, cy, 200, 0, TAU);
     ctx.fillStyle = bg; ctx.fill();
 
-    /* alternating sector shading (20 sectors) */
-    for (let i = 0; i < 20; i += 2){
-      const a0 = (i / 20) * TAU - Math.PI/2;
-      const a1 = ((i + 1) / 20) * TAU - Math.PI/2;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.arc(cx, cy, 200, a0, a1);
-      ctx.closePath();
-      ctx.fillStyle = 'rgba(255,255,255,.028)';
-      ctx.fill();
-    }
-
-    /* rings, outer → inner, each with an inner shadow for depth */
     for (let i = CONFIG.RINGS.length - 1; i >= 0; i--){
       const r = CONFIG.RINGS[i];
       const g = ctx.createRadialGradient(cx, cy, Math.max(0, r.radius - 22), cx, cy, r.radius);
@@ -1327,34 +1213,45 @@ class BoardRenderer {
       ctx.fillStyle = g; ctx.fill();
     }
 
-    /* wire ring separators */
-    ctx.strokeStyle = 'rgba(0,0,0,.45)';
+    // Visible sector overlay
+    for (let i = 0; i < 20; i += 2){
+      const a0 = (i / 20) * TAU - Math.PI/2;
+      const a1 = ((i + 1) / 20) * TAU - Math.PI/2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.arc(cx, cy, 200, a0, a1);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(0,0,0,.13)';
+      ctx.fill();
+    }
+
+    // Ring separators
+    ctx.strokeStyle = 'rgba(0,0,0,.5)';
     ctx.lineWidth = 1.4;
     for (const r of CONFIG.RINGS){
       if (r.radius >= 200) continue;
       ctx.beginPath(); ctx.arc(cx, cy, r.radius, 0, TAU); ctx.stroke();
     }
-    /* bright inner edge for the scoring rings */
-    ctx.strokeStyle = 'rgba(255,240,190,.18)';
+    ctx.strokeStyle = 'rgba(255,240,190,.2)';
     ctx.lineWidth = 1;
     for (const r of CONFIG.RINGS){
       if (r.radius >= 200) continue;
       ctx.beginPath(); ctx.arc(cx, cy, r.radius - 1, 0, TAU); ctx.stroke();
     }
 
-    /* wire spokes */
+    // Wire spokes
     for (let i = 0; i < 20; i++){
       const a = (i / 20) * TAU - Math.PI/2;
       ctx.beginPath();
       ctx.moveTo(cx, cy);
       ctx.lineTo(cx + Math.cos(a) * 200, cy + Math.sin(a) * 200);
-      ctx.strokeStyle = 'rgba(0,0,0,.32)';
+      ctx.strokeStyle = 'rgba(0,0,0,.35)';
       ctx.lineWidth = 1; ctx.stroke();
-      ctx.strokeStyle = 'rgba(255,240,190,.07)';
+      ctx.strokeStyle = 'rgba(255,240,190,.08)';
       ctx.lineWidth = 0.6; ctx.stroke();
     }
 
-    /* number plates */
+    // Number plates
     const nums = [20,1,18,4,13,6,10,15,2,17,3,19,7,16,8,11,14,9,12,5];
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     for (let i = 0; i < 20; i++){
@@ -1368,7 +1265,7 @@ class BoardRenderer {
       ctx.fillText(nums[i], nx, ny + 0.5);
     }
 
-    /* multiplier labels at the 135° diagonal */
+    // Multiplier labels
     const labelAngle = Math.PI * 0.75;
     ctx.font = 'bold 8px Inter, sans-serif';
     for (let i = 0; i < CONFIG.RINGS.length - 1; i++){
@@ -1384,37 +1281,36 @@ class BoardRenderer {
       ctx.fillText(r.mult + '×', lx, ly);
     }
 
-    /* centre dot */
+    // Golden bull glow + centre dot
+    const bullGrad = ctx.createRadialGradient(cx, cy, 0, cx, cy, 22);
+    bullGrad.addColorStop(0, 'rgba(255,248,190,.9)');
+    bullGrad.addColorStop(0.5, 'rgba(255,215,0,.35)');
+    bullGrad.addColorStop(1, 'rgba(255,215,0,0)');
+    ctx.beginPath(); ctx.arc(cx, cy, 22, 0, TAU);
+    ctx.fillStyle = bullGrad; ctx.fill();
+
     ctx.beginPath(); ctx.arc(cx, cy, 3.2, 0, TAU);
     ctx.fillStyle = '#fff8d0'; ctx.fill();
   }
 
-  /* ── frame ──────────────────────────────────────────────────────────── */
   _draw(){
     const ctx = this.ctx, cx = this.cx, cy = this.cy;
     const skinIdx = this.get.skin();
-
-    if (this._bgSkin !== skinIdx){
-      this._renderStatic();
-      this._bgSkin = skinIdx;
-    }
-
+    if (this._bgSkin !== skinIdx){ this._renderStatic(); this._bgSkin = skinIdx; }
     ctx.clearRect(0, 0, this.size, this.size);
     ctx.drawImage(this.bg, 0, 0, this.size, this.size);
 
-    /* ghost marker */
     if (this.ghostMarker){
       const g = this.ghostMarker;
       const gx = cx + Math.cos(g.angle) * g.radius;
       const gy = cy + Math.sin(g.angle) * g.radius;
       ctx.beginPath(); ctx.arc(gx, gy, 8, 0, TAU);
-      ctx.strokeStyle = 'rgba(0,229,255,.8)';
+      ctx.strokeStyle = 'rgba(0,229,255,.85)';
       ctx.lineWidth = 2; ctx.setLineDash([4,3]); ctx.stroke(); ctx.setLineDash([]);
       ctx.beginPath(); ctx.arc(gx, gy, 2.2, 0, TAU);
       ctx.fillStyle = 'rgba(0,229,255,.95)'; ctx.fill();
     }
 
-    /* highlighted scoring ring on impact */
     if (this.highlight >= 0 && this.highlightT > 0){
       const ring = CONFIG.RINGS[this.highlight];
       if (ring && ring.radius < 200){
@@ -1424,13 +1320,12 @@ class BoardRenderer {
       }
     }
 
-    /* aim crosshair */
     if (this.aim.active){
       const { x, y } = this.aim;
-      const frozenCol = this.frozen ? 'rgba(0,229,255,' : 'rgba(255,255,255,';
+      const frozenCol = (this.frozen || this.aimLocked) ? 'rgba(0,229,255,' : 'rgba(255,255,255,';
       ctx.strokeStyle = frozenCol + '0.9)';
       ctx.lineWidth = 2;
-      ctx.shadowColor = this.frozen ? 'rgba(0,229,255,.8)' : 'rgba(255,255,255,.7)';
+      ctx.shadowColor = (this.frozen || this.aimLocked) ? 'rgba(0,229,255,.8)' : 'rgba(255,255,255,.7)';
       ctx.shadowBlur = 12;
       ctx.beginPath(); ctx.arc(x, y, 13, 0, TAU); ctx.stroke();
       ctx.beginPath(); ctx.arc(x, y, 3, 0, TAU); ctx.stroke();
@@ -1442,7 +1337,6 @@ class BoardRenderer {
       ctx.stroke();
       ctx.shadowBlur = 0;
 
-      /* projected ring readout */
       const r = Math.hypot(x - cx, y - cy);
       const idx = CONFIG.RINGS.findIndex(rr => r <= rr.radius);
       const ring = CONFIG.RINGS[idx < 0 ? 6 : idx];
@@ -1454,14 +1348,12 @@ class BoardRenderer {
       ctx.fillText(ring.mult > 0 ? ring.mult + '×' : 'MISS', x, y + 35);
     }
 
-    /* landed darts */
     for (const d of this.landed){
       const dx = cx + Math.cos(d.angle) * d.radius;
       const dy = cy + Math.sin(d.angle) * d.radius;
       this._drawDart(ctx, dx, dy, d.angle + Math.PI/2, Math.max(0.15, d.life), d.styleIndex);
     }
 
-    /* in-flight dart */
     if (this.dart){
       const p = this.dart;
       const t = U.easeOut(p.progress);
@@ -1469,7 +1361,6 @@ class BoardRenderer {
       const dx = cx + Math.cos(p.angle) * r;
       const dy = cy + Math.sin(p.angle) * r;
       const style = CONFIG.DART_STYLES[this.get.dartStyle()] || CONFIG.DART_STYLES[0];
-      /* motion trail */
       for (let i = 1; i <= 4; i++){
         const tr = r + i * 16;
         const tx = cx + Math.cos(p.angle) * tr;
@@ -1484,7 +1375,6 @@ class BoardRenderer {
       this._drawDart(ctx, dx, dy, p.angle + Math.PI/2 + (1 - t) * 0.9, Math.min(1, t * 1.6), p.styleIndex);
     }
 
-    /* impact FX */
     for (const f of this.fx){
       const k = f.t / f.life;
       const alpha = 1 - k;
@@ -1536,13 +1426,9 @@ class BoardRenderer {
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     ctx.rotate(angle);
-
-    /* drop shadow */
     ctx.shadowColor = 'rgba(0,0,0,.7)';
     ctx.shadowBlur = 6;
     ctx.shadowOffsetY = 2;
-
-    /* barrel */
     ctx.fillStyle = style.color;
     ctx.beginPath();
     ctx.moveTo(0, -16);
@@ -1551,27 +1437,19 @@ class BoardRenderer {
     ctx.lineTo(3.6, 4);
     ctx.closePath();
     ctx.fill();
-
-    /* shaft */
     ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
     ctx.fillStyle = '#2b2b2b';
     ctx.fillRect(-1.6, 4, 3.2, 7);
-
-    /* flight */
     ctx.fillStyle = '#fff';
     ctx.beginPath();
     ctx.moveTo(-4, 11); ctx.lineTo(4, 11); ctx.lineTo(0, 19);
     ctx.closePath(); ctx.fill();
-
-    /* tip glint */
     ctx.fillStyle = 'rgba(255,255,255,.9)';
     ctx.beginPath(); ctx.arc(0, -16, 1.6, 0, TAU); ctx.fill();
-
     ctx.restore();
   }
 }
 
-/** Darken / lighten a hex colour. */
 function shade(hex, amount){
   const h = hex.replace('#','');
   const n = parseInt(h.length === 3 ? h.split('').map(c=>c+c).join('') : h, 16);
@@ -1601,16 +1479,11 @@ const Effects = {
     const parts = [];
     for (let i = 0; i < count; i++){
       parts.push({
-        x: Math.random()*c.width,
-        y: -Math.random()*c.height*0.5,
-        vx: (Math.random()-0.5)*7,
-        vy: Math.random()*5+2,
-        s: Math.random()*6+2,
-        col: colors[Math.floor(Math.random()*colors.length)],
-        rot: Math.random()*360,
-        rv: (Math.random()-0.5)*12,
-        life: 1,
-        dec: 0.004 + Math.random()*0.005,
+        x: Math.random()*c.width, y: -Math.random()*c.height*0.5,
+        vx: (Math.random()-0.5)*7, vy: Math.random()*5+2,
+        s: Math.random()*6+2, col: colors[Math.floor(Math.random()*colors.length)],
+        rot: Math.random()*360, rv: (Math.random()-0.5)*12,
+        life: 1, dec: 0.004 + Math.random()*0.005,
       });
     }
     const start = performance.now(), maxD = 4000;
@@ -1621,12 +1494,9 @@ const Effects = {
         p.vy += 0.07; p.x += p.vx; p.y += p.vy; p.rot += p.rv; p.life -= p.dec;
         if (p.life > 0 && p.y < c.height + 50 && ts - start < maxD){
           alive = true;
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate(p.rot * Math.PI/180);
+          ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot * Math.PI/180);
           ctx.globalAlpha = Math.max(0, p.life);
-          ctx.fillStyle = p.col;
-          ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.5);
+          ctx.fillStyle = p.col; ctx.fillRect(-p.s/2, -p.s/2, p.s, p.s*0.5);
           ctx.restore();
         }
       }
@@ -1635,7 +1505,6 @@ const Effects = {
     requestAnimationFrame(frame);
     setTimeout(()=>{ if (c.parentNode) c.remove(); }, maxD + 500);
   },
-
   floatText(msg, x='50%', y='38%', color){
     const el = document.createElement('div');
     el.className = 'floating-score';
@@ -1645,13 +1514,11 @@ const Effects = {
     document.body.appendChild(el);
     setTimeout(()=>el.remove(), 1350);
   },
-
   shake(el){
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     el.classList.add('shake');
     setTimeout(()=>el.classList.remove('shake'), 450);
   },
-
   achievement(name){
     const el = document.createElement('div');
     el.className = 'achievement-popup';
@@ -1659,7 +1526,6 @@ const Effects = {
     document.body.appendChild(el);
     setTimeout(()=>el.remove(), 3900);
   },
-
   levelUp(level){
     const el = document.createElement('div');
     el.className = 'achievement-popup';
@@ -1668,11 +1534,10 @@ const Effects = {
     document.body.appendChild(el);
     setTimeout(()=>el.remove(), 3900);
   },
-
-  /* Cheap ambient background particles on the page-level canvas. */
   startBackground(canvas){
     const ctx = canvas.getContext('2d');
-    let w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    let w = 0, h = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const parts = [];
     const resize = () => {
       w = window.innerWidth; h = window.innerHeight;
@@ -1683,8 +1548,7 @@ const Effects = {
     resize();
     window.addEventListener('resize', resize);
     for (let i = 0; i < 34; i++){
-      parts.push({ x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.8+0.4,
-                   vy:-(Math.random()*0.25+0.05), a:Math.random()*0.3+0.05 });
+      parts.push({ x:Math.random()*w, y:Math.random()*h, r:Math.random()*1.8+0.4, vy:-(Math.random()*0.25+0.05), a:Math.random()*0.3+0.05 });
     }
     const frame = () => {
       requestAnimationFrame(frame);
@@ -1708,24 +1572,21 @@ const Effects = {
 class Engine {
   constructor(session, audio, board){
     this.session = session;
-    this.audio   = audio;
-    this.board   = board;
-
+    this.audio = audio;
+    this.board = board;
     this.mode = 'quick';
     this.busy = false;
-
-    /* `single` power-ups are consumed on the next throw; `freeze` is timed. */
     this.powerups = { scope:false, vision:false, stabilizer:false, feather:false, freeze:false };
     this.freezeUntil = 0;
-
-    this.challenge  = null;  // { dartsLeft, pot, betPerDart, spent, rings:[] }
-    this.survival   = null;  // { lives, pot, bet, streak }
-    this.tournament = null;  // { round, score, entry, totalRounds, rings:[] }
-    this.timeAttack = null;  // { endsAt, score, throws, entry, lastThrow, rings:[] }
-    this.practice   = null;  // { throws, hits }
+    this.challenge = null;
+    this.survival = null;
+    this.tournament = null;
+    this.timeAttack = null;
+    this.practice = null;
+    this._taTimer = null;
+    this.onAutoFinalize = null;
   }
 
-  /* ── power-ups ──────────────────────────────────────────────────────── */
   isSessionActive(){
     return !!(this.challenge || this.survival || this.tournament || this.timeAttack);
   }
@@ -1734,66 +1595,43 @@ class Engine {
     const def = CONFIG.POWERUPS[key];
     if (!def) return { ok:false };
     if (this.isSessionActive()) return { ok:false, reason:'Finish or collect your current run first.' };
-
     if (this.powerups[key]){
-      /* Refund is not offered — deactivating just cancels the queued effect. */
       this.powerups[key] = false;
       if (key === 'freeze') this.freezeUntil = 0;
       return { ok:true, active:false, refunded:false };
     }
-
     if (this.session.balance < def.cost) return { ok:false, reason:`Need ${def.cost} GOLD.` };
-
     this.session.balance -= def.cost;
     this.session.addTransaction(`Power-up: ${def.name} −${def.cost}`, -def.cost, 'withdraw');
     this.powerups[key] = true;
-
     if (key === 'freeze'){
       this.freezeUntil = U.now() + def.duration * 1000;
       if (this.board.aim.active) this.board.setFrozen(def.duration);
     }
-
     this.session.save();
     return { ok:true, active:true, cost:def.cost };
   }
 
-  /** Consume single-use power-ups after a throw resolves. */
   _consumeSingleUse(){
     ['scope','vision','stabilizer','feather'].forEach(k => { this.powerups[k] = false; });
   }
-
-  /** Active single-use mods passed to the RNG. */
   _activeMods(){
-    return {
-      scope: this.powerups.scope,
-      vision: this.powerups.vision,
-      stabilizer: this.powerups.stabilizer,
-      feather: this.powerups.feather,
-    };
+    return { scope:this.powerups.scope, vision:this.powerups.vision, stabilizer:this.powerups.stabilizer, feather:this.powerups.feather };
   }
-
   resetPowerups(){
     for (const k in this.powerups) this.powerups[k] = false;
     this.freezeUntil = 0;
   }
 
-  /* ── helpers ────────────────────────────────────────────────────────── */
   _ringFromRadius(r){
-    for (let i = 0; i < CONFIG.RINGS.length; i++){
-      if (r <= CONFIG.RINGS[i].radius) return i;
-    }
+    for (let i = 0; i < CONFIG.RINGS.length; i++) if (r <= CONFIG.RINGS[i].radius) return i;
     return CONFIG.RINGS.length - 1;
   }
 
   _rollOutcome(aimX, aimY){
     if (this.mode === 'skill' && aimX != null && aimY != null){
       const res = RNG.skillLanding(aimX, aimY, this._activeMods());
-      return {
-        ringIndex: this._ringFromRadius(res.radius),
-        radius: res.radius,
-        angle: res.angle,
-        aimR: res.aimR,
-      };
+      return { ringIndex: this._ringFromRadius(res.radius), radius: res.radius, angle: res.angle, aimR: res.aimR };
     }
     const idx = RNG.rollRing(this._activeMods());
     return { ringIndex: idx, radius: RNG.radiusInRing(idx), angle: U.rand(0, TAU), aimR: null };
@@ -1810,7 +1648,6 @@ class Engine {
     return { bonus, grade, dist };
   }
 
-  /* ── per-dart bookkeeping (exactly one call per physical dart) ──────── */
   _countDart(ringIndex){
     const s = this.session.stats;
     const u = this.session.user;
@@ -1819,91 +1656,54 @@ class Engine {
     if (ringIndex < CONFIG.RINGS.length - 1) u.records.totalTargets++;
     if (ringIndex <= 1) s.bullseyeCount++;
     if (ringIndex === 0) s.goldenBullCount++;
-    this.session.logThrow && null; // history written by caller with full context
-    Missions.bump(u, 'dartsThrown', s.totalDartsThrown);
-    Missions.bump(u, 'bullseyes', s.bullseyeCount);
+    Missions.bump(u, 'dartsThrown', 1);
+    if (ringIndex <= 1) Missions.bump(u, 'bullseyes', 1);
   }
 
-  /* ── per-game bookkeeping ───────────────────────────────────────────── */
-  _settleGame({ mode, bet, payout, multiplier, profit, ringName, ringIndex, accuracy, distinctRings }){
+  _settleGame({ mode, bet, payout, multiplier, profit, ringName, ringIndex, accuracy }){
     const s = this.session.stats;
     const u = this.session.user;
-
     s.gamesPlayed++;
     s.totalWagered += bet;
-    s.totalPayout  += payout;
-
+    s.totalPayout += payout;
     if (profit > 0){
       s.wins++;
       s.bestMultiplier = Math.max(s.bestMultiplier || 0, multiplier);
       u.records.bestMultiplier = Math.max(u.records.bestMultiplier || 0, multiplier);
       u.records.bestPayout = Math.max(u.records.bestPayout || 0, payout);
       u.records.biggestProfit = Math.max(u.records.biggestProfit || 0, profit);
-
       u.globalStats.totalWins++;
       u.globalStats.totalWon += payout;
       u.globalStats.currentStreak = (u.globalStats.currentStreak || 0) + 1;
       u.globalStats.bestStreak = Math.max(u.globalStats.bestStreak || 0, u.globalStats.currentStreak);
       s.bestStreak = Math.max(s.bestStreak || 0, u.globalStats.currentStreak);
+      Missions.bump(u, 'wins', 1);
     } else {
       u.globalStats.totalLosses += bet;
       u.globalStats.currentStreak = 0;
     }
-
     u.globalStats.totalGames++;
     u.globalStats.totalWagered += bet;
     u.gamePlayCount.darts = (u.gamePlayCount.darts || 0) + 1;
-
     const xpGain = Math.max(1, Math.round(bet * 0.5 + (profit > 0 ? profit * 0.15 : 0)));
     const levelUp = this.session.addXP(xpGain);
-
-    u.gameOutcomes.unshift({
-      game:'Darts', mode, result: profit > 0 ? 'win' : 'loss',
-      profit, multiplier, ring: ringName, bet, date: new Date().toISOString(),
-    });
+    u.gameOutcomes.unshift({ game:'Darts', mode, result: profit > 0 ? 'win' : 'loss', profit, multiplier, ring: ringName, bet, date:new Date().toISOString() });
     if (u.gameOutcomes.length > 120) u.gameOutcomes.length = 120;
-
-    this.session.logThrow({
-      ts: U.now(), mode, bet,
-      ring: ringName,
-      mult: +multiplier.toFixed(2),
-      payout, profit,
-      accuracy: accuracy ? accuracy.dist : null,
-      grade: accuracy ? accuracy.grade : '—',
-    });
-
-    if (u.dailyStats.date !== U.today()){
-      u.dailyStats = { date: U.today(), darts:0, wins:0, profit:0 };
-    }
+    this.session.logThrow({ ts:U.now(), mode, bet, ring:ringName, mult:+multiplier.toFixed(2), payout, profit, accuracy: accuracy ? accuracy.dist : null, grade: accuracy ? accuracy.grade : '—' });
+    if (u.dailyStats.date !== U.today()) u.dailyStats = { date:U.today(), darts:0, wins:0, profit:0 };
     if (profit > 0) u.dailyStats.wins++;
     u.dailyStats.profit += profit;
-
-    Missions.bump(u, 'wins', s.wins);
     if (multiplier >= 5) Missions.bump(u, 'mult5', 1);
-
-    /* Ghost: store the real landing coordinates of the best attempt. */
     if (accuracy && accuracy.dist != null){
-      Ghosts.set(u, mode, {
-        radius: accuracy.landRadius,
-        angle: accuracy.landAngle,
-        multiplier, payout, bet, date: U.now(),
-      });
+      Ghosts.set(u, mode, { radius:accuracy.landRadius, angle:accuracy.landAngle, multiplier, payout, bet, date:U.now() });
     }
-
-    /* Local personal-best table. */
     if (multiplier >= 10){
-      Leaderboard.submit({
-        username: u.username, value: multiplier,
-        label: `${multiplier.toFixed(1)}× (${ringName})`,
-        date: new Date().toISOString(),
-      });
+      Leaderboard.submit({ username:u.username, value:multiplier, label:`${multiplier.toFixed(1)}× (${ringName})`, date:new Date().toISOString() });
     }
-
     this.session.save();
     return levelUp;
   }
 
-  /* ── main throw dispatcher ──────────────────────────────────────────── */
   async throwDart(opts = {}){
     if (this.busy) return null;
     this.busy = true;
@@ -1920,145 +1720,109 @@ class Engine {
         case 'jackpot':    res = await this._throwJackpot(opts); break;
         default:           res = null;
       }
-      /* Freeze is timed; expire it here too in case the player idles. */
-      if (this.powerups.freeze && U.now() >= this.freezeUntil){
-        this.powerups.freeze = false;
-      }
+      if (this.powerups.freeze && U.now() >= this.freezeUntil) this.powerups.freeze = false;
       return res;
     } finally {
       this.busy = false;
     }
   }
 
-  /* ── PRACTICE ───────────────────────────────────────────────────────── */
   async _throwPractice(){
     if (!this.practice) this.practice = { throws:0, hits:0 };
-    const outcome = this._rollOutcome(
-      this.mode === 'skill' ? this.board.aim.x : null,
-      this.mode === 'skill' ? this.board.aim.y : null
-    );
+    const aimX = this.board.aim.active ? this.board.aim.x : null;
+    const aimY = this.board.aim.active ? this.board.aim.y : null;
+    const outcome = this._rollOutcome(this.mode === 'skill' ? aimX : null, this.mode === 'skill' ? aimY : null);
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
     this.practice.throws++;
     if (ring.mult > 0) this.practice.hits++;
-
     const s = this.session.stats;
     s.practiceThrows++;
     if (ring.mult > 0) s.practiceHits++;
     this._countDart(outcome.ringIndex);
-    Missions.bump(this.session.user, 'practice', s.practiceThrows);
-
+    Missions.bump(this.session.user, 'practice', 1);
     this._consumeSingleUse();
     this.session.save();
-
     return {
       mode:'practice', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:0, mult:ring.mult, payout:0, profit:0,
-      grade:'—', bonus:0, practice:{ ...this.practice },
+      bet:0, mult:ring.mult, payout:0, profit:0, grade:'—', bonus:0,
+      practice:{ ...this.practice },
     };
   }
 
-  /* ── QUICK / SKILL ──────────────────────────────────────────────────── */
   async _throwQuick({ bet }){ return this._standardThrow({ bet, mode:'quick' }); }
-
   async _throwSkill({ bet, aimX, aimY }){
-    if (aimX == null || aimY == null) return { error:'Lock your aim first.' };
+    if (aimX == null || aimY == null) return { error:'Aim is not ready.' };
     return this._standardThrow({ bet, mode:'skill', aimX, aimY });
   }
 
   async _standardThrow({ bet, mode, aimX = null, aimY = null }){
     const v = Economy.validateBet(bet, this.session.balance);
-    if (!v.ok) return { error: v.reason };
+    if (!v.ok) return { error:v.reason };
     bet = v.bet;
-
     this.session.balance -= bet;
     this.session.addTransaction(`Darts ${mode} wager −${U.fmt(bet)}`, -bet, 'withdraw');
     Economy.rakeJackpot(bet);
-
     const outcome = this._rollOutcome(aimX, aimY);
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
-    const acc = (mode === 'skill')
-      ? this._accuracyBonus(outcome.aimR, outcome.radius)
-      : { bonus:0, grade:'—', dist:null };
-
+    const acc = (mode === 'skill') ? this._accuracyBonus(outcome.aimR, outcome.radius) : { bonus:0, grade:'—', dist:null };
     const multiplier = ring.mult > 0 ? ring.mult * (1 + acc.bonus) : 0;
     const payout = Economy.payoutFor(bet, multiplier);
     const profit = payout - bet;
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
     if (payout > 0){
       this.session.balance += payout;
       this.session.addTransaction(`Darts ${ring.name} +${U.fmt(payout)}`, payout, 'game_win');
     }
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     const levelUp = this._settleGame({
       mode, bet, payout, multiplier, profit,
-      ringName: ring.name, ringIndex: outcome.ringIndex,
-      accuracy: { ...acc, landRadius: outcome.radius, landAngle: outcome.angle },
+      ringName:ring.name, ringIndex:outcome.ringIndex,
+      accuracy:{ ...acc, landRadius:outcome.radius, landAngle:outcome.angle },
     });
-
     return {
       mode, ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
       bet, mult:multiplier, payout, profit,
-      grade: acc.grade, bonus: acc.bonus, levelUp,
+      grade:acc.grade, bonus:acc.bonus, levelUp,
     };
   }
 
-  /* ── CHALLENGE (3 darts) ────────────────────────────────────────────── */
   async _throwChallenge({ bet }){
     if (!this.challenge){
       const v = Economy.validateBet(bet, this.session.balance);
-      if (!v.ok) return { error: v.reason };
+      if (!v.ok) return { error:v.reason };
       const total = v.bet * CONFIG.CHALLENGE.darts;
-      if (total > this.session.balance){
-        return { error:`Challenge needs ${U.fmt(total)} GOLD for ${CONFIG.CHALLENGE.darts} darts.` };
-      }
+      if (total > this.session.balance) return { error:`Challenge needs ${U.fmt(total)} GOLD for ${CONFIG.CHALLENGE.darts} darts.` };
       this.session.balance -= total;
       this.session.addTransaction(`Challenge entry (${CONFIG.CHALLENGE.darts} darts) −${U.fmt(total)}`, -total, 'withdraw');
       Economy.rakeJackpot(total);
-      this.challenge = {
-        dartsLeft: CONFIG.CHALLENGE.darts, pot: 0,
-        betPerDart: v.bet, spent: total, rings: [],
-      };
+      this.challenge = { dartsLeft:CONFIG.CHALLENGE.darts, pot:0, betPerDart:v.bet, spent:total, rings:[] };
       await this.session.save();
     }
-
     const c = this.challenge;
     const outcome = this._rollOutcome(null);
     const ring = CONFIG.RINGS[outcome.ringIndex];
     const win = Math.floor(c.betPerDart * ring.mult);
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
     c.pot += win;
     c.dartsLeft--;
     c.rings.push(outcome.ringIndex);
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     const finished = c.dartsLeft <= 0;
     let finalize = null;
     if (finished) finalize = this._settleChallenge();
     await this.session.save();
-
     return {
       mode:'challenge', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:c.betPerDart, mult:ring.mult, payout:win, profit:win,
-      grade:'—', bonus:0,
+      bet:c.betPerDart, mult:ring.mult, payout:win, profit:win, grade:'—', bonus:0,
       challenge:{ ...c, rings:[...c.rings] }, finished, finalize,
     };
   }
@@ -2066,29 +1830,16 @@ class Engine {
   _settleChallenge(){
     const c = this.challenge;
     if (!c) return null;
-
-    const pot = c.pot;
-    const spent = c.spent;
-    const profit = pot - spent;
-
+    const pot = c.pot, spent = c.spent, profit = pot - spent;
     this.session.balance += pot;
     if (pot > 0) this.session.addTransaction(`Challenge payout +${U.fmt(pot)}`, pot, 'game_win');
-
-    /* Record using the actual best ring hit, not a placeholder. */
     const bestRingIdx = c.rings.length ? Math.min(...c.rings) : CONFIG.RINGS.length - 1;
     const bestRing = CONFIG.RINGS[bestRingIdx];
     const multiplier = spent > 0 ? pot / spent : 0;
-
-    this._settleGame({
-      mode:'challenge', bet: spent, payout: pot,
-      multiplier, profit,
-      ringName: bestRing.name, ringIndex: bestRingIdx,
-      accuracy: null,
-    });
-
+    this._settleGame({ mode:'challenge', bet:spent, payout:pot, multiplier, profit, ringName:bestRing.name, ringIndex:bestRingIdx, accuracy:null });
     this.challenge = null;
     this.session.save();
-    return { pot, spent, profit, bestRing: bestRing.name };
+    return { pot, spent, profit, bestRing:bestRing.name };
   }
 
   async collectChallenge(){
@@ -2096,59 +1847,49 @@ class Engine {
     return this._settleChallenge();
   }
 
-  /* ── SURVIVAL ───────────────────────────────────────────────────────── */
   async _throwSurvival({ bet }){
     if (!this.survival){
       const v = Economy.validateBet(bet, this.session.balance);
-      if (!v.ok) return { error: v.reason };
+      if (!v.ok) return { error:v.reason };
       bet = v.bet;
       this.session.balance -= bet;
       this.session.addTransaction(`Survival entry −${U.fmt(bet)}`, -bet, 'withdraw');
       Economy.rakeJackpot(bet);
-      this.survival = { lives: CONFIG.SURVIVAL.lives, pot:0, bet, streak:0 };
+      this.survival = { lives:CONFIG.SURVIVAL.lives, pot:0, bet, streak:0 };
       await this.session.save();
     }
-
     const s = this.survival;
     const outcome = this._rollOutcome(null);
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     let dead = false;
+    let finalize = null;
     if (ring.mult > 0){
       s.streak++;
       s.pot += Math.floor(s.bet * ring.mult * CONFIG.SURVIVAL.potFactor);
       this.session.stats.bestStreak = Math.max(this.session.stats.bestStreak || 0, s.streak);
-      this.session.user.records.longestStreak =
-        Math.max(this.session.user.records.longestStreak || 0, s.streak);
+      this.session.user.records.longestStreak = Math.max(this.session.user.records.longestStreak || 0, s.streak);
       if (s.streak >= 3) Missions.bump(this.session.user, 'streak3', 1);
     } else {
-      /* A streak is a run of consecutive hits — a miss breaks it. */
       s.streak = 0;
       s.lives--;
       if (s.lives <= 0){
         dead = true;
-        this._settleGame({
-          mode:'survival', bet:s.bet, payout:0, multiplier:0, profit:-s.bet,
-          ringName: ring.name, ringIndex: outcome.ringIndex, accuracy:null,
-        });
+        const lostPot = s.pot;
+        finalize = { pot:lostPot, bet:s.bet, profit:-s.bet, lost:true };
+        this._settleGame({ mode:'survival', bet:s.bet, payout:0, multiplier:0, profit:-s.bet, ringName:ring.name, ringIndex:outcome.ringIndex, accuracy:null });
         this.survival = null;
       }
     }
-
     await this.session.save();
-
     return {
       mode:'survival', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:s.bet, mult:ring.mult, payout:0, profit:0,
-      grade:'—', bonus:0,
-      survival:{ ...s }, dead,
+      bet:s.bet, mult:ring.mult, payout:0, profit:0, grade:'—', bonus:0,
+      survival: s ? { ...s } : { lives:0, pot:0, streak:0 }, dead, finalize,
     };
   }
 
@@ -2157,62 +1898,43 @@ class Engine {
     const s = this.survival;
     const pot = s.pot;
     const profit = pot - s.bet;
-
     this.session.balance += pot;
     this.session.addTransaction(`Survival cash-out +${U.fmt(pot)}`, pot, 'game_win');
-    this.session.user.records.bestSurvivalPot =
-      Math.max(this.session.user.records.bestSurvivalPot || 0, pot);
-
-    this._settleGame({
-      mode:'survival', bet:s.bet, payout:pot,
-      multiplier: s.bet > 0 ? pot / s.bet : 0,
-      profit, ringName:'Cash Out', ringIndex:6, accuracy:null,
-    });
-
+    this.session.user.records.bestSurvivalPot = Math.max(this.session.user.records.bestSurvivalPot || 0, pot);
+    this._settleGame({ mode:'survival', bet:s.bet, payout:pot, multiplier:s.bet > 0 ? pot / s.bet : 0, profit, ringName:'Cash Out', ringIndex:6, accuracy:null });
     this.survival = null;
     await this.session.save();
     return { pot, profit, streak:s.streak };
   }
 
-  /* ── TOURNAMENT (5 rounds) ──────────────────────────────────────────── */
   async _throwTournament({ bet }){
     if (!this.tournament){
       const v = Economy.validateBet(bet, this.session.balance);
-      if (!v.ok) return { error: v.reason };
+      if (!v.ok) return { error:v.reason };
       bet = v.bet;
       this.session.balance -= bet;
       this.session.addTransaction(`Tournament entry −${U.fmt(bet)}`, -bet, 'withdraw');
       Economy.rakeJackpot(bet);
-      this.tournament = {
-        round: 0, score: 0, entry: bet,
-        totalRounds: CONFIG.TOURNAMENT.rounds, rings: [],
-      };
+      this.tournament = { round:0, score:0, entry:bet, totalRounds:CONFIG.TOURNAMENT.rounds, rings:[] };
       await this.session.save();
     }
-
     const t = this.tournament;
     const outcome = this._rollOutcome(null);
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
     t.round++;
     t.score += ring.mult;
     t.rings.push(outcome.ringIndex);
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     let finalize = null;
     if (t.round >= t.totalRounds) finalize = this._settleTournament();
     await this.session.save();
-
     return {
       mode:'tournament', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:t.entry, mult:ring.mult, payout:0, profit:0,
-      grade:'—', bonus:0,
+      bet:t.entry, mult:ring.mult, payout:0, profit:0, grade:'—', bonus:0,
       tournament:{ ...t, rings:[...t.rings] },
       finished: t.round >= t.totalRounds, finalize,
     };
@@ -2221,127 +1943,106 @@ class Engine {
   _settleTournament(){
     const t = this.tournament;
     if (!t) return null;
-
     const mult = Math.min(CONFIG.TOURNAMENT.maxMult, t.score * CONFIG.TOURNAMENT.payoutFactor);
     const payout = Math.floor(t.entry * mult);
     const profit = payout - t.entry;
-
     this.session.balance += payout;
     if (payout > 0) this.session.addTransaction(`Tournament payout +${U.fmt(payout)}`, payout, 'game_win');
-
     this.session.stats.tournaments++;
-    this.session.user.records.bestTournamentScore =
-      Math.max(this.session.user.records.bestTournamentScore || 0, t.score);
-    Missions.bump(this.session.user, 'tournaments', this.session.stats.tournaments);
-
+    this.session.user.records.bestTournamentScore = Math.max(this.session.user.records.bestTournamentScore || 0, t.score);
+    Missions.bump(this.session.user, 'tournaments', 1);
     const bestRingIdx = t.rings.length ? Math.min(...t.rings) : CONFIG.RINGS.length - 1;
-
-    this._settleGame({
-      mode:'tournament', bet:t.entry, payout, multiplier:mult, profit,
-      ringName:`Score ${t.score.toFixed(1)}`,
-      ringIndex: bestRingIdx, accuracy:null,
-    });
-
-    Leaderboard.submit({
-      username: this.session.user.username,
-      value: 100 + mult * 100,
-      label: `Tournament ${mult.toFixed(1)}×`,
-      date: new Date().toISOString(),
-    });
-
+    this._settleGame({ mode:'tournament', bet:t.entry, payout, multiplier:mult, profit, ringName:`Score ${t.score.toFixed(1)}`, ringIndex:bestRingIdx, accuracy:null });
+    Leaderboard.submit({ username:this.session.user.username, value:100 + mult * 100, label:`Tournament ${mult.toFixed(1)}×`, date:new Date().toISOString() });
     this.tournament = null;
     this.session.save();
     return { score:t.score, entry:t.entry, payout, profit, mult };
   }
 
-  /* ── TIME ATTACK (20 s) ─────────────────────────────────────────────── */
+  async collectTournament(){ return this._settleTournament(); }
+
   async _throwTimeAttack({ bet }){
     if (!this.timeAttack){
       const v = Economy.validateBet(bet, this.session.balance);
-      if (!v.ok) return { error: v.reason };
+      if (!v.ok) return { error:v.reason };
       bet = v.bet;
       this.session.balance -= bet;
       this.session.addTransaction(`Time Attack entry −${U.fmt(bet)}`, -bet, 'withdraw');
       Economy.rakeJackpot(bet);
-      this.timeAttack = {
-        entry: bet, score: 0, throws: 0,
-        endsAt: U.now() + CONFIG.TIMEATTACK.seconds * 1000,
-        lastThrow: 0, rings: [],
-      };
+      this.timeAttack = { entry:bet, score:0, throws:0, endsAt:U.now() + CONFIG.TIMEATTACK.seconds * 1000, lastThrow:0, rings:[] };
+      this._startTATimer();
       await this.session.save();
     }
-
     const ta = this.timeAttack;
-    if (U.now() >= ta.endsAt) return this._settleTimeAttack();
-
+    if (U.now() >= ta.endsAt){
+      const fin = this._settleTimeAttack();
+      return { mode:'timeattack', ring:null, finished:true, finalize:fin };
+    }
     const outcome = this._rollOutcome(null);
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.22, outcome.ringIndex);
-
     ta.throws++;
     ta.score += ring.mult;
     ta.lastThrow = U.now();
     ta.rings.push(outcome.ringIndex);
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     const timeUp = U.now() >= ta.endsAt;
     let finalize = null;
-    if (timeUp) finalize = this._settleTimeAttack();
-
+    if (timeUp){ finalize = this._settleTimeAttack(); this._stopTATimer(); }
     await this.session.save();
-
     return {
       mode:'timeattack', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:ta.entry, mult:ring.mult, payout:0, profit:0,
-      grade:'—', bonus:0,
-      timeAttack:{ ...ta, rings:[...ta.rings] },
-      finished: timeUp, finalize,
+      bet:ta.entry, mult:ring.mult, payout:0, profit:0, grade:'—', bonus:0,
+      timeAttack: this.timeAttack ? { ...this.timeAttack, rings:[...this.timeAttack.rings] } : null,
+      finished:timeUp, finalize,
     };
   }
+
+  _startTATimer(){
+    this._stopTATimer();
+    this._taTimer = setInterval(() => {
+      if (!this.timeAttack) { this._stopTATimer(); return; }
+      if (U.now() >= this.timeAttack.endsAt){
+        this._stopTATimer();
+        if (!this.busy){
+          const fin = this._settleTimeAttack();
+          if (fin && typeof this.onAutoFinalize === 'function') this.onAutoFinalize(fin);
+        }
+      }
+    }, 500);
+  }
+  _stopTATimer(){ if (this._taTimer){ clearInterval(this._taTimer); this._taTimer = null; } }
 
   _settleTimeAttack(){
     const ta = this.timeAttack;
     if (!ta) return null;
-
     const mult = Math.min(CONFIG.TIMEATTACK.maxMult, ta.score * CONFIG.TIMEATTACK.payoutFactor);
     const payout = Math.floor(ta.entry * mult);
     const profit = payout - ta.entry;
-
     this.session.balance += payout;
     if (payout > 0) this.session.addTransaction(`Time Attack payout +${U.fmt(payout)}`, payout, 'game_win');
-
-    this.session.user.records.bestTimeAttackScore =
-      Math.max(this.session.user.records.bestTimeAttackScore || 0, ta.score);
-    this.session.stats.bestTAScore =
-      Math.max(this.session.stats.bestTAScore || 0, ta.score);
-
+    this.session.user.records.bestTimeAttackScore = Math.max(this.session.user.records.bestTimeAttackScore || 0, ta.score);
+    this.session.stats.bestTAScore = Math.max(this.session.stats.bestTAScore || 0, ta.score);
     const bestRingIdx = ta.rings.length ? Math.min(...ta.rings) : CONFIG.RINGS.length - 1;
-
-    this._settleGame({
-      mode:'timeattack', bet:ta.entry, payout, multiplier:mult, profit,
-      ringName:`${ta.throws} throws`, ringIndex: bestRingIdx, accuracy:null,
-    });
-
+    this._settleGame({ mode:'timeattack', bet:ta.entry, payout, multiplier:mult, profit, ringName:`${ta.throws} throws`, ringIndex:bestRingIdx, accuracy:null });
     const result = { score:ta.score, throws:ta.throws, entry:ta.entry, payout, profit, mult };
     this.timeAttack = null;
+    this._stopTATimer();
     this.session.save();
     return result;
   }
 
-  /* ── DAILY JACKPOT ──────────────────────────────────────────────────── */
+  async collectTimeAttack(){ return this._settleTimeAttack(); }
+
   async _throwJackpot({ bet }){
     const j = this.session.user.jackpot;
     const isFree = j.lastFree !== U.today();
-
     let cost = 0;
-    if (isFree){
-      j.lastFree = U.today();
-    } else {
+    if (isFree){ j.lastFree = U.today(); }
+    else {
       const v = Economy.validateBet(bet, this.session.balance);
       if (!v.ok) return { error:'Free throw already used today. ' + v.reason };
       cost = v.bet;
@@ -2349,20 +2050,14 @@ class Engine {
       this.session.addTransaction(`Jackpot entry −${U.fmt(cost)}`, -cost, 'withdraw');
     }
     Economy.rakeJackpot(cost || 10);
-
     const jackpotHit = Math.random() < CONFIG.ECON.JACKPOT_CHANCE;
     const outcome = jackpotHit
-      ? { ringIndex:0, radius: U.rand(0, 8), angle: U.rand(0, TAU) }
+      ? { ringIndex:0, radius:U.rand(0,8), angle:U.rand(0,TAU) }
       : this._rollOutcome(null);
-
     const ring = CONFIG.RINGS[outcome.ringIndex];
-
     this.audio.play('throw');
     await this.board.animateThrow(outcome.radius, outcome.angle, 0.38, outcome.ringIndex);
-
-    let payout = 0;
-    let jackpotWon = 0;
-
+    let payout = 0, jackpotWon = 0;
     if (jackpotHit){
       jackpotWon = Economy.winJackpot();
       payout = jackpotWon;
@@ -2371,36 +2066,28 @@ class Engine {
     } else if (ring.mult > 0 && cost > 0){
       payout = Economy.payoutFor(cost, ring.mult * 0.6);
     } else if (ring.mult > 0){
-      payout = 5;   // free-throw consolation
+      payout = 5;
     }
-
     if (payout > 0){
       this.session.balance += payout;
       this.session.addTransaction(`Jackpot ${jackpotHit ? 'JACKPOT' : 'reward'} +${U.fmt(payout)}`, payout, 'game_win');
     }
-
     const profit = payout - cost;
-
     this._countDart(outcome.ringIndex);
     this._consumeSingleUse();
-
     const levelUp = this._settleGame({
-      mode:'jackpot', bet:cost, payout,
-      multiplier: ring.mult, profit,
-      ringName: ring.name, ringIndex: outcome.ringIndex,
-      accuracy:{ ...{bonus:0, grade:'—', dist:null}, landRadius: outcome.radius, landAngle: outcome.angle },
+      mode:'jackpot', bet:cost, payout, multiplier:ring.mult, profit,
+      ringName:ring.name, ringIndex:outcome.ringIndex,
+      accuracy:{ bonus:0, grade:'—', dist:null, landRadius:outcome.radius, landAngle:outcome.angle },
     });
-
     return {
       mode:'jackpot', ring, ringIndex:outcome.ringIndex,
       radius:outcome.radius, angle:outcome.angle,
-      bet:cost, mult:ring.mult, payout, profit,
-      grade:'—', bonus:0,
+      bet:cost, mult:ring.mult, payout, profit, grade:'—', bonus:0,
       jackpotHit, jackpotWon, free:isFree, levelUp,
     };
   }
 
-  /* ── state resets ───────────────────────────────────────────────────── */
   cancelAll(){
     this.challenge = null;
     this.survival = null;
@@ -2410,1223 +2097,844 @@ class Engine {
     this.board.clearLanded();
     this.board.clearGhost();
     this.resetPowerups();
+    this._stopTATimer();
+  }
+
+  /** Current collectable amount (for the Collect button). */
+  collectableAmount(){
+    if (this.challenge) return this.challenge.pot;
+    if (this.survival) return this.survival.pot;
+    if (this.tournament){
+      const mult = Math.min(CONFIG.TOURNAMENT.maxMult, this.tournament.score * CONFIG.TOURNAMENT.payoutFactor);
+      return Math.floor(this.tournament.entry * mult);
+    }
+    if (this.timeAttack){
+      const mult = Math.min(CONFIG.TIMEATTACK.maxMult, this.timeAttack.score * CONFIG.TIMEATTACK.payoutFactor);
+      return Math.floor(this.timeAttack.entry * mult);
+    }
+    return 0;
   }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   17. UI MANAGER
+   17. MODE INFO
    ══════════════════════════════════════════════════════════════════════════ */
 const MODE_INFO = {
-  practice : { label:'🎓 Practice — free throws, no GOLD at risk',
-               desc:'Learn the board. <b>No wager</b>, no payout. Perfect for testing aim and power-ups.' },
-  quick    : { label:'🎲 Quick Throw — one dart, one payout',
-               desc:'Single dart. Bullseye pays <b>10×</b>, Golden Bull <b>50×</b>. Base RTP 93.5 %.' },
-  skill    : { label:'🎯 Skill Shot — lock your aim for a precision bonus',
-               desc:'A crosshair sweeps the board. Lock it with a click (or Space) — a tighter aim adds up to <b>+7 %</b> on winning throws.' },
-  challenge: { label:'🏆 Challenge — 3 darts, one pot',
-               desc:'Pay for <b>3 darts</b> up front. Every hit adds to a pot you collect at the end.' },
-  survival : { label:'🔥 Survival — 3 lives, cash out before you bust',
-               desc:'Each miss costs a life. Build a pot and <b>collect any time</b> — bust and you lose it all.' },
-  tournament:{ label:'🏟️ Tournament — 5 rounds, best score wins',
-               desc:'5 darts, score adds up. Payout = <b>score × 0.20</b> (capped at 25×).' },
-  timeattack:{ label:'⏱️ Time Attack — 20 seconds, maximum darts',
-               desc:'The clock starts on your first throw. Score adds up; payout = <b>score × 0.03</b> (capped at 25×).' },
-  jackpot  : { label:'💰 Daily Jackpot — one free throw every day',
-               desc:'One <b>free</b> throw per day for a 0.5 % shot at the pool. Extra throws cost your wager.' },
+  practice: { label:'🎓 Practice — free throws, no GOLD at risk', desc:'Learn the board. <b>No wager</b>, no payout. Perfect for warming up.' },
+  quick:    { label:'🎲 Quick — one throw, one result',           desc:'Single throw. Win <b>1.5× to 50×</b> your bet based on ring.' },
+  skill:    { label:'🎯 Skill — aim for the bull',                desc:'Click the board to lock your aim, then throw. <b>Accuracy bonus up to +7%</b> on wins.' },
+  challenge:{ label:'🏆 Challenge — 3 darts, growing pot',        desc:'Buy 3 darts up-front. Each hit adds to the pot. <b>Collect anytime</b>.' },
+  survival: { label:'🔥 Survival — 3 lives, streak for pot',      desc:'3 lives. A miss costs one. <b>Cash out</b> before you lose it all.' },
+  tournament:{ label:'🏟️ Tournament — 5 rounds, score to win',   desc:'Five throws. Score = sum of multipliers. <b>Payout up to 25×</b>.' },
+  timeattack:{ label:'⏱️ Time Attack — 20 seconds, as many throws as you can', desc:'Score in 20 seconds. <b>Auto-settles</b> when time runs out.' },
+  jackpot:  { label:'💰 Jackpot — daily free throw + 0.5% chance', desc:'One free throw per day. <b>0.5% chance</b> at the shared jackpot pool.' },
 };
 
+/* ══════════════════════════════════════════════════════════════════════════
+   18. TUTORIAL
+   ══════════════════════════════════════════════════════════════════════════ */
+const TUTORIAL = [
+  { icon:'🎯', title:'Welcome to DARTS', text:'Throw darts at the board. Hit the inner rings for bigger multipliers — the tiny gold centre pays 50× your bet.' },
+  { icon:'💰', title:'Wager & Win',       text:'Every paid throw costs your bet. Ring multipliers start at 1.5× on the outer edge and climb all the way to 50× at the Golden Bull.' },
+  { icon:'⚡', title:'Power-ups',          text:'Activate a power-up before throwing to nudge the odds. Scope and Vision help you hit high-value rings. Freeze stops the Skill-mode aim sweep.' },
+  { icon:'🏆', title:'8 Modes',            text:'Practice for free, Quick for one throw, Skill to aim, Challenge/Survival to build a pot, Tournament/Time Attack for score, Jackpot for the daily free throw.' },
+];
+
+/* ══════════════════════════════════════════════════════════════════════════
+   19. UI MANAGER
+   ══════════════════════════════════════════════════════════════════════════ */
 class UIManager {
-  constructor(session, audio){
+  constructor({ session, engine, board, audio }){
     this.session = session;
+    this.engine = engine;
+    this.board = board;
     this.audio = audio;
-
-    this.board = new BoardRenderer(
-      document.getElementById('dartCanvas'),
-      {
-        skin: () => this.session.user.cosmetics.boardSkin || 0,
-        dartStyle: () => this.session.user.cosmetics.dartStyle || 0,
-      }
-    );
-
-    this.engine = new Engine(session, audio, this.board);
-
-    this.el = this._cacheDom();
-    this._resultTimer = null;
-    this._taTimer = null;
-    this._lastLevel = this.session.level;
-    this._shopTab = 'darts';
-    this._histFilter = 'all';
-    this._lastBalance = this.session.balance;
-
+    this.showGhost = false;
+    this.el = {};
+    this._cacheDom();
     this._bindEvents();
-    this._startTutorialIfNeeded();
     this._refreshAll();
+    this._renderLeaderboardMini();
+    this._updateMilestone();
+    if (!this.session.user.tutorialSeen){
+      this._showTutorial(0);
+    } else {
+      this.el.tutOverlay.classList.remove('on');
+    }
   }
 
-  /* ── DOM cache ──────────────────────────────────────────────────────── */
   _cacheDom(){
-    const g = id => document.getElementById(id);
-    return {
-      balanceChip: g('balanceChip'),
-      balance: g('balanceDisplay'),
-      availBalance: g('availBalance'),
-      maxBetLabel: g('maxBetLabel'),
-      rankBadge: g('rankBadge'),
-      soundToggle: g('soundToggle'),
-      betInput: g('betAmount'),
-      throwBtn: g('throwBtn'),
-      cashoutBtn: g('cashoutBtn'),
-      ghostBtn: g('ghostBtn'),
-      result: g('resultMessage'),
-      games: g('gamesCount'),
-      wins: g('winsCount'),
-      pl: g('sessionPL'),
-      best: g('bestHit'),
-      rate: g('winRate'),
-      xpBar: g('xpBar'),
-      xpDisplay: g('xpDisplay'),
-      xpNextDisplay: g('xpNextDisplay'),
-      levelDisplay: g('levelDisplay'),
-      leaderboard: g('leaderboardMini'),
-      milestone: g('milestoneNote'),
-      boardLabel: g('boardLabel'),
-      modeDesc: g('modeDesc'),
-      mainCard: g('mainCard'),
-      timerBar: g('timerBar'),
-      timerFill: g('timerFill'),
-      pwDesc: g('pwDesc'),
-
-      skillInfo: g('skillInfo'),
-      skillStatus: g('skillStatus'),
-      aimGrade: g('aimGrade'),
-
-      challengeInfo: g('challengeInfo'),
-      challengeDartsLeft: g('challengeDartsLeft'),
-      challengePot: g('challengePot'),
-      challengePips: g('challengePips'),
-
-      survivalInfo: g('survivalInfo'),
-      survivalStreak: g('survivalStreak'),
-      survivalLives: g('survivalLives'),
-      survivalPot: g('survivalPot'),
-
-      tournamentInfo: g('tournamentInfo'),
-      tourneyRound: g('tourneyRound'),
-      tourneyScore: g('tourneyScore'),
-      tourneyPips: g('tourneyPips'),
-
-      timeAttackInfo: g('timeAttackInfo'),
-      taScore: g('taScore'),
-      taThrows: g('taThrows'),
-      taStatus: g('taStatus'),
-
-      practiceInfo: g('practiceInfo'),
-      practiceHits: g('practiceHits'),
-      practiceThrows: g('practiceThrows'),
-
-      modalOverlay: g('modalOverlay'),
-      modalTitle: g('modalTitle'),
-      modalBody: g('modalBody'),
-      modalClose: g('modalClose'),
-
-      tutOverlay: g('tutOverlay'),
-      tutIcon: g('tutIcon'),
-      tutTitle: g('tutTitle'),
-      tutText: g('tutText'),
-      tutDots: g('tutDots'),
-      tutNext: g('tutNext'),
-      tutSkip: g('tutSkip'),
+    const $ = id => document.getElementById(id);
+    this.el = {
+      balanceChip: $('balanceChip'),
+      balanceDisplay: $('balanceDisplay'),
+      rankBadge: $('rankBadge'),
+      soundToggle: $('soundToggle'),
+      modeGrid: $('modeGrid'),
+      modeDesc: $('modeDesc'),
+      betInput: $('betAmount'),
+      maxBetLabel: $('maxBetLabel'),
+      availBalance: $('availBalance'),
+      powerupRow: $('powerupRow'),
+      pwDesc: $('pwDesc'),
+      throwBtn: $('throwBtn'),
+      cashoutBtn: $('cashoutBtn'),
+      ghostBtn: $('ghostBtn'),
+      skillInfo: $('skillInfo'),
+      skillStatus: $('skillStatus'),
+      aimGrade: $('aimGrade'),
+      challengeInfo: $('challengeInfo'),
+      challengeDartsLeft: $('challengeDartsLeft'),
+      challengePot: $('challengePot'),
+      challengePips: $('challengePips'),
+      survivalInfo: $('survivalInfo'),
+      survivalStreak: $('survivalStreak'),
+      survivalLives: $('survivalLives'),
+      survivalPot: $('survivalPot'),
+      tournamentInfo: $('tournamentInfo'),
+      tourneyRound: $('tourneyRound'),
+      tourneyScore: $('tourneyScore'),
+      tourneyPips: $('tourneyPips'),
+      timeAttackInfo: $('timeAttackInfo'),
+      taScore: $('taScore'),
+      taThrows: $('taThrows'),
+      taStatus: $('taStatus'),
+      practiceInfo: $('practiceInfo'),
+      practiceHits: $('practiceHits'),
+      practiceThrows: $('practiceThrows'),
+      resultMessage: $('resultMessage'),
+      xpBar: $('xpBar'),
+      levelDisplay: $('levelDisplay'),
+      xpDisplay: $('xpDisplay'),
+      xpNextDisplay: $('xpNextDisplay'),
+      gamesCount: $('gamesCount'),
+      winsCount: $('winsCount'),
+      sessionPL: $('sessionPL'),
+      bestHit: $('bestHit'),
+      winRate: $('winRate'),
+      leaderboardMini: $('leaderboardMini'),
+      milestoneNote: $('milestoneNote'),
+      boardLabel: $('boardLabel'),
+      timerBar: $('timerBar'),
+      timerFill: $('timerFill'),
+      dartCanvas: $('dartCanvas'),
+      modalOverlay: $('modalOverlay'),
+      modalTitle: $('modalTitle'),
+      modalBody: $('modalBody'),
+      modalClose: $('modalClose'),
+      tutOverlay: $('tutOverlay'),
+      tutIcon: $('tutIcon'),
+      tutTitle: $('tutTitle'),
+      tutText: $('tutText'),
+      tutDots: $('tutDots'),
+      tutSkip: $('tutSkip'),
+      tutNext: $('tutNext'),
     };
   }
 
-  /* ── events ─────────────────────────────────────────────────────────── */
   _bindEvents(){
-    const e = this.el;
-
-    e.throwBtn.addEventListener('click', () => this._handleThrow());
-    e.cashoutBtn.addEventListener('click', () => this._handleCashout());
-    e.ghostBtn.addEventListener('click', () => this._replayGhost());
-
-    e.soundToggle.addEventListener('click', () => {
-      const on = this.audio.toggle();
-      e.soundToggle.innerHTML = on
-        ? '<i class="fas fa-volume-up" aria-hidden="true"></i>'
-        : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
-      e.soundToggle.setAttribute('aria-pressed', String(on));
+    const el = this.el;
+    el.modeGrid.addEventListener('click', e => {
+      const btn = e.target.closest('.mode-btn');
+      if (!btn) return;
+      this._setMode(btn.dataset.mode);
     });
-
-    e.betInput.addEventListener('input', () => this._updateThrowButton());
-    e.betInput.addEventListener('blur', () => this._normalizeBetInput());
-
-    document.querySelectorAll('.preset-sm[data-bet]').forEach(btn => {
+    el.powerupRow.addEventListener('click', e => {
+      const btn = e.target.closest('.powerup-btn');
+      if (!btn) return;
+      const res = this.engine.togglePowerup(btn.dataset.pw);
+      if (!res.ok){ this._flashResult(res.reason || 'Cannot activate.', 'loss'); return; }
+      this.audio.play('click');
+      this._refreshAll();
+    });
+    el.powerupRow.addEventListener('mouseover', e => {
+      const btn = e.target.closest('.powerup-btn');
+      if (!btn) return;
+      const def = CONFIG.POWERUPS[btn.dataset.pw];
+      if (def) el.pwDesc.textContent = def.desc;
+    });
+    el.powerupRow.addEventListener('focusin', e => {
+      const btn = e.target.closest('.powerup-btn');
+      if (!btn) return;
+      const def = CONFIG.POWERUPS[btn.dataset.pw];
+      if (def) el.pwDesc.textContent = def.desc;
+    });
+    el.betInput.addEventListener('input', () => this._refreshBet(false));
+    el.betInput.addEventListener('blur', () => this._refreshBet(true));
+    document.querySelectorAll('.preset-sm').forEach(btn => {
       btn.addEventListener('click', () => {
-        const v = btn.dataset.bet;
-        const cur = parseInt(e.betInput.value, 10) || 10;
-        if (v === 'half')       e.betInput.value = Math.max(1, Math.floor(cur / 2));
-        else if (v === 'double')e.betInput.value = Math.min(CONFIG.ECON.MAX_BET, cur * 2);
-        else if (v === 'max')   e.betInput.value = Math.max(1, Math.min(CONFIG.ECON.MAX_BET, Math.floor(this.session.balance)));
-        else                    e.betInput.value = parseInt(v, 10);
-        this.audio.play('click');
-        this._updateThrowButton();
+        const cur = Math.max(CONFIG.ECON.MIN_BET, Math.floor(Number(el.betInput.value) || 0));
+        const bal = this.session.balance;
+        let next = cur;
+        switch (btn.dataset.bet){
+          case 'half':   next = Math.max(CONFIG.ECON.MIN_BET, Math.floor(cur/2)); break;
+          case 'double': next = Math.min(CONFIG.ECON.MAX_BET, cur*2, Math.max(1,bal)); break;
+          case 'max':    next = Math.min(CONFIG.ECON.MAX_BET, Math.max(CONFIG.ECON.MIN_BET, bal)); break;
+          default:       next = Math.max(CONFIG.ECON.MIN_BET, Math.min(CONFIG.ECON.MAX_BET, Number(btn.dataset.bet) || cur));
+        }
+        el.betInput.value = next;
+        this._refreshBet(true);
       });
     });
-
-    document.querySelectorAll('.mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => this._selectMode(btn.dataset.mode));
+    el.throwBtn.addEventListener('click', () => this._onThrow());
+    el.cashoutBtn.addEventListener('click', () => this._onCashout());
+    el.ghostBtn.addEventListener('click', () => this._toggleGhost());
+    el.dartCanvas.addEventListener('click', e => this._onBoardClick(e));
+    el.soundToggle.addEventListener('click', () => {
+      const on = this.audio.toggle();
+      el.soundToggle.innerHTML = on ? '<i class="fas fa-volume-up" aria-hidden="true"></i>' : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
+      el.soundToggle.setAttribute('aria-pressed', String(on));
     });
-
-    document.querySelectorAll('.powerup-btn').forEach(btn => {
-      const key = btn.dataset.pw;
-      const def = CONFIG.POWERUPS[key];
-      btn.title = `${def.name} — ${def.cost} GOLD\n${def.desc}`;
-      btn.addEventListener('click', () => this._togglePowerup(key));
-      const showDesc = () => { e.pwDesc.textContent = `${def.icon} ${def.name} (${def.cost}g) — ${def.desc}`; };
-      btn.addEventListener('mouseenter', showDesc);
-      btn.addEventListener('focus', showDesc);
-    });
-
-    /* Board click → lock aim in Skill mode. */
-    document.getElementById('dartCanvas').addEventListener('click', () => {
-      if (this.engine.mode === 'skill' && this.board.aim.active && !this.engine.busy){
-        this._lockAim();
-      }
-    });
-
-    document.addEventListener('keydown', ev => {
-      if (ev.target.closest('input, textarea')) return;
-      if (ev.key === 'Escape'){
-        if (this.el.modalOverlay.classList.contains('on')) this._closeModal();
-        return;
-      }
-      if (ev.code === 'Space'){
-        ev.preventDefault();
-        if (this.el.modalOverlay.classList.contains('on')) return;
-        if (this.engine.mode === 'skill' && this.board.aim.active && !this.engine.busy){
-          this._lockAim();
-        } else if (!this.engine.busy){
-          this._handleThrow();
-        }
-      }
-    });
-
-    /* Modal */
-    e.modalClose.addEventListener('click', () => this._closeModal());
-    e.modalOverlay.addEventListener('click', ev => {
-      if (ev.target === e.modalOverlay) this._closeModal();
+    el.modalClose.addEventListener('click', () => this._closeModal());
+    el.modalOverlay.addEventListener('click', e => {
+      if (e.target === el.modalOverlay) this._closeModal();
     });
     document.querySelectorAll('.nav-btn[data-modal]').forEach(btn => {
       btn.addEventListener('click', () => this._openModal(btn.dataset.modal));
     });
-    document.getElementById('helpBtn').addEventListener('click', () => this._startTutorial(true));
-
-    /* Tutorial */
-    e.tutNext.addEventListener('click', () => this._tutNextStep());
-    e.tutSkip.addEventListener('click', () => this._endTutorial());
-
-    /* Persist on leave */
-    window.addEventListener('beforeunload', () => { this.session.save(); });
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) this.session.save();
+    document.getElementById('helpBtn').addEventListener('click', () => this._showTutorial(0));
+    el.tutSkip.addEventListener('click', () => this._closeTutorial());
+    el.tutNext.addEventListener('click', () => this._tutorialNext());
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape'){
+        if (el.tutOverlay.classList.contains('on')) this._closeTutorial();
+        else if (el.modalOverlay.classList.contains('on')) this._closeModal();
+      }
+      if (e.key === ' ' && !el.modalOverlay.classList.contains('on') && !el.tutOverlay.classList.contains('on')){
+        const tag = document.activeElement && document.activeElement.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        e.preventDefault();
+        this._onThrow();
+      }
     });
-
-    /* Ambient particles */
-    Effects.startBackground(document.getElementById('particleCanvas'));
+    window.addEventListener('beforeunload', e => {
+      if (this.engine.isSessionActive()){
+        e.preventDefault();
+        e.returnValue = '';
+      }
+    });
   }
 
-  /* ── tutorial ───────────────────────────────────────────────────────── */
-  _startTutorialIfNeeded(){
-    if (!this.session.user.tutorialSeen) this._startTutorial(false);
-  }
-
-  _startTutorial(force){
-    this._tutStep = 0;
-    this._tutSteps = [
-      { icon:'🎯', title:'Welcome to DARTS',
-        text:'The board has six scoring rings. From the centre out: <b>50×</b> Golden Bull, <b>10×</b> Bullseye, <b>5×</b> Double, <b>3×</b> Triple, <b>2×</b> Inner Single, <b>1.5×</b> Outer Single. Outside the last ring is a miss.' },
-      { icon:'🎲', title:'Pick a mode',
-        text:'Eight modes are available. Quick is one dart, one payout. Challenge, Survival, Tournament and Time Attack are multi-throw runs. Practice costs nothing. Jackpot gives one free throw per day.' },
-      { icon:'🎯', title:'Skill mode aiming',
-        text:'In Skill mode a crosshair sweeps the board. Click the board or press Space to lock it. The closer your dart lands to the locked aim, the bigger the precision bonus — up to <b>+7 %</b>.' },
-      { icon:'⚡', title:'Power-ups',
-        text:'Scope, Vision, Stabilizer and Lucky are <b>single-use</b> — they apply to your very next throw only. Freeze stops the sweeping crosshair for 8 seconds. Each costs GOLD, so use them deliberately.' },
-      { icon:'💰', title:'GOLD & progression',
-        text:'Every throw adds XP. Level up for rank progress, unlock cosmetics in the Shop, and complete daily Missions for bonus GOLD. Your personal bests and ghost replays are saved locally on this device.' },
-    ];
-    this.el.tutDots.innerHTML = this._tutSteps
-      .map((_,i) => `<span class="tut-dot${i === 0 ? ' on' : ''}"></span>`).join('');
-    this._renderTutStep();
-    this.el.tutOverlay.classList.add('on');
-    this.el.tutNext.focus();
-  }
-
-  _renderTutStep(){
-    const s = this._tutSteps[this._tutStep];
-    this.el.tutIcon.textContent = s.icon;
-    this.el.tutTitle.textContent = s.title;
-    this.el.tutText.innerHTML = s.text;
-    this.el.tutDots.querySelectorAll('.tut-dot').forEach((d,i) =>
-      d.classList.toggle('on', i === this._tutStep));
-    this.el.tutNext.textContent = this._tutStep === this._tutSteps.length - 1 ? 'Start playing' : 'Next';
-  }
-
-  _tutNextStep(){
-    if (this._tutStep >= this._tutSteps.length - 1){ this._endTutorial(); return; }
-    this._tutStep++;
-    this._renderTutStep();
-  }
-
-  _endTutorial(){
-    this.el.tutOverlay.classList.remove('on');
-    this.session.user.tutorialSeen = true;
-    this.session.save();
-  }
-
-  /* ── mode selection ─────────────────────────────────────────────────── */
-  _selectMode(mode){
-    if (this.engine.busy) return;
+  /* ── mode switching ─────────────────────────────────────────────────── */
+  _setMode(mode){
     if (this.engine.isSessionActive()){
-      this._showResult({
-        main:'⚠️ Finish your current run first',
-        sub:'Collect or complete the active mode before switching.',
-      }, 'loss');
-      return;
+      if (!confirm('You have a game in progress. Finish it or collect before switching modes.')) return;
+      this.engine.cancelAll();
     }
-
     this.engine.mode = mode;
-    document.querySelectorAll('.mode-btn').forEach(b => {
-      const on = b.dataset.mode === mode;
-      b.classList.toggle('active', on);
-      b.setAttribute('aria-pressed', String(on));
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      const on = btn.dataset.mode === mode;
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
     });
-
-    this.board.clearLanded();
+    const info = MODE_INFO[mode];
+    this.el.modeDesc.innerHTML = info ? `${info.label}<br>${info.desc}` : '';
+    this.el.skillInfo.classList.toggle('on', mode === 'skill');
     this.board.setAimActive(mode === 'skill');
-    document.getElementById('dartCanvas').classList.toggle('aiming', mode === 'skill');
-
-    this.engine.practice = null;
-    this.board.clearGhost();
-
-    const info = MODE_INFO[mode] || { label:'', desc:'' };
-    this.el.boardLabel.textContent = info.label;
-    this.el.modeDesc.innerHTML = info.desc;
-
-    this._refreshModePanels();
-    this._updateThrowButton();
-    this._showResult({ main:'Mode selected. Good luck!' }, '');
+    this.el.dartCanvas.classList.toggle('aiming', mode === 'skill');
+    this.el.boardLabel.textContent = info ? info.label : '';
+    this._refreshAll();
+    this._updateGhostBtn();
     this.audio.play('click');
   }
 
-  _refreshModePanels(){
-    const m = this.engine.mode;
-    const setOn = (el, on) => { el.classList.toggle('on', on); el.style.display = on ? 'block' : 'none'; };
-
-    setOn(this.el.skillInfo,      m === 'skill');
-    setOn(this.el.challengeInfo,  m === 'challenge');
-    setOn(this.el.survivalInfo,   m === 'survival');
-    setOn(this.el.tournamentInfo, m === 'tournament');
-    setOn(this.el.timeAttackInfo, m === 'timeattack');
-    setOn(this.el.practiceInfo,   m === 'practice');
-
-    this.el.cashoutBtn.style.display =
-      (this.engine.challenge || this.engine.survival) ? 'inline-flex' : 'none';
-    this.el.ghostBtn.style.display =
-      (m !== 'practice' && Ghosts.get(this.session.user, m)) ? 'inline-flex' : 'none';
-
-    this._refreshInfoValues();
+  /* ── bet ────────────────────────────────────────────────────────────── */
+  _refreshBet(commit){
+    const el = this.el;
+    const bal = this.session.balance;
+    let bet = Math.floor(Number(el.betInput.value) || 0);
+    if (!isFinite(bet) || bet < CONFIG.ECON.MIN_BET) bet = CONFIG.ECON.MIN_BET;
+    if (bet > CONFIG.ECON.MAX_BET) bet = CONFIG.ECON.MAX_BET;
+    if (bet > bal) bet = Math.max(CONFIG.ECON.MIN_BET, bal);
+    if (commit){
+      el.betInput.value = bet;
+      el.betInput.classList.remove('invalid');
+    } else {
+      el.betInput.classList.toggle('invalid', bet > bal);
+    }
+    el.maxBetLabel.textContent = U.fmt(Math.min(CONFIG.ECON.MAX_BET, bal));
+    el.availBalance.textContent = U.fmt(bal);
   }
 
-  _refreshInfoValues(){
-    const eng = this.engine;
-
-    /* Challenge pips */
-    if (eng.challenge){
-      this.el.challengeDartsLeft.textContent = eng.challenge.dartsLeft;
-      this.el.challengePot.textContent = U.fmt(eng.challenge.pot);
-      this.el.challengePips.innerHTML = Array.from({ length: CONFIG.CHALLENGE.darts }, (_, i) =>
-        `<span class="pip${i < CONFIG.CHALLENGE.darts - eng.challenge.dartsLeft ? ' on' : ''}"></span>`).join('');
-    } else {
-      this.el.challengeDartsLeft.textContent = CONFIG.CHALLENGE.darts;
-      this.el.challengePot.textContent = '0';
-      this.el.challengePips.innerHTML = Array.from({ length: CONFIG.CHALLENGE.darts }, () =>
-        '<span class="pip"></span>').join('');
-    }
-
-    /* Survival */
-    if (eng.survival){
-      this.el.survivalStreak.textContent = eng.survival.streak;
-      this.el.survivalPot.textContent = U.fmt(eng.survival.pot);
-      this.el.survivalLives.textContent =
-        '❤️'.repeat(Math.max(0, eng.survival.lives)) +
-        '🖤'.repeat(Math.max(0, CONFIG.SURVIVAL.lives - eng.survival.lives));
-    } else {
-      this.el.survivalStreak.textContent = '0';
-      this.el.survivalPot.textContent = '0';
-      this.el.survivalLives.textContent = '❤️'.repeat(CONFIG.SURVIVAL.lives);
-    }
-
-    /* Tournament pips */
-    if (eng.tournament){
-      this.el.tourneyRound.textContent = Math.min(eng.tournament.round + 1, eng.tournament.totalRounds);
-      this.el.tourneyScore.textContent = eng.tournament.score.toFixed(1);
-      this.el.tourneyPips.innerHTML = Array.from({ length: eng.tournament.totalRounds }, (_, i) =>
-        `<span class="pip${i < eng.tournament.round ? ' on' : ''}"></span>`).join('');
-    } else {
-      this.el.tourneyRound.textContent = '1';
-      this.el.tourneyScore.textContent = '0';
-      this.el.tourneyPips.innerHTML = Array.from({ length: CONFIG.TOURNAMENT.rounds }, () =>
-        '<span class="pip"></span>').join('');
-    }
-
-    /* Time attack */
-    if (eng.timeAttack){
-      this.el.taScore.textContent = eng.timeAttack.score.toFixed(1);
-      this.el.taThrows.textContent = eng.timeAttack.throws;
-      const left = Math.max(0, eng.timeAttack.endsAt - U.now());
-      this.el.taStatus.textContent = left > 0
-        ? `${(left/1000).toFixed(1)}s left`
-        : 'Time up — settling…';
-    } else {
-      this.el.taScore.textContent = '0';
-      this.el.taThrows.textContent = '0';
-      this.el.taStatus.textContent = 'Throw to start the clock';
-    }
-
-    /* Practice */
-    if (eng.practice){
-      this.el.practiceHits.textContent = eng.practice.hits;
-      this.el.practiceThrows.textContent = eng.practice.throws;
-    } else {
-      this.el.practiceHits.textContent = '0';
-      this.el.practiceThrows.textContent = '0';
-    }
-  }
-
-  /* ── power-ups ──────────────────────────────────────────────────────── */
-  _togglePowerup(key){
-    const res = this.engine.togglePowerup(key);
-    if (!res.ok){
-      if (res.reason) this._showResult({ main:'⚠️ ' + res.reason }, 'loss');
-      this.audio.play('lose');
-      return;
-    }
-    const btn = document.getElementById(key + 'Pw');
-    if (btn) btn.classList.toggle('active', this.engine.powerups[key]);
-    this.audio.play('click');
-    this._refreshBalance(true);
-
-    const def = CONFIG.POWERUPS[key];
-    if (this.engine.powerups[key]){
-      this._showResult({
-        main:`${def.icon} ${def.name} armed`,
-        sub: def.kind === 'single' ? 'Applies to your next throw only.' : `Active for ${def.duration}s.`,
-      }, '');
-    } else {
-      this._showResult({ main:`${def.icon} ${def.name} cancelled`, sub:'No refund — the effect was discarded.' }, 'loss');
-    }
-  }
-
-  _refreshPowerupButtons(){
-    document.querySelectorAll('.powerup-btn').forEach(btn => {
-      const key = btn.dataset.pw;
-      btn.classList.toggle('active', !!this.engine.powerups[key]);
-      const def = CONFIG.POWERUPS[key];
-      btn.disabled = this.engine.isSessionActive() || this.session.balance < def.cost;
-    });
-  }
-
-  /* ── aiming ─────────────────────────────────────────────────────────── */
-  _lockAim(){
-    const { x, y } = this.board.aim;
-    const cx = CONFIG.BOARD.SIZE/2, cy = CONFIG.BOARD.SIZE/2;
-    const aimR = Math.hypot(x - cx, y - cy);
-
-    this.board.setAimActive(false);
-    document.getElementById('dartCanvas').classList.remove('aiming');
-
-    const grade = aimR < 14 ? 'Perfect' : aimR < 30 ? 'Great' : aimR < 70 ? 'Good' : 'Poor';
-    this.el.aimGrade.textContent = grade;
-    this.el.skillStatus.textContent = `Aim locked at ${Math.round(aimR)} px from centre · ${grade}`;
-
-    this._handleThrow(x, y);
-  }
-
-  /* ── throw dispatch ─────────────────────────────────────────────────── */
-  async _handleThrow(aimX, aimY){
+  /* ── throw ──────────────────────────────────────────────────────────── */
+  async _onThrow(){
     if (this.engine.busy) return;
-    this._updateThrowButton(true);
-
-    try{
-      const betRaw = parseInt(this.el.betInput.value, 10) || 10;
-
-      if (this.engine.mode === 'timeattack' && this.engine.timeAttack){
-        if (U.now() >= this.engine.timeAttack.endsAt){
-          this._settleAndReportTimeAttack();
-          return;
-        }
-        if (U.now() - this.engine.timeAttack.lastThrow < CONFIG.TIMEATTACK.cooldownMs) return;
+    const el = this.el;
+    el.throwBtn.disabled = true;
+    try {
+      const bet = Math.floor(Number(el.betInput.value) || 0);
+      let aimX = null, aimY = null;
+      if (this.engine.mode === 'skill'){
+        if (!this.board.aim.active) this.board.setAimActive(true);
+        const locked = this.board.lockAim();
+        if (locked){ aimX = locked.x; aimY = locked.y; }
+        else { aimX = this.board.aim.x; aimY = this.board.aim.y; }
       }
-
-      const res = await this.engine.throwDart({ bet: betRaw, aimX, aimY });
-      if (!res) return;
-      if (res.error){ this._showResult({ main:'⚠️ ' + res.error }, 'loss'); return; }
-
-      this._onThrowResult(res);
+      const result = await this.engine.throwDart({ bet, aimX, aimY });
+      if (!result) return;
+      if (result.error){
+        this._flashResult(result.error, 'loss');
+        this.audio.play('lose');
+        return;
+      }
+      this._showResult(result);
+      if (this.engine.mode === 'skill'){
+        this.board.unlockAim();
+        this.el.skillStatus.textContent = 'Click the board to lock your aim';
+        this.el.aimGrade.textContent = '';
+      }
     } finally {
-      this._updateThrowButton();
+      el.throwBtn.disabled = false;
+      this._refreshAll();
     }
   }
 
-  _onThrowResult(res){
-    const { mode, ring, mult, payout, profit, grade, bonus, bet } = res;
-
-    /* ── Practice ── */
-    if (mode === 'practice'){
-      this.audio.play(ring.mult > 0 ? 'hit' : 'lose');
-      this._showResult({
-        main: ring.mult > 0 ? `🎓 Practice hit — ${ring.name}` : '🎓 Practice miss',
-        sub:  ring.mult > 0 ? `${ring.mult}× · no payout in practice` : 'No GOLD at risk in practice.',
-      }, ring.mult === 0 ? 'loss' : 'win');
+  async _onCashout(){
+    if (this.engine.busy) return;
+    this.el.cashoutBtn.disabled = true;
+    try {
+      let fin = null;
+      if (this.engine.challenge) fin = await this.engine.collectChallenge();
+      else if (this.engine.survival) fin = await this.engine.collectSurvival();
+      else if (this.engine.tournament) fin = await this.engine.collectTournament();
+      else if (this.engine.timeAttack) fin = await this.engine.collectTimeAttack();
+      if (!fin) return;
+      this.audio.play('cash');
+      const profit = fin.profit != null ? fin.profit : (fin.pot - (fin.bet || 0));
+      const cls = profit >= 0 ? 'win' : 'loss';
+      this._flashResult(
+        profit >= 0
+          ? `💰 Collected ${U.fmt(fin.pot != null ? fin.pot : fin.payout)} GOLD (${U.signed(profit)})`
+          : `Collected ${U.fmt(fin.pot || fin.payout || 0)} GOLD (${U.signed(profit)})`,
+        cls
+      );
+      if (profit > 0){ Effects.floatText(`+${U.fmt(profit)}`, '50%', '40%'); Effects.confetti('normal'); }
+    } finally {
+      this.el.cashoutBtn.disabled = false;
       this._refreshAll();
-      return;
+      this._checkAchievements();
     }
+  }
 
-    /* ── Jackpot ── */
-    if (res.jackpotHit){
-      this.audio.play('golden');
-      Effects.confetti('golden');
-      Effects.shake(this.el.mainCard);
-      Effects.floatText('💰 JACKPOT!', '50%', '30%');
-      this._showResult({
-        main:'💰 JACKPOT!',
-        sub:`+${U.fmt(res.jackpotWon)} GOLD added to your balance`,
-      }, 'jackpot');
+  _onBoardClick(e){
+    if (this.engine.mode !== 'skill') return;
+    if (!this.board.aim.active) return;
+    const rect = this.el.dartCanvas.getBoundingClientRect();
+    const scale = CONFIG.BOARD.SIZE / rect.width;
+    const x = (e.clientX - rect.left) * scale;
+    const y = (e.clientY - rect.top) * scale;
+    this.board.aim.x = x;
+    this.board.aim.y = y;
+    const locked = this.board.lockAim();
+    if (locked){
+      this.el.skillStatus.textContent = '🔒 Aim locked — throw when ready!';
+      const r = Math.hypot(x - CONFIG.BOARD.SIZE/2, y - CONFIG.BOARD.SIZE/2);
+      const idx = CONFIG.RINGS.findIndex(rr => r <= rr.radius);
+      const ring = CONFIG.RINGS[idx < 0 ? 6 : idx];
+      this.el.aimGrade.textContent = ring.mult > 0 ? `Targeting: ${ring.name} (${ring.mult}×)` : 'Targeting: MISS';
+      this.audio.play('click');
     }
-    /* ── Survival miss / death ── */
-    else if (mode === 'survival'){
-      if (res.dead){
-        this.audio.play('lose');
-        this._showResult({
-          main:'💀 Survival over — you busted',
-          sub:`Lost the pot · wager ${U.fmt(res.bet)} GOLD · streak was ${res.survival ? res.survival.streak : 0}`,
-        }, 'loss');
-        this.engine.survival = null;
-      } else if (ring.mult === 0){
-        this.audio.play('lose');
-        this._showResult({
-          main:`💔 Miss — ${res.survival.lives} ${res.survival.lives === 1 ? 'life' : 'lives'} left`,
-          sub:'Your streak reset to 0.',
-        }, 'loss');
-      } else {
-        this.audio.play('win');
-        this._showResult({
-          main:`🔥 ${ring.name} — pot ${U.fmt(res.survival.pot)} GOLD`,
-          sub:`Streak ${res.survival.streak} · collect any time`,
-        }, 'win');
-      }
-    }
-    /* ── Challenge ── */
-    else if (mode === 'challenge' && !res.finished){
-      this.audio.play(ring.mult > 0 ? 'win' : 'lose');
-      this._showResult({
-        main: ring.mult > 0
-          ? `🏆 ${ring.name} +${U.fmt(payout)} to the pot`
-          : `💔 Miss — ${res.challenge.dartsLeft} dart${res.challenge.dartsLeft === 1 ? '' : 's'} left`,
-        sub:`Pot ${U.fmt(res.challenge.pot)} GOLD`,
-      }, ring.mult > 0 ? 'win' : 'loss');
-    }
-    /* ── Tournament / Time Attack in progress ── */
-    else if (mode === 'tournament' && !res.finished){
-      this.audio.play(ring.mult > 0 ? 'hit' : 'lose');
-      this._showResult({
-        main:`🏟️ Round ${res.tournament.round}/5 — ${ring.name} (${ring.mult}×)`,
-        sub:`Running score ${res.tournament.score.toFixed(1)}`,
-      }, ring.mult > 0 ? 'win' : 'loss');
-    }
-    else if (mode === 'timeattack' && !res.finished){
-      this.audio.play(ring.mult > 0 ? 'hit' : 'lose');
-      this._showResult({
-        main:`⏱️ ${ring.name} (${ring.mult}×)`,
-        sub:`Score ${res.timeAttack.score.toFixed(1)} · ${res.timeAttack.throws} throws`,
-      }, ring.mult > 0 ? 'win' : 'loss');
-    }
-    /* ── Single-throw modes (Quick / Skill / Jackpot paid) ── */
-    else {
-      const breakdownSub = this._breakdownSub(bet, mult, payout, profit, grade, bonus);
-      if (mult >= 50){
+  }
+
+  _toggleGhost(){
+    this.showGhost = !this.showGhost;
+    this.el.ghostBtn.classList.toggle('active', this.showGhost);
+    if (this.showGhost) this._refreshGhost();
+    else this.board.clearGhost();
+  }
+
+  _updateGhostBtn(){
+    const g = Ghosts.get(this.session.user, this.engine.mode);
+    this.el.ghostBtn.style.display = g ? '' : 'none';
+    if (!g) this.board.clearGhost();
+    else if (this.showGhost) this._refreshGhost();
+  }
+
+  _refreshGhost(){
+    if (!this.showGhost) { this.board.clearGhost(); return; }
+    const g = Ghosts.get(this.session.user, this.engine.mode);
+    if (g) this.board.showGhost({ radius:g.radius, angle:g.angle });
+    else this.board.clearGhost();
+  }
+
+  /* ── result rendering ──────────────────────────────────────────────── */
+  _showResult(result){
+    const el = this.el;
+    el.resultMessage.className = 'result-panel';
+    const ring = result.ring;
+    let main = '', sub = '';
+
+    if (result.mode === 'practice'){
+      main = ring.mult > 0 ? `🎯 ${U.esc(ring.name)} — ${ring.mult}×` : '💨 Missed the board';
+      sub = `Practice · ${result.practice.hits}/${result.practice.throws} hits`;
+      this.audio.play(ring.mult > 0 ? (ring.id === 'golden' ? 'golden' : ring.id === 'bull' ? 'bullseye' : 'hit') : 'land');
+    } else if (result.mode === 'jackpot'){
+      if (result.jackpotHit){
+        el.resultMessage.classList.add('jackpot');
+        main = `🎉 JACKPOT! +${U.fmt(result.jackpotWon)} GOLD`;
+        sub = 'You won the daily jackpot pool!';
         this.audio.play('golden');
         Effects.confetti('golden');
-        Effects.shake(this.el.mainCard);
-        Effects.floatText('🌟 GOLDEN BULL!', '50%', '32%');
-        this._showResult({ main:`🌟 GOLDEN BULLSEYE — ${mult.toFixed(1)}×`, sub:breakdownSub }, 'jackpot');
-      } else if (mult >= 10){
-        this.audio.play('bullseye');
-        Effects.confetti('high');
-        Effects.floatText('🎯 BULLSEYE!', '50%', '32%');
-        this._showResult({ main:`🎯 BULLSEYE — ${mult.toFixed(1)}×`, sub:breakdownSub }, 'win');
-      } else if (mult > 0){
-        this.audio.play('win');
-        if (mult >= 5) Effects.confetti('low');
-        this._showResult({ main:`🎯 ${ring.name} — ${mult.toFixed(2)}×`, sub:breakdownSub }, 'win');
+        Effects.floatText(`+${U.fmt(result.payout)}`, '50%', '40%');
       } else {
-        this.audio.play('lose');
-        this._showResult({
-          main:`💔 ${ring.name}`,
-          sub:`Wager ${U.fmt(bet)} · payout 0 · net <span class="down">−${U.fmt(bet)}</span>`,
-        }, 'loss');
+        main = ring.mult > 0 ? `🎯 ${U.esc(ring.name)} — ${ring.mult}×` : '💨 Missed';
+        sub = `Payout: ${U.fmt(result.payout)} GOLD`;
+        this.audio.play(ring.mult > 0 ? 'win' : 'lose');
       }
-    }
-
-    /* Finished multi-throw runs */
-    if (mode === 'challenge' && res.finished) this._onChallengeFinished(res.finalize);
-    if (mode === 'tournament' && res.finished) this._onTournamentFinished(res.finalize);
-    if (mode === 'timeattack' && res.finished) this._onTimeAttackFinished(res.finalize);
-
-    this._checkAchievements();
-    this._refreshAll();
-    this._refreshGhost();
-  }
-
-  _breakdownSub(bet, mult, payout, profit, grade, bonus){
-    const parts = [];
-    parts.push(`Wager <b>${U.fmt(bet)}</b>`);
-    parts.push(`Mult <b>${mult.toFixed(2)}×</b>`);
-    parts.push(`Payout <b>${U.fmt(payout)}</b>`);
-    parts.push(`Net <span class="${profit >= 0 ? 'up' : 'down'}">${U.signed(profit)}</span>`);
-    if (grade && grade !== '—'){
-      parts.push(`${grade} aim${bonus ? ` (+${(bonus*100).toFixed(0)}%)` : ''}`);
-    }
-    return parts.join(' · ');
-  }
-
-  _onChallengeFinished(fin){
-    if (!fin) return;
-    this.audio.play(fin.profit > 0 ? 'cash' : 'lose');
-    if (fin.profit > 0) Effects.confetti('normal');
-    this._showResult({
-      main:'🏆 Challenge complete',
-      sub:`Pot <b>${U.fmt(fin.pot)}</b> · wager ${U.fmt(fin.spent)} · net <span class="${fin.profit >= 0 ? 'up' : 'down'}">${U.signed(fin.profit)}</span>`,
-    }, fin.profit > 0 ? 'win' : 'loss');
-    this.engine.challenge = null;
-    this._refreshModePanels();
-  }
-
-  _onTournamentFinished(fin){
-    if (!fin) return;
-    this.audio.play(fin.profit > 0 ? 'cash' : 'lose');
-    if (fin.profit > 0) Effects.confetti('normal');
-    this._showResult({
-      main:'🏟️ Tournament complete',
-      sub:`Score ${fin.score.toFixed(1)} · ${fin.mult.toFixed(2)}× · payout ${U.fmt(fin.payout)} · net <span class="${fin.profit >= 0 ? 'up' : 'down'}">${U.signed(fin.profit)}</span>`,
-    }, fin.profit > 0 ? 'win' : 'loss');
-    this.engine.tournament = null;
-    this._refreshModePanels();
-  }
-
-  _onTimeAttackFinished(fin){
-    if (!fin) return;
-    this.audio.play(fin.profit > 0 ? 'cash' : 'lose');
-    if (fin.profit > 0) Effects.confetti('normal');
-    this._showResult({
-      main:'⏱️ Time Attack over',
-      sub:`${fin.throws} throws · score ${fin.score.toFixed(1)} · ${fin.mult.toFixed(2)}× · payout ${U.fmt(fin.payout)} · net <span class="${fin.profit >= 0 ? 'up' : 'down'}">${U.signed(fin.profit)}</span>`,
-    }, fin.profit > 0 ? 'win' : 'loss');
-    this.engine.timeAttack = null;
-    this.el.timerBar.classList.remove('on');
-    this._stopTimeAttackTimer();
-    this._refreshModePanels();
-  }
-
-  _settleAndReportTimeAttack(){
-    const fin = this.engine._settleTimeAttack();
-    this._onTimeAttackFinished(fin);
-    this._checkAchievements();
-    this._refreshAll();
-    this._updateThrowButton();
-  }
-
-  /* ── time attack timer ──────────────────────────────────────────────── */
-  _startTimeAttackTimer(){
-    this._stopTimeAttackTimer();
-    this.el.timerBar.classList.add('on');
-    const tick = () => {
-      const ta = this.engine.timeAttack;
-      if (!ta){
-        this._stopTimeAttackTimer();
-        this.el.timerBar.classList.remove('on');
-        return;
+    } else if (result.mode === 'challenge' || result.mode === 'survival' || result.mode === 'tournament' || result.mode === 'timeattack'){
+      if (result.finalize){
+        main = this._finalizeText(result.finalize, result.mode);
+        this.audio.play(result.finalize.profit > 0 ? 'win' : 'lose');
+      } else {
+        main = ring ? (ring.mult > 0 ? `🎯 ${U.esc(ring.name)} — ${ring.mult}×` : '💨 Miss') : 'Throw recorded';
+        const extra = result.mode === 'challenge' ? `Pot: ${U.fmt(result.challenge.pot)} GOLD`
+                    : result.mode === 'survival' ? `Streak: ${result.survival.streak} · Pot: ${U.fmt(result.survival.pot)} GOLD`
+                    : result.mode === 'tournament' ? `Round ${result.tournament.round}/${result.tournament.totalRounds} · Score ${result.tournament.score.toFixed(1)}`
+                    : `Score ${result.timeAttack ? result.timeAttack.score.toFixed(1) : '—'}`;
+        sub = extra;
+        this.audio.play(ring && ring.mult > 0 ? (ring.id === 'golden' ? 'golden' : ring.id === 'bull' ? 'bullseye' : 'hit') : 'land');
       }
-      const total = CONFIG.TIMEATTACK.seconds * 1000;
-      const left = Math.max(0, ta.endsAt - U.now());
-      const frac = left / total;
-      this.el.timerFill.style.width = (frac * 100).toFixed(1) + '%';
-      this.el.timerBar.classList.toggle('low', frac < 0.3);
-      this._refreshInfoValues();
-
-      if (left <= 0){
-        this._stopTimeAttackTimer();
-        if (!this.engine.busy && this.engine.timeAttack) this._settleAndReportTimeAttack();
-        return;
-      }
-      this._taTimer = requestAnimationFrame(tick);
-    };
-    this._taTimer = requestAnimationFrame(tick);
-  }
-
-  _stopTimeAttackTimer(){
-    if (this._taTimer){ cancelAnimationFrame(this._taTimer); this._taTimer = null; }
-  }
-
-  /* ── cash out ───────────────────────────────────────────────────────── */
-  async _handleCashout(){
-    if (this.engine.busy) return;
-    this.engine.busy = true;
-    this._updateThrowButton(true);
-    try{
-      if (this.engine.challenge){
-        const r = await this.engine.collectChallenge();
-        if (r){
-          this.audio.play('cash');
-          if (r.profit > 0) Effects.confetti('normal');
-          this._showResult({
-            main:'💰 Challenge collected',
-            sub:`Pot <b>${U.fmt(r.pot)}</b> · net <span class="${r.profit >= 0 ? 'up' : 'down'}">${U.signed(r.profit)}</span>`,
-          }, r.profit > 0 ? 'win' : 'loss');
-        }
-      } else if (this.engine.survival){
-        const r = await this.engine.collectSurvival();
-        if (r){
-          this.audio.play('cash');
-          Effects.confetti('normal');
-          this._showResult({
-            main:'💰 Survival collected',
-            sub:`Pot <b>${U.fmt(r.pot)}</b> · ${r.streak}-hit streak · net <span class="${r.profit >= 0 ? 'up' : 'down'}">${U.signed(r.profit)}</span>`,
-          }, 'win');
-        } else {
-          this._showResult({ main:'Nothing to collect yet', sub:'Land a hit to start building the pot.' }, 'loss');
-        }
-      }
-      this._checkAchievements();
-    } finally {
-      this.engine.busy = false;
-      this._refreshAll();
-      this._updateThrowButton();
-    }
-  }
-
-  /* ── ghost replay ───────────────────────────────────────────────────── */
-  _refreshGhost(){
-    const g = Ghosts.get(this.session.user, this.engine.mode);
-    if (g && g.multiplier > 0){
-      this.board.showGhost({ radius: g.radius || 90, angle: g.angle || 0 });
-      this.el.ghostBtn.style.display = 'inline-flex';
     } else {
-      this.board.clearGhost();
-      this.el.ghostBtn.style.display = 'none';
+      const profit = result.profit;
+      const cls = profit > 0 ? 'win' : profit < 0 ? 'loss' : '';
+      if (cls) el.resultMessage.classList.add(cls);
+      if (ring.mult === 0){
+        main = '💨 Miss — no payout';
+      } else {
+        main = `${ring.id === 'golden' ? '🌟' : ring.id === 'bull' ? '🎯' : '🎯'} ${U.esc(ring.name)} — ${result.mult.toFixed(2)}×`;
+        if (result.bonus > 0) sub += `<span class="up">+${(result.bonus*100).toFixed(0)}% accuracy</span> · `;
+        sub += `Payout ${U.fmt(result.payout)} GOLD · ${profit >= 0 ? `<span class="up">${U.signed(profit)}</span>` : `<span class="down">${U.signed(profit)}</span>`}`;
+      }
+      this.audio.play(ring.mult > 0 ? (ring.id === 'golden' ? 'golden' : ring.id === 'bull' ? 'bullseye' : 'hit') : 'land');
+      if (profit > 0){
+        Effects.floatText(`+${U.fmt(result.payout)}`, '50%', '36%');
+        if (ring.id === 'golden') Effects.confetti('golden');
+        else if (ring.id === 'bull' || ring.mult >= 5) Effects.confetti('normal');
+      }
+      if (ring.id === 'golden') Effects.shake(document.body);
+    }
+    el.resultMessage.innerHTML = `<span class="res-main">${main}</span>` + (sub ? `<span class="res-sub">${sub}</span>` : '');
+    if (result.levelUp){
+      this.audio.play('levelup');
+      Effects.levelUp(result.levelUp);
+    }
+    this._checkAchievements();
+    if (result.radius != null && result.angle != null){
+      // ghost marker refresh for next throw
+      this._updateGhostBtn();
     }
   }
 
-  async _replayGhost(){
-    const g = Ghosts.get(this.session.user, this.engine.mode);
-    if (!g || this.engine.busy) return;
-    this.audio.play('throw');
-    const idx = this.engine._ringFromRadius(g.radius || 90);
-    await this.board.animateThrow(g.radius || 90, g.angle || 0, 0.5, idx);
-    Effects.floatText(`👻 ${g.multiplier.toFixed(1)}×`, '50%', '44%', '#00e5ff');
-    this._showResult({
-      main:'👻 Ghost replay',
-      sub:`Your best ${this.engine.mode} result — ${g.multiplier.toFixed(1)}×`,
-    }, '');
+  _finalizeText(fin, mode){
+    if (fin.lost) return `💀 Out of lives — lost ${U.fmt(fin.pot)} GOLD pot`;
+    const profit = fin.profit != null ? fin.profit : (fin.payout - (fin.bet || 0));
+    const cls = profit >= 0 ? '✅' : '💸';
+    if (mode === 'challenge') return `${cls} Challenge pot: ${U.fmt(fin.pot)} GOLD (${U.signed(profit)})`;
+    if (mode === 'survival') return `${cls} Survival cash-out: ${U.fmt(fin.pot)} GOLD (${U.signed(profit)})`;
+    if (mode === 'tournament') return `${cls} Tournament score ${fin.score.toFixed(1)} → ${U.fmt(fin.payout)} GOLD (${U.signed(profit)})`;
+    if (mode === 'timeattack') return `${cls} Time Attack score ${fin.score.toFixed(1)} → ${U.fmt(fin.payout)} GOLD (${U.signed(profit)})`;
+    return `${cls} ${U.fmt(fin.payout || fin.pot)} GOLD`;
   }
 
-  /* ── result panel ───────────────────────────────────────────────────── */
-  _showResult({ main = '', sub = '' }, cls = ''){
-    const el = this.el.result;
-    el.innerHTML = `<span class="res-main">${main}</span>` + (sub ? `<span class="res-sub">${sub}</span>` : '');
-    el.className = 'result-panel' + (cls ? ' ' + cls : '');
-    if (this._resultTimer) clearTimeout(this._resultTimer);
+  _flashResult(msg, kind){
+    this.el.resultMessage.className = 'result-panel ' + (kind || '');
+    this.el.resultMessage.innerHTML = `<span class="res-main">${U.esc(msg)}</span>`;
   }
 
-  /* ── achievements ───────────────────────────────────────────────────── */
+  /* ── achievements ──────────────────────────────────────────────────── */
   _checkAchievements(){
+    const u = this.session.user;
+    if (!u) return;
     const state = this.session.achievementState();
-    const earned = this.session.user.earnedAchievements;
-    for (const a of ACHIEVEMENTS){
-      if (earned.includes(a.id)) continue;
-      if (a.val(state) >= a.target){
-        earned.push(a.id);
-        Effects.achievement(a.name);
+    for (const ach of ACHIEVEMENTS){
+      if (u.earnedAchievements.includes(ach.id)) continue;
+      if (ach.val(state) >= ach.target){
+        u.earnedAchievements.push(ach.id);
+        Effects.achievement(ach.name);
         this.audio.play('achieve');
+        this.session.addXP(20);
       }
     }
-  }
-
-  /* ── refresh ────────────────────────────────────────────────────────── */
-  _refreshBalance(animate){
-    const b = this.session.balance;
-    this.el.balance.textContent = U.fmt(b);
-    this.el.availBalance.textContent = U.fmt(b);
-
-    if (animate && b !== this._lastBalance){
-      const chip = this.el.balanceChip;
-      chip.classList.remove('bump-up', 'bump-down');
-      void chip.offsetWidth;
-      chip.classList.add(b > this._lastBalance ? 'bump-up' : 'bump-down');
-    }
-    this._lastBalance = b;
-  }
-
-  _refreshAll(){
-    this._refreshBalance(false);
-
-    /* rank + xp */
-    const xp = this.session.xp;
-    this.el.rankBadge.textContent = '🎯 ' + this.session.rank;
-    const next = Progression.nextRankInfo(xp);
-    this.el.rankBadge.title = next
-      ? `Next rank: ${next.name} at level ${next.level}`
-      : 'Maximum rank reached';
-
-    this.el.xpBar.style.width = (this.session.xpProgress * 100).toFixed(1) + '%';
-    this.el.xpDisplay.textContent = U.fmt(xp);
-    this.el.levelDisplay.textContent = this.session.level;
-    this.el.xpNextDisplay.textContent = U.fmt(Progression.xpToNext(xp)) + ' to next';
-
-    /* session snapshot */
-    const snap = this.session.sessionSnapshot();
-    this.el.games.textContent = U.fmt(snap.games);
-    this.el.wins.textContent = U.fmt(snap.wins);
-    this.el.pl.textContent = U.signed(snap.profit);
-    this.el.pl.style.color = snap.profit >= 0 ? '#7bd88f' : '#ef9a9a';
-    this.el.best.textContent = snap.bestMultiplier > 0 ? snap.bestMultiplier.toFixed(1) + '×' : '—';
-    this.el.rate.textContent = snap.winRate + '%';
-
-    this._refreshPowerupButtons();
-    this._refreshInfoValues();
-    this._refreshLeaderboard();
-    this._refreshMilestone();
-    this._updateThrowButton();
-  }
-
-  _refreshLeaderboard(){
-    const lb = Leaderboard.get();
-    if (!lb.length){
-      this.el.leaderboard.innerHTML =
-        '<div class="lb-head">Personal bests · this device</div>No runs recorded yet.';
-      return;
-    }
-    let html = '<div class="lb-head">Personal bests · this device</div>';
-    lb.slice(0, 5).forEach((e,i)=>{
-      html += `<div><span style="opacity:.55">${i+1}.</span> ${U.esc(e.username)} — <strong style="color:var(--gold)">${U.esc(e.label)}</strong></div>`;
-    });
-    this.el.leaderboard.innerHTML = html;
-  }
-
-  _refreshMilestone(){
-    const active = Missions.active(this.session.user);
-    if (!active.length){
-      this.el.milestone.textContent = '✅ All daily missions complete — come back tomorrow';
-      return;
-    }
-    const m = active[0];
-    this.el.milestone.textContent =
-      `📋 ${m.def.name} — ${Math.min(m.entry.progress, m.def.target)}/${m.def.target} · reward ${m.def.reward} GOLD`;
-  }
-
-  _normalizeBetInput(){
-    const b = Economy.validateBet(this.el.betInput.value, Math.max(this.session.balance, CONFIG.ECON.MIN_BET));
-    this.el.betInput.value = b.bet;
-    this.el.betInput.classList.toggle('invalid', !b.ok);
-    this._updateThrowButton();
-  }
-
-  _updateThrowButton(forceDisabled){
-    const btn = this.el.throwBtn;
-    const eng = this.engine;
-
-    if (forceDisabled || eng.busy){ btn.disabled = true; return; }
-
-    const bet = Math.floor(Number(this.el.betInput.value)) || CONFIG.ECON.MIN_BET;
-    const mode = eng.mode;
-
-    /* Time Attack states */
-    if (mode === 'timeattack' && eng.timeAttack){
-      const left = eng.timeAttack.endsAt - U.now();
-      if (left <= 0){ btn.disabled = false; btn.innerHTML = '<i class="fas fa-hourglass-end"></i> Settle'; return; }
-      const cd = CONFIG.TIMEATTACK.cooldownMs - (U.now() - eng.timeAttack.lastThrow);
-      if (cd > 0){
-        btn.disabled = true;
-        btn.innerHTML = `<i class="fas fa-hourglass-half"></i> ${(cd/1000).toFixed(1)}s`;
-        return;
-      }
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-bullseye"></i> Throw Dart';
-      return;
-    }
-
-    /* Skill mode: throw is locked until aim is taken */
-    if (mode === 'skill' && this.board.aim.active){
-      btn.disabled = false;
-      btn.innerHTML = '<i class="fas fa-crosshairs"></i> Lock Aim';
-      return;
-    }
-
-    /* Cost gate */
-    let cost = bet;
-    if (mode === 'practice') cost = 0;
-    else if (mode === 'challenge') cost = eng.challenge ? 0 : bet * CONFIG.CHALLENGE.darts;
-    else if (mode === 'survival' || mode === 'tournament' || mode === 'timeattack') cost = eng[mode] ? 0 : bet;
-    else if (mode === 'jackpot'){
-      const free = this.session.user.jackpot.lastFree !== U.today();
-      cost = free ? 0 : bet;
-    }
-
-    const affordable = cost === 0 || this.session.balance >= cost;
-    btn.disabled = !affordable;
-
-    let label = '<i class="fas fa-bullseye"></i> Throw Dart';
-    if (mode === 'challenge' && !eng.challenge) label = `<i class="fas fa-bullseye"></i> Start · ${U.fmt(bet*CONFIG.CHALLENGE.darts)}g`;
-    else if (mode === 'jackpot'){
-      const free = this.session.user.jackpot.lastFree !== U.today();
-      label = free ? '<i class="fas fa-gift"></i> Free Throw' : '<i class="fas fa-bullseye"></i> Throw Dart';
-    }
-    btn.innerHTML = label;
-
-    this.el.cashoutBtn.style.display =
-      ((eng.challenge && eng.challenge.pot > 0) || (eng.survival && eng.survival.pot > 0))
-        ? 'inline-flex' : 'none';
-  }
-
-  /* ══════════════════════════════════════════════════════════════════════
-     MODALS
-     ══════════════════════════════════════════════════════════════════════ */
-  _openModal(kind){
-    const titles = {
-      records:'📊 Records & Statistics',
-      history:'🕘 Throw History',
-      shop:'🛍️ Cosmetics Shop',
-      missions:'📋 Daily Missions',
-      achievements:'🏅 Achievements',
-    };
-    this.el.modalTitle.textContent = titles[kind] || '';
-    this.el.modalBody.innerHTML = this['_modal' + kind.charAt(0).toUpperCase() + kind.slice(1)]();
-    this.el.modalOverlay.classList.add('on');
-    this._bindModalEvents(kind);
-    this.el.modalClose.focus();
-    this.audio.play('click');
-  }
-
-  _closeModal(){
-    this.el.modalOverlay.classList.remove('on');
-  }
-
-  _bindModalEvents(kind){
-    const body = this.el.modalBody;
-
-    if (kind === 'shop'){
-      body.querySelectorAll('.tab[data-shop-tab]').forEach(t => {
-        t.addEventListener('click', () => {
-          this._shopTab = t.dataset.shopTab;
-          this.el.modalBody.innerHTML = this._modalShop();
-          this._bindModalEvents('shop');
-        });
-      });
-      body.querySelectorAll('.shop-item').forEach(item => {
-        item.addEventListener('click', () => this._shopAction(item.dataset.type, parseInt(item.dataset.idx, 10)));
-      });
-    }
-
-    if (kind === 'history'){
-      body.querySelectorAll('.tab[data-hist]').forEach(t => {
-        t.addEventListener('click', () => {
-          this._histFilter = t.dataset.hist;
-          this.el.modalBody.innerHTML = this._modalHistory();
-          this._bindModalEvents('history');
-        });
-      });
-    }
-
-    if (kind === 'missions'){
-      body.querySelectorAll('.claim-btn').forEach(btn => {
-        btn.addEventListener('click', () => this._claimMission(btn.dataset.id));
-      });
-    }
-  }
-
-  /* ── Records ────────────────────────────────────────────────────────── */
-  _modalRecords(){
-    const s = this.session.stats;
-    const r = this.session.user.records;
-    const g = this.session.user.globalStats;
-    const rtp = (Economy.computeRTP() * 100).toFixed(1);
-
-    const card = (lbl, val) => `<div class="record-card"><div class="lbl">${lbl}</div><div class="val">${val}</div></div>`;
-
-    return `
-      <div class="tabs"><span class="tab active">Session &amp; lifetime</span></div>
-      <div class="record-grid" style="margin-bottom:.9rem">
-        ${card('Darts thrown', U.fmt(s.totalDartsThrown || 0))}
-        ${card('Games played', U.fmt(s.gamesPlayed || 0))}
-        ${card('Games won', U.fmt(s.wins || 0))}
-        ${card('Win rate', (s.gamesPlayed ? (s.wins/s.gamesPlayed*100).toFixed(1) : '0.0') + '%')}
-        ${card('Total wagered', U.fmt(s.totalWagered || 0))}
-        ${card('Total payout', U.fmt(s.totalPayout || 0))}
-        ${card('Net result', U.signed((s.totalPayout||0)-(s.totalWagered||0)))}
-        ${card('Best multiplier', (s.bestMultiplier||0).toFixed(2) + '×')}
-      </div>
-      <div class="record-grid" style="margin-bottom:.9rem">
-        ${card('Bullseyes', U.fmt(s.bullseyeCount || 0))}
-        ${card('Golden Bulls', U.fmt(s.goldenBullCount || 0))}
-        ${card('Best streak', U.fmt(s.bestStreak || 0))}
-        ${card('Practice throws', U.fmt(s.practiceThrows || 0))}
-        ${card('Tournaments', U.fmt(s.tournaments || 0))}
-        ${card('Best TA score', U.fmt(s.bestTAScore || 0))}
-        ${card('Jackpots won', U.fmt(s.jackpots || 0))}
-        ${card('Best survival pot', U.fmt(r.bestSurvivalPot || 0))}
-      </div>
-      <div class="record-grid">
-        ${card('Lifetime wagered', U.fmt(g.totalWagered || 0))}
-        ${card('Lifetime won', U.fmt(g.totalWon || 0))}
-        ${card('Lifetime games', U.fmt(g.totalGames || 0))}
-        ${card('Longest win streak', U.fmt(g.bestStreak || 0))}
-      </div>
-      <p style="margin-top:1rem;font-size:.66rem;color:var(--text-muted);line-height:1.6">
-        <strong style="color:var(--gold)">Base theoretical RTP:</strong> ${rtp}% for the weighted ring table.
-        Skill mode adds up to +7% on winning throws, and the ${U.fmt(CONFIG.ECON.MAX_PAYOUT)} GOLD maximum payout
-        caps very large wagers — so a single session can land above or below that figure.
-        Single-throw modes settle immediately; multi-throw modes settle when the run ends.
-      </p>
-    `;
-  }
-
-  /* ── History ────────────────────────────────────────────────────────── */
-  _modalHistory(){
-    const all = this.session.user.history || [];
-    const filtered = all.filter(h => {
-      if (this._histFilter === 'all') return true;
-      return this._histFilter === 'win' ? h.profit > 0 : h.profit <= 0;
-    }).slice(0, 80);
-
-    const tabs = [['all','All'],['win','Wins'],['loss','Losses']]
-      .map(([k,l]) => `<button class="tab${this._histFilter === k ? ' active' : ''}" data-hist="${k}">${l}</button>`)
-      .join('');
-
-    if (!filtered.length){
-      return `<div class="tabs">${tabs}</div>
-        <p style="color:var(--text-muted);text-align:center;padding:1.2rem 0">No throws recorded yet.</p>`;
-    }
-
-    const rows = filtered.map(h => {
-      const d = new Date(h.ts);
-      const time = d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
-      const cls = h.profit > 0 ? 'win-txt' : 'loss-txt';
-      return `<tr>
-        <td>${time}</td>
-        <td>${U.esc(h.mode)}</td>
-        <td>${U.esc(h.ring)}</td>
-        <td>${h.mult.toFixed(2)}×</td>
-        <td>${U.fmt(h.bet)}</td>
-        <td class="${cls}">${U.signed(h.profit)}</td>
-        <td>${U.esc(h.grade || '—')}</td>
-      </tr>`;
-    }).join('');
-
-    return `
-      <div class="tabs">${tabs}</div>
-      <div style="max-height:52vh;overflow:auto">
-        <table class="hist">
-          <thead><tr>
-            <th>Time</th><th>Mode</th><th>Ring</th><th>Mult</th><th>Bet</th><th>Net</th><th>Grade</th>
-          </tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      <p style="margin-top:.7rem;font-size:.62rem;color:var(--text-muted)">
-        Showing up to 80 most recent throws. “Grade” is the aim-quality result recorded for Skill-mode throws
-        (Perfect / Great / Good / Poor / Way Off) — it is not a distance value.
-      </p>
-    `;
-  }
-
-  /* ── Shop ───────────────────────────────────────────────────────────── */
-  _modalShop(){
-    const u = this.session.user;
-    const tab = this._shopTab;
-
-    const tabs = `
-      <div class="tabs">
-        <button class="tab${tab === 'darts' ? ' active' : ''}" data-shop-tab="darts">🎯 Dart Styles</button>
-        <button class="tab${tab === 'boards' ? ' active' : ''}" data-shop-tab="boards">🟡 Board Skins</button>
-      </div>`;
-
-    const list = tab === 'darts' ? CONFIG.DART_STYLES : CONFIG.BOARD_SKINS;
-    const unlocked = tab === 'darts' ? u.unlockedCosmetics.darts : u.unlockedCosmetics.boards;
-    const equipped = tab === 'darts' ? u.cosmetics.dartStyle : u.cosmetics.boardSkin;
-
-    const items = list.map((item, idx) => {
-      const owned = unlocked.includes(idx);
-      const isEquipped = equipped === idx;
-      const color = tab === 'darts' ? item.color : item.accent;
-      const price = item.price;
-      let state = owned ? (isEquipped ? 'Equipped' : 'Tap to equip') : `${U.fmt(price)} GOLD`;
-
-      return `<div class="shop-item${owned ? ' owned' : ''}${isEquipped ? ' equipped' : ''}"
-                   data-type="${tab}" data-idx="${idx}"
-                   role="button" tabindex="0"
-                   aria-label="${U.esc(item.name)} — ${state}">
-        <div class="shop-swatch" style="background:radial-gradient(circle at 35% 30%, ${color}, #111)"></div>
-        <div class="shop-name">${U.esc(item.name)}</div>
-        <div class="shop-price">${owned ? (isEquipped ? '★ In use' : 'Owned') : U.fmt(price) + 'g'}</div>
-        <div class="shop-state">${isEquipped ? 'Currently equipped' : owned ? 'Tap to equip' : 'Tap to buy'}</div>
-      </div>`;
-    }).join('');
-
-    return `${tabs}
-      <div class="shop-grid">${items}</div>
-      <p style="margin-top:.9rem;font-size:.64rem;color:var(--text-muted)">
-        Balance: <b style="color:var(--gold)">${U.fmt(this.session.balance)} GOLD</b>.
-        Cosmetics are permanent and apply to your dart and board immediately.
-      </p>`;
-  }
-
-  _shopAction(type, idx){
-    const u = this.session.user;
-    const list = type === 'darts' ? CONFIG.DART_STYLES : CONFIG.BOARD_SKINS;
-    const unlocked = type === 'darts' ? u.unlockedCosmetics.darts : u.unlockedCosmetics.boards;
-    const item = list[idx];
-    if (!item) return;
-
-    if (unlocked.includes(idx)){
-      if (type === 'darts') u.cosmetics.dartStyle = idx;
-      else u.cosmetics.boardSkin = idx;
-      this.board._bgSkin = -1;   // force static redraw
-      this.audio.play('click');
-    } else {
-      if (this.session.balance < item.price){
-        this._showResult({ main:'⚠️ Not enough GOLD', sub:`${item.name} costs ${U.fmt(item.price)}.` }, 'loss');
-        this.audio.play('lose');
-        return;
-      }
-      this.session.balance -= item.price;
-      this.session.addTransaction(`Cosmetic: ${item.name} −${U.fmt(item.price)}`, -item.price, 'withdraw');
-      unlocked.push(idx);
-      if (type === 'darts') u.cosmetics.dartStyle = idx;
-      else u.cosmetics.boardSkin = idx;
-      this.audio.play('cash');
-      Effects.confetti('low');
-    }
-
     this.session.save();
-    this._refreshAll();
-    this.el.modalBody.innerHTML = this._modalShop();
-    this._bindModalEvents('shop');
   }
 
-  /* ── Missions ───────────────────────────────────────────────────────── */
-  _modalMissions(){
+  /* ── refresh UI ────────────────────────────────────────────────────── */
+  _refreshAll(){
+    this._refreshBalance();
+    this._refreshXP();
+    this._refreshStats();
+    this._refreshBet(true);
+    this._refreshPowerups();
+    this._refreshSessions();
+    this._refreshCollectButton();
+    this._refreshRank();
+    this._renderLeaderboardMini();
+  }
+
+  _refreshBalance(){
+    const bal = this.session.balance;
+    const prev = Number(this.el.balanceDisplay.dataset.prev || bal);
+    this.el.balanceDisplay.textContent = U.fmt(bal);
+    this.el.balanceDisplay.dataset.prev = String(bal);
+    if (bal > prev){
+      this.el.balanceChip.classList.remove('bump-down');
+      this.el.balanceChip.classList.add('bump-up');
+      setTimeout(()=>this.el.balanceChip.classList.remove('bump-up'), 600);
+    } else if (bal < prev){
+      this.el.balanceChip.classList.remove('bump-up');
+      this.el.balanceChip.classList.add('bump-down');
+      setTimeout(()=>this.el.balanceChip.classList.remove('bump-down'), 600);
+    }
+  }
+
+  _refreshXP(){
+    const lvl = this.session.level;
+    const xp = this.session.xp;
+    const prog = this.session.xpProgress;
+    const next = Progression.xpToNext(xp);
+    this.el.levelDisplay.textContent = lvl;
+    this.el.xpDisplay.textContent = U.fmt(xp);
+    this.el.xpNextDisplay.textContent = `${next} to next`;
+    this.el.xpBar.style.width = (prog * 100).toFixed(1) + '%';
+  }
+
+  _refreshStats(){
+    const s = this.session.sessionSnapshot();
+    this.el.gamesCount.textContent = s.games;
+    this.el.winsCount.textContent = s.wins;
+    const pl = s.profit;
+    this.el.sessionPL.textContent = (pl >= 0 ? '+' : '') + U.fmt(pl);
+    this.el.sessionPL.style.color = pl > 0 ? 'var(--win)' : pl < 0 ? 'var(--danger)' : '';
+    this.el.bestHit.textContent = s.bestMultiplier > 0 ? s.bestMultiplier.toFixed(1) + '×' : '—';
+    this.el.winRate.textContent = s.winRate + '%';
+  }
+
+  _refreshRank(){
+    this.el.rankBadge.textContent = '🎯 ' + this.session.rank;
+  }
+
+  _refreshPowerups(){
+    const e = this.engine;
+    document.querySelectorAll('.powerup-btn').forEach(btn => {
+      const key = btn.dataset.pw;
+      const active = !!e.powerups[key];
+      btn.classList.toggle('active', active);
+      btn.disabled = e.isSessionActive();
+    });
+  }
+
+  _refreshSessions(){
+    const e = this.engine, el = this.el;
+    el.challengeInfo.classList.toggle('on', !!e.challenge);
+    el.survivalInfo.classList.toggle('on', !!e.survival);
+    el.tournamentInfo.classList.toggle('on', !!e.tournament);
+    el.timeAttackInfo.classList.toggle('on', !!e.timeAttack);
+    el.practiceInfo.classList.toggle('on', this.engine.mode === 'practice');
+
+    if (e.challenge){
+      el.challengeDartsLeft.textContent = e.challenge.dartsLeft;
+      el.challengePot.textContent = U.fmt(e.challenge.pot);
+      el.challengePips.innerHTML = Array.from({length:CONFIG.CHALLENGE.darts}, (_,i) =>
+        `<span class="pip ${i < (CONFIG.CHALLENGE.darts - e.challenge.dartsLeft) ? 'on' : ''}"></span>`
+      ).join('');
+    }
+    if (e.survival){
+      el.survivalStreak.textContent = e.survival.streak;
+      el.survivalLives.textContent = '❤️'.repeat(e.survival.lives) + '🖤'.repeat(Math.max(0, CONFIG.SURVIVAL.lives - e.survival.lives));
+      el.survivalPot.textContent = U.fmt(e.survival.pot);
+    }
+    if (e.tournament){
+      el.tourneyRound.textContent = Math.min(e.tournament.totalRounds, e.tournament.round + 1);
+      el.tourneyScore.textContent = e.tournament.score.toFixed(1);
+      el.tourneyPips.innerHTML = Array.from({length:e.tournament.totalRounds}, (_,i) =>
+        `<span class="pip ${i < e.tournament.round ? 'on' : ''}"></span>`
+      ).join('');
+    }
+    if (e.timeAttack){
+      const ta = e.timeAttack;
+      const left = Math.max(0, (ta.endsAt - U.now()) / 1000);
+      el.taScore.textContent = ta.score.toFixed(1);
+      el.taThrows.textContent = ta.throws;
+      el.taStatus.textContent = left > 0 ? `${left.toFixed(1)}s remaining` : '⏰ Time up!';
+      el.timerBar.classList.toggle('on', true);
+      const total = CONFIG.TIMEATTACK.seconds * 1000;
+      const fill = Math.max(0, (ta.endsAt - U.now()) / total);
+      el.timerFill.style.width = (fill * 100).toFixed(1) + '%';
+      el.timerBar.classList.toggle('low', left < 5);
+    } else {
+      el.timerBar.classList.remove('on');
+    }
+    if (this.engine.mode === 'practice' && e.practice){
+      el.practiceHits.textContent = e.practice.hits;
+      el.practiceThrows.textContent = e.practice.throws;
+    }
+  }
+
+  _refreshCollectButton(){
+    const amount = this.engine.collectableAmount();
+    const show = this.engine.isSessionActive() && amount > 0;
+    this.el.cashoutBtn.style.display = show ? '' : 'none';
+    if (show) this.el.cashoutBtn.innerHTML = `💰 Collect ${U.fmt(amount)}`;
+  }
+
+  _renderLeaderboardMini(){
+    const lb = Leaderboard.get().slice(0, 5);
+    const el = this.el.leaderboardMini;
+    if (!lb.length){
+      el.innerHTML = '<div class="lb-head">Personal Bests</div><div style="color:var(--text-muted);font-size:.6rem">No entries yet — land a 10× hit!</div>';
+      return;
+    }
+    el.innerHTML = '<div class="lb-head">Personal Bests</div>' + lb.map((e, i) =>
+      `<div class="lb-row"><span>${i+1}. ${U.esc(e.username)}</span><span class="v">${U.esc(e.label)}</span></div>`
+    ).join('');
+  }
+
+  _updateMilestone(){
+    const s = this.session.sessionSnapshot();
+    const thresholds = [10, 25, 50, 100, 250, 500];
+    const next = thresholds.find(t => s.games < t);
+    if (next) this.el.milestoneNote.textContent = `${next - s.games} more game${next - s.games === 1 ? '' : 's'} to milestone ${next}`;
+    else this.el.milestoneNote.textContent = '🎖️ All milestones reached!';
+  }
+
+  /* ── modal system ──────────────────────────────────────────────────── */
+  _openModal(name){
+    const el = this.el;
+    const body = el.modalBody;
+    let title = 'Records';
+    if (name === 'records'){ title = '📊 Records'; body.innerHTML = this._renderRecords(); }
+    else if (name === 'history'){ title = '🕘 History'; body.innerHTML = this._renderHistory(); }
+    else if (name === 'shop'){ title = '🛍️ Shop'; body.innerHTML = this._renderShop(); this._bindShopEvents(); }
+    else if (name === 'missions'){ title = '📋 Missions'; body.innerHTML = this._renderMissions(); this._bindMissionEvents(); }
+    else if (name === 'achievements'){ title = '🏅 Achievements'; body.innerHTML = this._renderAchievements(); }
+    el.modalTitle.textContent = title;
+    el.modalOverlay.classList.add('on');
+  }
+
+  _closeModal(){ this.el.modalOverlay.classList.remove('on'); }
+
+  _renderRecords(){
+    const r = this.session.user.records;
+    const s = this.session.sessionSnapshot();
+    const items = [
+      ['Best Multiplier', r.bestMultiplier ? r.bestMultiplier.toFixed(2)+'×' : '—'],
+      ['Best Payout', U.fmt(r.bestPayout) + ' GOLD'],
+      ['Biggest Profit', U.fmt(r.biggestProfit) + ' GOLD'],
+      ['Longest Streak', r.longestStreak + ' wins'],
+      ['Total Darts', U.fmt(r.totalDarts)],
+      ['Targets Hit', U.fmt(r.totalTargets)],
+      ['Best Tourney Score', (r.bestTournamentScore||0).toFixed(1)],
+      ['Best Time Attack', (r.bestTimeAttackScore||0).toFixed(1)],
+      ['Best Survival Pot', U.fmt(r.bestSurvivalPot) + ' GOLD'],
+      ['Jackpots Won', r.jackpotsWon],
+    ];
+    return '<div class="record-grid">' + items.map(([l,v]) =>
+      `<div class="record-card"><div class="lbl">${U.esc(l)}</div><div class="val">${U.esc(String(v))}</div></div>`
+    ).join('') + '</div>' +
+    `<p style="margin-top:1rem;color:var(--text-muted);font-size:.66rem">Session — Games: ${s.games} · Wins: ${s.wins} · Win rate: ${s.winRate}% · P/L: ${s.profit >= 0 ? '+' : ''}${U.fmt(s.profit)}</p>`;
+  }
+
+  _renderHistory(){
+    const h = this.session.user.history.slice(0, 60);
+    if (!h.length) return '<p style="color:var(--text-muted)">No throws recorded yet.</p>';
+    return '<table class="hist"><thead><tr><th>When</th><th>Mode</th><th>Ring</th><th>Mult</th><th>Bet</th><th>Profit</th></tr></thead><tbody>' +
+      h.map(e => {
+        const cls = e.profit > 0 ? 'win-txt' : e.profit < 0 ? 'loss-txt' : '';
+        const d = new Date(e.ts);
+        const when = `${d.getHours().toString().padStart(2,'0')}:${d.getMinutes().toString().padStart(2,'0')}`;
+        return `<tr><td>${when}</td><td>${U.esc(e.mode)}</td><td>${U.esc(e.ring || '—')}</td><td>${e.mult}×</td><td>${U.fmt(e.bet)}</td><td class="${cls}">${e.profit >= 0 ? '+' : ''}${U.fmt(e.profit)}</td></tr>`;
+      }).join('') + '</tbody></table>';
+  }
+
+  _renderShop(){
+    const u = this.session.user;
+    let html = '<div class="tabs"><button class="tab active" data-shop-tab="darts">🎯 Dart Styles</button><button class="tab" data-shop-tab="boards">🛡️ Board Skins</button></div>';
+    html += '<div id="shopGrid" class="shop-grid"></div>';
+    return html;
+  }
+
+  _bindShopEvents(){
+    const u = this.session.user;
+    const grid = document.getElementById('shopGrid');
+    const renderGrid = (kind) => {
+      const items = kind === 'darts' ? CONFIG.DART_STYLES : CONFIG.BOARD_SKINS;
+      const unlocked = kind === 'darts' ? u.unlockedCosmetics.darts : u.unlockedCosmetics.boards;
+      const equipped = kind === 'darts' ? u.cosmetics.dartStyle : u.cosmetics.boardSkin;
+      grid.innerHTML = items.map((it, i) => {
+        const owned = unlocked.includes(i);
+        const eq = equipped === i;
+        const cls = eq ? 'equipped' : owned ? 'owned' : '';
+        const swatchColor = kind === 'darts' ? it.color : it.accent;
+        const swatchBg = kind === 'darts' ? it.color : it.tint;
+        return `<div class="shop-item ${cls}">
+          <div class="shop-swatch" style="background:radial-gradient(circle at 30% 30%, ${swatchColor}, ${swatchBg})"></div>
+          <div class="shop-name">${U.esc(it.name)}</div>
+          <div class="shop-state">${eq ? 'Equipped' : owned ? 'Owned' : `Buy for ${it.price} GOLD`}</div>
+          ${owned
+            ? (eq ? '<div class="shop-price">✓ Active</div>' : `<button class="shop-buy equip" data-kind="${kind}" data-idx="${i}" data-action="equip">Equip</button>`)
+            : `<button class="shop-buy" data-kind="${kind}" data-idx="${i}" data-action="buy" ${this.session.balance < it.price ? 'disabled' : ''}>Buy</button>`}
+        </div>`;
+      }).join('');
+    };
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('.shop-buy');
+      if (!btn) return;
+      const kind = btn.dataset.kind;
+      const idx = Number(btn.dataset.idx);
+      const action = btn.dataset.action;
+      if (action === 'buy'){
+        const items = kind === 'darts' ? CONFIG.DART_STYLES : CONFIG.BOARD_SKINS;
+        const it = items[idx];
+        if (this.session.balance < it.price) return;
+        this.session.balance -= it.price;
+        this.session.addTransaction(`Shop: ${it.name} −${it.price}`, -it.price, 'withdraw');
+        const unlocked = kind === 'darts' ? u.unlockedCosmetics.darts : u.unlockedCosmetics.boards;
+        if (!unlocked.includes(idx)) unlocked.push(idx);
+        this.session.save();
+        this.audio.play('cash');
+        this._openModal('shop');
+      } else if (action === 'equip'){
+        if (kind === 'darts') u.cosmetics.dartStyle = idx;
+        else u.cosmetics.boardSkin = idx;
+        this.session.save();
+        this.audio.play('click');
+        this._openModal('shop');
+      }
+      this._refreshAll();
+    });
+    document.querySelectorAll('[data-shop-tab]').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('[data-shop-tab]').forEach(t => t.classList.toggle('active', t === tab));
+        renderGrid(tab.dataset.shopTab);
+      });
+    });
+    renderGrid('darts');
+  }
+
+  _renderMissions(){
     const m = Missions.ensure(this.session.user);
     const rows = m.list.map(e => {
       const d = Missions.def(e.id);
       if (!d) return '';
       const done = e.progress >= d.target;
-      const pct = Math.min(100, (e.progress / d.target) * 100);
-      return `<div class="mission-item${done ? ' done' : ''}">
+      const pct = Math.min(100, (e.progress / d.target) * 100).toFixed(0);
+      return `<div class="mission-item ${done && !e.claimed ? 'done' : ''}">
         <div class="mission-info">
           <div class="mission-name">${U.esc(d.name)}</div>
-          <div class="mission-bar"><i style="width:${pct.toFixed(1)}%"></i></div>
-          <div style="font-size:.58rem;color:var(--text-muted);margin-top:3px">
-            ${Math.min(e.progress, d.target)} / ${d.target}
-          </div>
+          <div class="mission-bar"><i style="width:${pct}%"></i></div>
+          <div style="font-size:.56rem;color:var(--text-muted);margin-top:2px">${e.progress}/${d.target}</div>
         </div>
-        <div style="text-align:right">
-          <div class="mission-reward">${U.fmt(d.reward)}g</div>
-          <button class="claim-btn${done && !e.claimed ? ' ready' : ''}"
-                  data-id="${e.id}" ${!done || e.claimed ? 'disabled' : ''}>
-            ${e.claimed ? 'Claimed' : done ? 'Claim' : 'Locked'}
-          </button>
+        <div style="text-align:right;display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          <div class="mission-reward">+${d.reward} G</div>
+          <button class="claim-btn ${done && !e.claimed ? 'ready' : ''}" data-mission="${e.id}" ${(!done || e.claimed) ? 'disabled' : ''}>${e.claimed ? 'Claimed' : 'Claim'}</button>
         </div>
       </div>`;
     }).join('');
-
-    return `${rows}
-      <p style="margin-top:.8rem;font-size:.64rem;color:var(--text-muted)">
-        Missions reset daily at midnight (local date). Progress is tracked automatically.
-      </p>`;
+    return `<p style="color:var(--text-muted);font-size:.62rem;margin-bottom:.5rem">Daily missions reset at midnight. Progress: ${U.esc(m.date)}</p>` + rows;
   }
 
-  _claimMission(id){
-    const m = Missions.ensure(this.session.user);
-    const entry = m.list.find(e => e.id === id);
-    const def = Missions.def(id);
-    if (!entry || !def || entry.claimed || entry.progress < def.target) return;
-
-    entry.claimed = true;
-    this.session.balance += def.reward;
-    this.session.addTransaction(`Mission: ${def.name} +${def.reward}`, def.reward, 'game_win');
-    this.session.save();
-
-    this.audio.play('cash');
-    Effects.confetti('low');
-    this._refreshAll();
-    this.el.modalBody.innerHTML = this._modalMissions();
-    this._bindModalEvents('missions');
+  _bindMissionEvents(){
+    this.el.modalBody.querySelectorAll('[data-mission]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.mission;
+        const d = Missions.claim(this.session.user, id);
+        if (!d) return;
+        this.audio.play('cash');
+        Effects.floatText(`+${d.reward} GOLD`, '50%', '40%');
+        Effects.confetti('low');
+        this.session.save();
+        this._openModal('missions');
+        this._refreshAll();
+      });
+    });
   }
 
-  /* ── Achievements ───────────────────────────────────────────────────── */
-  _modalAchievements(){
+  _renderAchievements(){
+    const u = this.session.user;
     const state = this.session.achievementState();
-    const earned = this.session.user.earnedAchievements;
-
     const rows = ACHIEVEMENTS.map(a => {
-      const unlocked = earned.includes(a.id);
-      const val = Math.min(a.val(state), a.target);
-      return `<div class="ach-item${unlocked ? ' unlocked' : ''}">
-        <div class="ach-icon" aria-hidden="true">${a.icon}</div>
-        <div style="min-width:0">
+      const unlocked = u.earnedAchievements.includes(a.id);
+      const val = Math.min(a.target, a.val(state));
+      return `<div class="ach-item ${unlocked ? 'unlocked' : ''}">
+        <div class="ach-icon">${a.icon}</div>
+        <div style="flex:1">
           <div class="ach-name">${U.esc(a.name)}</div>
           <div class="ach-desc">${U.esc(a.desc)}</div>
         </div>
-        <div class="ach-prog">${unlocked ? '✓' : `${U.fmt(val)}/${U.fmt(a.target)}`}</div>
+        <div class="ach-prog">${unlocked ? '✓' : `${val}/${a.target}`}</div>
       </div>`;
     }).join('');
+    return `<p style="color:var(--text-muted);font-size:.62rem;margin-bottom:.5rem">Unlocked: ${u.earnedAchievements.length}/${ACHIEVEMENTS.length}</p>` + rows;
+  }
 
-    return `<p style="margin-bottom:.7rem;font-size:.66rem;color:var(--text-muted)">
-        ${earned.length} of ${ACHIEVEMENTS.length} unlocked
-      </p>${rows}`;
+  /* ── tutorial ──────────────────────────────────────────────────────── */
+  _showTutorial(idx){
+    const el = this.el;
+    this._tutIdx = idx;
+    const card = TUTORIAL[idx];
+    el.tutIcon.textContent = card.icon;
+    el.tutTitle.textContent = card.title;
+    el.tutText.textContent = card.text;
+    el.tutDots.innerHTML = TUTORIAL.map((_, i) =>
+      `<span class="tut-dot ${i === idx ? 'on' : ''}"></span>`
+    ).join('');
+    el.tutNext.textContent = idx === TUTORIAL.length - 1 ? 'Got it!' : 'Next';
+    el.tutOverlay.classList.add('on');
+  }
+  _tutorialNext(){
+    if (this._tutIdx >= TUTORIAL.length - 1){ this._closeTutorial(); return; }
+    this._showTutorial(this._tutIdx + 1);
+  }
+  _closeTutorial(){
+    this.el.tutOverlay.classList.remove('on');
+    this.session.user.tutorialSeen = true;
+    this.session.save();
   }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════
-   18. BOOT
+   20. BOOT
    ══════════════════════════════════════════════════════════════════════════ */
 (async function boot(){
+  const audio = new AudioMgr();
   const session = new Session();
+
   const ok = await session.load();
   if (!ok) return;
 
-  const audio = new AudioMgr();
-  const ui = new UIManager(session, audio);
+  const board = new BoardRenderer(document.getElementById('dartCanvas'), {
+    skin: () => session.user ? session.user.cosmetics.boardSkin : 0,
+    dartStyle: () => session.user ? session.user.cosmetics.dartStyle : 0,
+  });
 
-  /* Initial mode label + description */
-  ui.el.boardLabel.textContent = MODE_INFO.quick.label;
-  ui.el.modeDesc.innerHTML = MODE_INFO.quick.desc;
-  ui.el.maxBetLabel.textContent = U.fmt(CONFIG.ECON.MAX_BET);
-  ui._refreshModePanels();
-  ui._refreshAll();
-
-  /* Sound toggle initial state */
-  ui.el.soundToggle.innerHTML = audio.enabled
-    ? '<i class="fas fa-volume-up" aria-hidden="true"></i>'
-    : '<i class="fas fa-volume-mute" aria-hidden="true"></i>';
-  ui.el.soundToggle.setAttribute('aria-pressed', String(audio.enabled));
-
-  /* Expose a tiny debug surface (read-only helpers). */
-  window.__DARTS__ = {
-    version: CONFIG.VERSION,
-    rtp: Economy.computeRTP(),
-    modes: Object.keys(MODE_INFO),
+  const engine = new Engine(session, audio, board);
+  const ui = new UIManager({ session, engine, board, audio });
+  engine.onAutoFinalize = (fin) => {
+    // Called by the Time Attack idle timer
+    ui._flashResult(ui._finalizeText(fin, 'timeattack'), fin.profit > 0 ? 'win' : 'loss');
+    ui._refreshAll();
+    ui._checkAchievements();
   };
-})();
 
+  // Restore aim state on skill mode
+  if (engine.mode === 'skill'){
+    board.setAimActive(true);
+    document.getElementById('dartCanvas').classList.add('aiming');
+  }
+  ui._setMode(engine.mode);
+
+  // Periodic refresh for Time Attack countdown
+  setInterval(() => {
+    if (engine.timeAttack) ui._refreshSessions();
+  }, 250);
+
+  // Background particles
+  const pc = document.getElementById('particleCanvas');
+  if (pc) Effects.startBackground(pc);
+
+  // Expose for debugging
+  window.__darts = { session, engine, board, ui, CONFIG };
+})();
 })();
 </script>
 </body>
