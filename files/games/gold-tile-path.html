@@ -1,830 +1,1469 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>GOLD TILE PATH | Navigate the tile path and collect gold!</title>
-    <link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --gold: #ffd966;
-            --gold-bright: #ffe484;
-            --gold-deep: #f5b042;
-            --bg-deep: #0a0908;
-            --card-bg: rgba(20, 18, 16, 0.75);
-            --border-gold: rgba(255, 217, 102, 0.4);
-            --shadow-gold: 0 0 30px rgba(255, 217, 102, 0.2);
-            --radius-lg: 2rem;
-            --radius-md: 1.5rem;
-            --radius-full: 60px;
-            --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body {
-            font-family: 'Inter', sans-serif;
-            background: radial-gradient(circle at 20% 30%, #0c0b0a 0%, #030202 100%);
-            color: #f5f0e6;
-            min-height: 100vh;
-            display: flex; justify-content: center; align-items: flex-start;
-            padding: 1.5rem; position: relative; overflow-x: hidden;
-        }
-        .particles-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-        .particle {
-            position: absolute; background: var(--gold); border-radius: 50%; opacity: 0;
-            animation: floatUp 7s infinite ease-in;
-        }
-        @keyframes floatUp {
-            0% { transform: translateY(100vh) scale(0); opacity: 0; }
-            15% { opacity: 0.5; transform: scale(1); }
-            50% { transform: translateY(30vh) scale(0.6); opacity: 0.2; }
-            100% { transform: translateY(-20vh) scale(0); opacity: 0; }
-        }
-        .game-container { max-width: 580px; width: 100%; display: flex; flex-direction: column; gap: 1rem; position: relative; z-index: 1; }
-        .top-nav {
-            display: flex; justify-content: space-between; align-items: center;
-            background: rgba(15,13,11,0.85); backdrop-filter: blur(16px);
-            border-radius: var(--radius-full); padding: 0.65rem 1.8rem;
-            border: 1px solid var(--border-gold); flex-wrap: wrap; gap: 0.6rem;
-        }
-        .back-home {
-            text-decoration: none; color: var(--gold); font-weight: 600;
-            background: rgba(255,217,102,0.12); padding: 0.45rem 1.2rem; border-radius: 40px;
-            display: flex; align-items: center; gap: 0.5rem;
-        }
-        .back-home:hover { background: rgba(255,217,102,0.22); }
-        .balance-tag {
-            background: rgba(31,28,24,0.9); padding: 0.35rem 1.2rem; border-radius: 40px;
-            font-weight: 700; border: 1px solid rgba(255,217,102,0.4);
-            display: flex; align-items: center; gap: 0.5rem;
-        }
-        .sound-btn { background: none; border: none; font-size: 1.4rem; cursor: pointer; color: var(--gold-bright); }
-        .main-card {
-            background: linear-gradient(145deg, rgba(25,22,19,0.95) 0%, rgba(12,10,8,0.98) 100%);
-            backdrop-filter: blur(20px); border-radius: var(--radius-lg);
-            padding: 1.2rem; border: 1px solid var(--border-gold);
-            box-shadow: 0 30px 50px rgba(0,0,0,0.6), var(--shadow-gold);
-            text-align: center;
-        }
-        .multiplier-display {
-            font-size: 2.6rem; font-weight: 900; color: var(--gold-bright);
-            text-shadow: 0 0 25px rgba(255,217,102,0.7); margin: 0.3rem 0;
-            letter-spacing: -1px; transition: all 0.3s;
-        }
-        .multiplier-display.pulse { animation: multiPulse 0.5s ease-out; }
-        @keyframes multiPulse {
-            0%,100% { transform: scale(1); } 50% { transform: scale(1.12); color: #fff; }
-        }
-        .steps-info {
-            font-size: 0.85rem; color: #bfb6a4; margin-bottom: 0.3rem;
-        }
-        .grid-wrapper {
-            position: relative; max-width: 420px; margin: 0.8rem auto;
-        }
-        .grid-container {
-            display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px;
-            aspect-ratio: 1/1; width: 100%;
-        }
-        .scout-active-border {
-            position: absolute; inset: -6px; border-radius: 12px;
-            border: 2px solid rgba(100,149,237,0.8);
-            animation: scoutBorderPulse 1.2s ease-in-out infinite;
-            pointer-events: none; z-index: 0; opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .scout-active-border.active { opacity: 1; }
-        @keyframes scoutBorderPulse {
-            0%,100% { box-shadow: 0 0 8px rgba(100,149,237,0.5); }
-            50% { box-shadow: 0 0 20px rgba(100,149,237,0.8); }
-        }
-        .tile {
-            aspect-ratio: 1/1; background: rgba(30,26,20,0.85); border-radius: 6px;
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            font-size: 1.5rem; transition: all 0.18s; position: relative;
-            border: 1.5px solid rgba(255,217,102,0.15); user-select: none;
-            z-index: 1;
-        }
-        .tile:hover:not(.revealed-safe):not(.mine-explode) {
-            border-color: rgba(255,217,102,0.5); background: rgba(40,35,28,0.9);
-            transform: scale(1.05); z-index: 2; box-shadow: 0 0 12px rgba(255,217,102,0.25);
-        }
-        .tile.start-tile {
-            background: radial-gradient(circle, rgba(255,217,102,0.35) 0%, rgba(30,26,20,0.9) 70%);
-            border-color: var(--gold-bright); box-shadow: 0 0 18px rgba(255,217,102,0.5);
-            animation: startGlow 2s ease-in-out infinite;
-        }
-        @keyframes startGlow {
-            0%,100% { box-shadow: 0 0 18px rgba(255,217,102,0.5); }
-            50% { box-shadow: 0 0 30px rgba(255,217,102,0.8); }
-        }
-        .tile.visited {
-            background: rgba(255,217,102,0.15); border-color: rgba(255,217,102,0.6);
-            box-shadow: inset 0 0 15px rgba(255,217,102,0.3);
-        }
-        .tile.visited::after {
-            content: ''; position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%);
-            width: 6px; height: 6px; border-radius: 50%; background: var(--gold-bright);
-        }
-        .tile.player-here {
-            border-color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.6);
-            animation: playerPulse 1s ease-in-out infinite;
-        }
-        @keyframes playerPulse {
-            0%,100% { box-shadow: 0 0 20px rgba(255,255,255,0.6); }
-            50% { box-shadow: 0 0 32px rgba(255,255,255,0.9); }
-        }
-        .tile.mine-explode {
-            background: radial-gradient(circle, #ff3333 0%, #4a0000 100%) !important;
-            border-color: #ff6b6b !important; animation: shake 0.5s ease-out;
-        }
-        .tile.revealed-safe {
-            background: rgba(76,175,80,0.2); border-color: rgba(76,175,80,0.5);
-        }
-        .tile.scout-reveal {
-            animation: scoutFlash 1.5s ease-out;
-        }
-        @keyframes scoutFlash {
-            0% { filter: brightness(2.5); transform: scale(1.08); }
-            40% { filter: brightness(1.2); }
-            100% { filter: brightness(1); transform: scale(1); }
-        }
-        @keyframes shake {
-            0%,100% { transform: translateX(0); }
-            20% { transform: translateX(-6px); }
-            40% { transform: translateX(6px); }
-            60% { transform: translateX(-4px); }
-            80% { transform: translateX(4px); }
-        }
-        .difficulty-select {
-            background: #0f0d0b; border: 2px solid var(--gold); border-radius: 25px;
-            padding: 0.4rem 1rem; color: var(--gold-bright); font-weight: 600;
-            margin: 0 0.3rem; cursor: pointer;
-        }
-        .action-row {
-            display: flex; gap: 0.7rem; flex-wrap: wrap; justify-content: center; margin: 0.8rem 0;
-        }
-        .btn {
-            border: none; border-radius: var(--radius-full); font-weight: 700;
-            cursor: pointer; padding: 0.6rem 1.4rem; font-size: 0.9rem;
-            font-family: 'Inter', sans-serif; transition: 0.15s;
-            display: inline-flex; align-items: center; gap: 0.4rem;
-        }
-        .btn:active { transform: translateY(2px); }
-        .btn-cashout {
-            background: linear-gradient(135deg, #4caf50, #81c784); color: #1a150e;
-            box-shadow: 0 4px 0 #2e7d32;
-        }
-        .btn-cashout:hover { box-shadow: 0 6px 18px rgba(76,175,80,0.5); transform: translateY(-2px); }
-        .btn-cashout.pulse-btn { animation: cashoutPulse 1.2s ease-in-out infinite; }
-        @keyframes cashoutPulse {
-            0%,100% { box-shadow: 0 4px 0 #2e7d32; }
-            50% { box-shadow: 0 4px 0 #2e7d32, 0 0 28px rgba(76,175,80,0.7); }
-        }
-        .btn-scout {
-            background: rgba(100,149,237,0.2); border: 1px solid rgba(100,149,237,0.5);
-            color: #b8d4ff;
-        }
-        .btn-scout:hover { background: rgba(100,149,237,0.35); }
-        .btn-play {
-            background: linear-gradient(135deg, #f5b042, #ffd966); color: #1a150e;
-            box-shadow: 0 4px 0 #a05f15;
-        }
-        .btn-play:hover { box-shadow: 0 6px 18px rgba(255,217,102,0.5); transform: translateY(-2px); }
-        .btn:disabled { opacity: 0.5; pointer-events: none; }
-        .bet-row {
-            display: flex; gap: 0.7rem; align-items: center; justify-content: center;
-            flex-wrap: wrap; margin: 0.5rem 0;
-        }
-        .bet-input {
-            width: 90px; background: #0f0d0b; border: 2px solid var(--gold);
-            border-radius: 25px; padding: 0.5rem; text-align: center;
-            color: var(--gold-bright); font-weight: 700; font-family: 'Inter', sans-serif;
-        }
-        .result-message {
-            text-align: center; font-weight: 600; min-height: 2rem; margin: 0.4rem 0;
-            font-size: 0.9rem;
-        }
-        .summary-box {
-            background: rgba(20,18,16,0.9); border: 1px solid var(--border-gold);
-            border-radius: 1rem; padding: 0.8rem; margin-top: 0.5rem;
-            text-align: left; font-size: 0.8rem; display: none;
-        }
-        .summary-box.show { display: block; }
-        @media (max-width: 460px) {
-            .tile { font-size: 1rem; }
-            .grid-container { gap: 2px; max-width: 320px; }
-            .multiplier-display { font-size: 1.8rem; }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+<title>GOLD TILE PATH | Navigate the tile path and collect gold!</title>
+<link rel="icon" type="image/x-icon" href="../../assets/favcon/Gold-2D.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #ffd966;
+    --gold-bright: #ffe484;
+    --gold-deep: #f5b042;
+    --bg-deep: #0a0908;
+    --card-bg: rgba(20, 18, 16, 0.75);
+    --border-gold: rgba(255, 217, 102, 0.4);
+    --shadow-gold: 0 0 30px rgba(255, 217, 102, 0.2);
+    --radius-lg: 2rem;
+    --radius-md: 1.5rem;
+    --radius-full: 60px;
+    --transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    --danger: #ff6b6b;
+    --success: #4caf50;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: radial-gradient(circle at 20% 30%, #0c0b0a 0%, #030202 100%);
+    color: #f5f0e6;
+    min-height: 100vh;
+    display: flex; justify-content: center; align-items: flex-start;
+    padding: 1.5rem; padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+    position: relative; overflow-x: hidden;
+  }
+  :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+  /* ── background particles ── */
+  .particles-container { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+  .particle {
+    position: absolute; background: var(--gold); border-radius: 50%; opacity: 0;
+    animation: floatUp 7s infinite ease-in;
+  }
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    15% { opacity: 0.5; transform: scale(1); }
+    50% { transform: translateY(30vh) scale(0.6); opacity: 0.2; }
+    100% { transform: translateY(-20vh) scale(0); opacity: 0; }
+  }
+
+  .game-container { max-width: 580px; width: 100%; display: flex; flex-direction: column; gap: 1rem; position: relative; z-index: 1; }
+
+  /* ── top nav ── */
+  .top-nav {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(15,13,11,0.85); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border-radius: var(--radius-full); padding: 0.65rem 1.6rem;
+    border: 1px solid var(--border-gold); flex-wrap: wrap; gap: 0.6rem;
+  }
+  .back-home {
+    text-decoration: none; color: var(--gold); font-weight: 600;
+    background: rgba(255,217,102,0.12); padding: 0.45rem 1.2rem; border-radius: 40px;
+    display: flex; align-items: center; gap: 0.5rem; transition: .2s;
+  }
+  .back-home:hover { background: rgba(255,217,102,0.22); transform: translateX(-2px); }
+  .balance-tag {
+    background: rgba(31,28,24,0.9); padding: 0.35rem 1.2rem; border-radius: 40px;
+    font-weight: 700; border: 1px solid rgba(255,217,102,0.4);
+    display: flex; align-items: center; gap: 0.5rem; font-variant-numeric: tabular-nums;
+    transition: box-shadow .3s;
+  }
+  .balance-tag.pulse { animation: balPulse .5s ease-out; }
+  @keyframes balPulse { 0%{box-shadow:0 0 0 0 rgba(255,217,102,.5);} 100%{box-shadow:0 0 0 18px rgba(255,217,102,0);} }
+  .sound-btn { background: none; border: none; font-size: 1.35rem; cursor: pointer; color: var(--gold-bright); padding: .2rem .4rem; border-radius: 10px; transition: .2s; }
+  .sound-btn:hover { transform: scale(1.1); }
+
+  /* ── main card ── */
+  .main-card {
+    background: linear-gradient(145deg, rgba(25,22,19,0.95) 0%, rgba(12,10,8,0.98) 100%);
+    backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+    border-radius: var(--radius-lg);
+    padding: 1.3rem; border: 1px solid var(--border-gold);
+    box-shadow: 0 30px 50px rgba(0,0,0,0.6), var(--shadow-gold);
+    text-align: center; position: relative;
+  }
+  .main-card.shake { animation: shake 0.5s ease-out; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .main-card h2 { color: var(--gold-bright); font-size: 1.15rem; letter-spacing: .02em; }
+
+  /* ── info panel ── */
+  .info-panel {
+    display: flex; gap: 1rem; align-items: center; justify-content: center;
+    flex-wrap: wrap; margin: .7rem 0 .4rem;
+  }
+  .info-mult { text-align: center; min-width: 150px; }
+  .multiplier-display {
+    font-size: 2.6rem; font-weight: 900; color: var(--gold-bright);
+    text-shadow: 0 0 25px rgba(255,217,102,0.7); letter-spacing: -1px;
+    transition: color .3s, text-shadow .3s, transform .3s; line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .multiplier-display.tier-2 { color: #ffd966; }
+  .multiplier-display.tier-3 { color: #ffe484; text-shadow: 0 0 35px rgba(255,217,102,.95); }
+  .multiplier-display.tier-4 { color: #fff; text-shadow: 0 0 40px rgba(255,255,255,.9), 0 0 22px rgba(255,217,102,.9); }
+  .multiplier-display.pulse { animation: multiPulse .5s ease-out; }
+  @keyframes multiPulse { 0%,100%{ transform: scale(1);} 50%{ transform: scale(1.12); } }
+  .steps-info { font-size: .82rem; color: #bfb6a4; margin-top: .15rem; }
+  .steps-info strong { color: var(--gold); }
+  .info-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem .55rem; flex: 1; min-width: 200px; max-width: 280px; }
+  .info-item {
+    display: flex; justify-content: space-between; gap: .5rem;
+    font-size: .76rem; background: rgba(0,0,0,.32);
+    padding: .38rem .6rem; border-radius: .6rem;
+    border: 1px solid rgba(255,217,102,.12);
+  }
+  .info-label { color: #a89f8e; }
+  .info-value { font-weight: 700; color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+  .info-value.neg { color: #ff9d9d; }
+  .info-value.pos { color: #a6e8a6; }
+
+  /* ── grid ── */
+  .grid-wrapper { position: relative; max-width: 420px; margin: .7rem auto; }
+  .grid-container {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px;
+    aspect-ratio: 1/1; width: 100%; position: relative; z-index: 1;
+    touch-action: manipulation;
+  }
+  .path-trail { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: visible; }
+  .scout-active-border {
+    position: absolute; inset: -6px; border-radius: 12px;
+    border: 2px solid rgba(100,149,237,0.85);
+    animation: scoutBorderPulse 1.2s ease-in-out infinite;
+    pointer-events: none; z-index: 3; opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .scout-active-border.active { opacity: 1; }
+  @keyframes scoutBorderPulse {
+    0%,100% { box-shadow: 0 0 8px rgba(100,149,237,0.5); }
+    50% { box-shadow: 0 0 22px rgba(100,149,237,0.85); }
+  }
+
+  .tile {
+    aspect-ratio: 1/1; background: linear-gradient(160deg, rgba(34,29,22,.92), rgba(18,15,11,.95));
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.45rem; transition: transform .16s, background .2s, border-color .2s, box-shadow .2s;
+    position: relative;
+    border: 1.5px solid rgba(255,217,102,0.12);
+    user-select: none; z-index: 1; overflow: hidden;
+    font-family: 'Inter', sans-serif;
+  }
+  .tile::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 30% 25%, rgba(255,217,102,.10), transparent 55%);
+    opacity: 0; transition: opacity .25s; pointer-events: none;
+  }
+  .tile.actionable { cursor: pointer; border-color: rgba(255,217,102,.3); }
+  .tile.actionable::before { opacity: 1; }
+  .tile.actionable:hover {
+    border-color: rgba(255,217,102,.75);
+    background: linear-gradient(160deg, rgba(48,41,30,.95), rgba(24,20,14,.96));
+    transform: scale(1.06); z-index: 2;
+    box-shadow: 0 0 14px rgba(255,217,102,.35);
+  }
+  .tile:not(.actionable):not(.scout-target) { cursor: default; }
+  .tile.scout-target { cursor: crosshair; border-color: rgba(100,149,237,.55); }
+  .tile.scout-target::before { background: radial-gradient(circle at 30% 25%, rgba(100,149,237,.18), transparent 55%); opacity: 1; }
+  .tile.scout-target:hover { border-color: rgba(140,180,255,.9); box-shadow: 0 0 14px rgba(100,149,237,.5); }
+
+  .tile.start-tile {
+    background: radial-gradient(circle, rgba(255,217,102,0.32) 0%, rgba(30,26,20,0.92) 72%);
+    border-color: var(--gold-bright); box-shadow: 0 0 16px rgba(255,217,102,0.45);
+  }
+  .tile.visited {
+    background: linear-gradient(160deg, rgba(72,58,30,.9), rgba(40,32,18,.95));
+    border-color: rgba(255,217,102,.5);
+    box-shadow: inset 0 0 12px rgba(255,217,102,.25);
+  }
+  .tile.player-here {
+    border-color: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.65), 0 0 34px rgba(255,217,102,.4);
+    z-index: 2;
+    animation: playerPulse 1.1s ease-in-out infinite;
+  }
+  .tile.player-here::after {
+    content: '';
+    position: absolute; width: 9px; height: 9px; border-radius: 50%;
+    background: #fff; box-shadow: 0 0 10px #fff, 0 0 20px var(--gold);
+    z-index: 3;
+  }
+  @keyframes playerPulse {
+    0%,100% { box-shadow: 0 0 18px rgba(255,255,255,0.55), 0 0 30px rgba(255,217,102,.35); }
+    50% { box-shadow: 0 0 30px rgba(255,255,255,0.9), 0 0 44px rgba(255,217,102,.55); }
+  }
+  .tile.mine-explode {
+    background: radial-gradient(circle, #ff3333 0%, #4a0000 100%) !important;
+    border-color: #ff6b6b !important;
+    animation: mineShake 0.5s ease-out;
+  }
+  .tile.mine-explode::before { display: none; }
+  @keyframes mineShake {
+    0%,100% { transform: translate(0,0); }
+    20% { transform: translate(-3px,2px); }
+    40% { transform: translate(3px,-2px); }
+    60% { transform: translate(-2px,-1px); }
+    80% { transform: translate(2px,1px); }
+  }
+  .tile.revealed-safe {
+    background: linear-gradient(160deg, rgba(76,175,80,.22), rgba(30,26,20,.95));
+    border-color: rgba(76,175,80,.55);
+  }
+  .tile.scout-reveal { animation: scoutFlash 1.5s ease-out; }
+  @keyframes scoutFlash {
+    0% { filter: brightness(2.4); transform: scale(1.1); }
+    35% { filter: brightness(1.25); }
+    100% { filter: brightness(1); transform: scale(1); }
+  }
+  .tile.invalid-flash { animation: invalidShake .4s ease-out; }
+  @keyframes invalidShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  /* spark burst */
+  .tile .spark {
+    position: absolute; left: 50%; top: 50%;
+    width: 5px; height: 5px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold-bright), transparent 70%);
+    pointer-events: none; z-index: 4;
+    animation: sparkOut .65s ease-out forwards;
+  }
+  @keyframes sparkOut {
+    0% { transform: translate(-50%,-50%) scale(.6); opacity: 1; }
+    100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0); opacity: 0; }
+  }
+
+  /* ── message ── */
+  .result-message {
+    text-align: center; font-weight: 600; min-height: 2rem; margin: .5rem 0;
+    font-size: .88rem; display: flex; align-items: center; justify-content: center;
+    transition: color .2s; padding: 0 .4rem;
+  }
+  .result-message .msg.error { color: #ff8a8a; }
+  .result-message .msg.success { color: #a6e8a6; }
+  .result-message .msg.warn { color: #ffcf70; }
+  .result-message .msg.gold { color: var(--gold-bright); }
+  .result-message .msg.info { color: #cfc6b4; }
+
+  /* ── summary ── */
+  .summary-box {
+    background: rgba(20,18,16,0.92); border: 1px solid var(--border-gold);
+    border-radius: 1rem; padding: .85rem 1rem; margin-top: .5rem;
+    text-align: left; font-size: .8rem; display: none; line-height: 1.55;
+    animation: fadeIn .3s ease;
+  }
+  .summary-box.show { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+  .summary-box .sum-title { color: var(--gold-bright); font-weight: 800; font-size: .84rem; margin-bottom: .35rem; display: flex; align-items: center; gap: .4rem; }
+  .summary-row { display: flex; justify-content: space-between; gap: .5rem; color: #bfb6a4; }
+  .summary-row strong { color: #f0e7d2; font-variant-numeric: tabular-nums; }
+  .summary-row .win { color: #a6e8a6; }
+  .summary-row .loss { color: #ff9d9d; }
+
+  /* ── action buttons ── */
+  .action-row { display: flex; gap: .7rem; flex-wrap: wrap; justify-content: center; margin: .8rem 0 .5rem; }
+  .btn {
+    border: none; border-radius: var(--radius-full); font-weight: 700;
+    cursor: pointer; padding: 0.62rem 1.35rem; font-size: 0.88rem;
+    font-family: 'Inter', sans-serif; transition: transform .15s, box-shadow .2s, background .2s, border-color .2s;
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.4rem;
+    border: 1px solid transparent;
+  }
+  .btn:active:not(:disabled) { transform: translateY(2px); }
+  .btn:disabled { opacity: 0.45; pointer-events: none; }
+  .btn-cashout {
+    background: linear-gradient(135deg, #4caf50, #81c784); color: #10240f;
+    box-shadow: 0 4px 0 #2e7d32;
+  }
+  .btn-cashout:hover:not(:disabled) { box-shadow: 0 6px 18px rgba(76,175,80,0.5), 0 4px 0 #2e7d32; transform: translateY(-2px); }
+  .btn-cashout.pulse-btn { animation: cashoutPulse 1.3s ease-in-out infinite; }
+  @keyframes cashoutPulse {
+    0%,100% { box-shadow: 0 4px 0 #2e7d32; }
+    50% { box-shadow: 0 4px 0 #2e7d32, 0 0 28px rgba(76,175,80,0.7); }
+  }
+  .btn-scout {
+    background: rgba(100,149,237,0.18); border: 1px solid rgba(100,149,237,0.5);
+    color: #b8d4ff;
+  }
+  .btn-scout:hover:not(:disabled) { background: rgba(100,149,237,0.32); }
+  .btn-scout.active-mode { background: rgba(100,149,237,0.4); border-color: #b8d4ff; box-shadow: 0 0 18px rgba(100,149,237,.5); }
+  .btn-play {
+    background: linear-gradient(135deg, #f5b042, #ffd966); color: #1a150e;
+    box-shadow: 0 4px 0 #a05f15;
+  }
+  .btn-play:hover:not(:disabled) { box-shadow: 0 6px 18px rgba(255,217,102,0.5), 0 4px 0 #a05f15; transform: translateY(-2px); }
+  .btn-small { padding: .38rem .8rem; font-size: .74rem; }
+
+  /* ── bet row ── */
+  .bet-panel { display: flex; flex-direction: column; gap: .5rem; margin-top: .4rem; }
+  .bet-row { display: flex; gap: .55rem; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .bet-row > span { color: var(--gold); font-weight: 600; font-size: .82rem; }
+  .bet-input {
+    width: 92px; background: #0f0d0b; border: 2px solid var(--gold);
+    border-radius: 25px; padding: 0.5rem; text-align: center;
+    color: var(--gold-bright); font-weight: 700; font-family: 'Inter', sans-serif;
+    font-size: .9rem; font-variant-numeric: tabular-nums;
+  }
+  .bet-input:disabled { opacity: .55; }
+  .difficulty-select {
+    background: #0f0d0b; border: 2px solid var(--gold); border-radius: 25px;
+    padding: 0.45rem 1rem; color: var(--gold-bright); font-weight: 600;
+    cursor: pointer; font-family: 'Inter', sans-serif; font-size: .82rem;
+  }
+  .difficulty-select:disabled { opacity: .55; cursor: default; }
+  .quick-bets { display: flex; gap: .35rem; flex-wrap: wrap; justify-content: center; }
+  .quick-bet {
+    background: rgba(255,217,102,.08); border: 1px solid rgba(255,217,102,.3);
+    color: var(--gold); border-radius: 20px; padding: .3rem .72rem;
+    font-size: .74rem; font-weight: 600; cursor: pointer; transition: .15s;
+    font-family: inherit;
+  }
+  .quick-bet:hover:not(:disabled) { background: rgba(255,217,102,.2); border-color: var(--gold); }
+  .quick-bet:disabled { opacity: .4; cursor: not-allowed; }
+  .diff-hint { font-size: .7rem; color: #918877; }
+
+  /* ── session panel ── */
+  .session-panel {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem;
+    margin-top: .9rem; background: rgba(0,0,0,.28);
+    border: 1px solid rgba(255,217,102,.12); border-radius: .8rem; padding: .55rem;
+  }
+  .session-item { text-align: center; font-size: .68rem; color: #a89f8e; display: flex; flex-direction: column; gap: .15rem; }
+  .session-item strong { color: var(--gold-bright); font-size: .84rem; font-variant-numeric: tabular-nums; }
+  .session-item strong.neg { color: #ff9d9d; }
+  .session-item strong.pos { color: #a6e8a6; }
+
+  /* ── fx layer ── */
+  #fxLayer { position: fixed; inset: 0; pointer-events: none; z-index: 6000; overflow: hidden; }
+  .fx-coin { position: absolute; font-size: 1rem; animation: coinFly .9s ease-out forwards; }
+  @keyframes coinFly {
+    0% { transform: translate(0,0) scale(1); opacity: 1; }
+    100% { transform: translate(var(--dx), var(--dy)) scale(.3); opacity: 0; }
+  }
+
+  @media (max-width: 460px) {
+    body { padding: .9rem; padding-bottom: max(.9rem, env(safe-area-inset-bottom)); }
+    .main-card { padding: 1rem; border-radius: 1.4rem; }
+    .tile { font-size: 1.05rem; border-radius: 5px; }
+    .grid-container { gap: 3px; }
+    .multiplier-display { font-size: 2rem; }
+    .info-panel { gap: .6rem; }
+    .info-stats { min-width: 160px; }
+    .session-panel { grid-template-columns: 1fr 1fr; }
+    .bet-input { width: 80px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+    .particle, .fx-coin { display: none !important; }
+  }
+</style>
 </head>
 <body>
-<div class="particles-container" id="particlesContainer"></div>
+<div class="particles-container" id="particlesContainer" aria-hidden="true"></div>
+<div id="fxLayer" aria-hidden="true"></div>
+
 <div class="game-container">
-    <div class="top-nav">
-        <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
-        <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD</div>
-        <button id="soundToggleBtn" class="sound-btn"><i class="fas fa-volume-up"></i></button>
-    </div>
+  <div class="top-nav">
+    <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
+    <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD</div>
+    <button id="soundToggleBtn" class="sound-btn" aria-label="Toggle sound" aria-pressed="true"><i class="fas fa-volume-up"></i></button>
+  </div>
 
-    <div class="main-card">
-        <h2 style="color:var(--gold-bright);"><i class="fas fa-map"></i> GOLD TILE PATH</h2>
+  <div class="main-card" id="mainCard">
+    <h2><i class="fas fa-map"></i> GOLD TILE PATH</h2>
+
+    <div class="info-panel">
+      <div class="info-mult">
         <div class="multiplier-display" id="multiplierDisplay">1.000×</div>
-        <div class="steps-info">🦶 <span id="stepsCount">0</span> safe steps | 💰 Cash: <span id="cashValue">0</span> GOLD</div>
-
-        <div class="grid-wrapper" id="gridWrapper">
-            <div class="scout-active-border" id="scoutBorder"></div>
-            <div class="grid-container" id="gridContainer"></div>
-        </div>
-
-        <div class="result-message" id="resultMessage">✨ Set bet & start a new round</div>
-        <div class="summary-box" id="summaryBox"></div>
-
-        <div class="action-row" id="actionRow">
-            <button class="btn btn-cashout" id="cashoutBtn" disabled><i class="fas fa-hand-holding-usd"></i> CASH OUT</button>
-            <button class="btn btn-scout" id="scoutBtn" disabled><i class="fas fa-search"></i> Scout Coin (<span id="scoutCost">20</span> GOLD)</button>
-        </div>
-
-        <div class="bet-row" id="betRow">
-            <span style="color:var(--gold); font-weight:600;">BET</span>
-            <input type="number" id="betAmount" class="bet-input" value="50" min="1" step="1">
-            <select id="difficultySelect" class="difficulty-select">
-                <option value="easy">Easy</option>
-                <option value="normal" selected>Normal</option>
-                <option value="hard">Hard</option>
-            </select>
-            <button class="btn btn-play" id="startBtn"><i class="fas fa-play"></i> START ROUND</button>
-        </div>
-
-        <div id="sessionProfitDisplay" style="font-size:0.8rem;color:#bfb6a4;margin-top:0.3rem;"></div>
+        <div class="steps-info">🦶 <strong id="stepsCount">0</strong> safe steps</div>
+      </div>
+      <div class="info-stats">
+        <div class="info-item"><span class="info-label">Payout</span><span class="info-value" id="payoutValue">0.00</span></div>
+        <div class="info-item"><span class="info-label">Profit</span><span class="info-value" id="profitValue">+0.00</span></div>
+        <div class="info-item"><span class="info-label">Bet</span><span class="info-value" id="betValue">50</span></div>
+        <div class="info-item"><span class="info-label">Difficulty</span><span class="info-value" id="diffValue">Normal</span></div>
+      </div>
     </div>
+
+    <div class="grid-wrapper" id="gridWrapper">
+      <svg class="path-trail" id="pathTrail" aria-hidden="true"></svg>
+      <div class="scout-active-border" id="scoutBorder" aria-hidden="true"></div>
+      <div class="grid-container" id="gridContainer" role="grid" aria-label="Tile path board"></div>
+    </div>
+
+    <div class="result-message" id="resultMessage" role="status" aria-live="polite">
+      <span class="msg info">✨ Set your bet and start a round</span>
+    </div>
+
+    <div class="summary-box" id="summaryBox" role="region" aria-label="Round summary"></div>
+
+    <div class="action-row">
+      <button class="btn btn-cashout" id="cashoutBtn" disabled><i class="fas fa-hand-holding-usd"></i> CASH OUT</button>
+      <button class="btn btn-scout" id="scoutBtn" disabled><i class="fas fa-search"></i> Scout (<span id="scoutCost">20</span> GOLD)</button>
+    </div>
+    <div class="diff-hint" id="scoutHint" style="margin-bottom:.3rem;">Scouts used this round: <strong id="scoutCount">0</strong></div>
+
+    <div class="bet-panel">
+      <div class="bet-row">
+        <span>BET</span>
+        <input type="number" id="betAmount" class="bet-input" value="50" min="1" step="1" inputmode="numeric" aria-label="Bet amount">
+        <select id="difficultySelect" class="difficulty-select" aria-label="Difficulty">
+          <option value="easy">Easy · 4–6 mines</option>
+          <option value="normal" selected>Normal · 6–10 mines</option>
+          <option value="hard">Hard · 10–14 mines</option>
+        </select>
+        <button class="btn btn-play" id="startBtn"><i class="fas fa-play"></i> START ROUND</button>
+      </div>
+      <div class="quick-bets" id="quickBets">
+        <button class="quick-bet" data-bet="10">10</button>
+        <button class="quick-bet" data-bet="25">25</button>
+        <button class="quick-bet" data-bet="50">50</button>
+        <button class="quick-bet" data-bet="100">100</button>
+        <button class="quick-bet" data-bet="max">MAX</button>
+      </div>
+    </div>
+
+    <div class="session-panel">
+      <div class="session-item"><span>Session P/L</span><strong id="sessionPL">+0.00</strong></div>
+      <div class="session-item"><span>Rounds</span><strong id="sessionRounds">0</strong></div>
+      <div class="session-item"><span>W / L</span><strong id="sessionWL">0 / 0</strong></div>
+      <div class="session-item"><span>Best Multi</span><strong id="sessionBest">1.00×</strong></div>
+    </div>
+  </div>
 </div>
 
 <script>
-    (function() {
-        // ── AUDIO ──
-        let audioCtx = null, soundEnabled = true;
-        function initAudio() { if (!audioCtx && soundEnabled) audioCtx = new (window.AudioContext || window.webkitAudioContext)(); }
-        function playTone(type) {
-            if (!soundEnabled) return;
-            try {
-                initAudio(); if (!audioCtx) return;
-                const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-                osc.connect(gain); gain.connect(audioCtx.destination);
-                if (type === 'step') { osc.type = 'sine';
-                    osc.frequency.value = 700 + Math.random() * 200;
-                    gain.gain.setValueAtTime(0.07, now); osc.start();
-                    osc.stop(now + 0.12); }
-                else if (type === 'multiplier') { osc.type = 'sine';
-                    osc.frequency.value = 1100;
-                    gain.gain.setValueAtTime(0.08, now); osc.start();
-                    osc.stop(now + 0.25); }
-                else if (type === 'scout') { osc.type = 'sine';
-                    osc.frequency.value = 500;
-                    gain.gain.setValueAtTime(0.05, now); osc.start();
-                    osc.stop(now + 0.3); }
-                else if (type === 'cashout') { osc.type = 'sine';
-                    osc.frequency.value = 880;
-                    gain.gain.setValueAtTime(0.1, now); osc.start();
-                    osc.stop(now + 0.5); }
-                else if (type === 'mine') { osc.type = 'sawtooth';
-                    osc.frequency.value = 80;
-                    gain.gain.setValueAtTime(0.15, now); osc.start();
-                    osc.stop(now + 0.7); }
-            } catch (e) {}
+(() => {
+  'use strict';
+
+  /* =====================================================
+     GOLD TILE PATH — polished tile-path gold game
+     ===================================================== */
+
+  const GRID_SIZE = 7;
+  const MIN_BET = 1;
+  const BASE_SCOUT_COST = 20;
+  const SCOUT_COST_MULT = 2;
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const DIFFICULTY = {
+    easy:   { mines: [4, 6],   factor: 1.30, label: 'Easy',   desc: '4–6 mines · lower risk' },
+    normal: { mines: [6, 10],  factor: 1.35, label: 'Normal', desc: '6–10 mines · balanced' },
+    hard:   { mines: [10, 14], factor: 1.42, label: 'Hard',   desc: '10–14 mines · high risk' }
+  };
+
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+  const fmt = (n, d = 2) => (isFinite(n) ? n.toFixed(d) : '0');
+
+  /* ────────────────────────────
+     AUDIO
+     ──────────────────────────── */
+  const audio = {
+    ctx: null,
+    enabled: true,
+    init() {
+      if (!this.ctx && this.enabled) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        } catch (e) { /* ignore */ }
+      }
+    },
+    resume() {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { this.ctx.resume(); } catch (e) { /* ignore */ }
+      }
+    },
+    tone(type) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx) return;
+      this.resume();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      try {
+        switch (type) {
+          case 'start':
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(330, now);
+            osc.frequency.exponentialRampToValueAtTime(660, now + 0.18);
+            gain.gain.setValueAtTime(0.10, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now); osc.stop(now + 0.35); break;
+          case 'step':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(680 + Math.random() * 160, now);
+            gain.gain.setValueAtTime(0.07, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+            osc.start(now); osc.stop(now + 0.16); break;
+          case 'multiplier':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(1000, now);
+            osc.frequency.setValueAtTime(1300, now + 0.08);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now); osc.stop(now + 0.3); break;
+          case 'scout':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(480, now);
+            osc.frequency.exponentialRampToValueAtTime(720, now + 0.2);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
+            osc.start(now); osc.stop(now + 0.34); break;
+          case 'cashout':
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(700, now);
+            osc.frequency.setValueAtTime(1050, now + 0.12);
+            osc.frequency.setValueAtTime(1400, now + 0.24);
+            gain.gain.setValueAtTime(0.12, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+            osc.start(now); osc.stop(now + 0.6); break;
+          case 'mine':
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(150, now);
+            osc.frequency.exponentialRampToValueAtTime(55, now + 0.55);
+            gain.gain.setValueAtTime(0.16, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.7);
+            osc.start(now); osc.stop(now + 0.72); break;
+          case 'error':
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(240, now);
+            gain.gain.setValueAtTime(0.06, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+            osc.start(now); osc.stop(now + 0.16); break;
         }
+      } catch (e) { /* ignore */ }
+    }
+  };
 
-        // ── USER DATA ──
-        let currentUser = null;
+  /* ────────────────────────────
+     STORAGE / USER
+     ──────────────────────────── */
+  const store = {
+    getUsers() {
+      try {
+        const raw = localStorage.getItem('gold_users');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    },
+    saveUsers(users) {
+      try { localStorage.setItem('gold_users', JSON.stringify(users)); } catch (e) { /* ignore */ }
+    }
+  };
 
-        function getUsers() { return JSON.parse(localStorage.getItem('gold_users') || '{}'); }
-        function saveUsers(users) { localStorage.setItem('gold_users', JSON.stringify(users)); }
+  let currentUser = null;
 
-        function initializeUserStats(u) {
-            const defaults = {
-                globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0,
-                    bestStreak: 0, totalWins: 0 },
-                transactions: [],
-                gameOutcomes: [],
-                gamePlayCount: {},
-                bankBalance: 0,
-                xp: 0,
-                avatar: 'fas fa-crown',
-                theme: 'theme-gold',
-                earnedAchievements: [],
-                dailyBalanceSnapshots: [],
-                tilePathStats: { roundsPlayed: 0, wins: 0, losses: 0, bestMultiplier: 1.0, mostSteps: 0,
-                    totalScoutCoins: 0, totalBet: 0, totalWin: 0 }
-            };
-            for (let k in defaults)
-                if (u[k] === undefined) u[k] = defaults[k];
-            if (!u.tilePathStats) u.tilePathStats = defaults.tilePathStats;
-            return u;
+  function initializeUserStats(u) {
+    if (!u || typeof u !== 'object') return null;
+    const defaults = {
+      balance: 0,
+      globalStats: {
+        totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0,
+        currentStreak: 0, bestStreak: 0, totalWins: 0
+      },
+      transactions: [],
+      gameOutcomes: [],
+      gamePlayCount: {},
+      bankBalance: 0,
+      xp: 0,
+      avatar: 'fas fa-crown',
+      theme: 'theme-gold',
+      earnedAchievements: [],
+      dailyBalanceSnapshots: [],
+      tilePathStats: {
+        roundsPlayed: 0, wins: 0, losses: 0, bestMultiplier: 1.0,
+        mostSteps: 0, totalScoutCoins: 0, totalBet: 0, totalWin: 0
+      }
+    };
+    for (const k in defaults) if (u[k] === undefined) u[k] = defaults[k];
+
+    if (!u.globalStats || typeof u.globalStats !== 'object') u.globalStats = defaults.globalStats;
+    for (const k in defaults.globalStats) {
+      if (typeof u.globalStats[k] !== 'number' || !isFinite(u.globalStats[k])) u.globalStats[k] = defaults.globalStats[k];
+    }
+
+    if (!u.tilePathStats || typeof u.tilePathStats !== 'object') u.tilePathStats = defaults.tilePathStats;
+    for (const k in defaults.tilePathStats) {
+      if (typeof u.tilePathStats[k] !== 'number' || !isFinite(u.tilePathStats[k])) {
+        u.tilePathStats[k] = defaults.tilePathStats[k];
+      }
+    }
+
+    if (typeof u.balance !== 'number' || !isFinite(u.balance)) u.balance = 0;
+    u.balance = Math.max(0, u.balance);
+    if (!Array.isArray(u.transactions)) u.transactions = [];
+    if (!Array.isArray(u.gameOutcomes)) u.gameOutcomes = [];
+    if (!u.gamePlayCount || typeof u.gamePlayCount !== 'object') u.gamePlayCount = {};
+    if (!Array.isArray(u.earnedAchievements)) u.earnedAchievements = [];
+    return u;
+  }
+
+  function loadUser() {
+    let sess;
+    try {
+      const raw = sessionStorage.getItem('gold_current_user');
+      if (!raw) return false;
+      sess = JSON.parse(raw);
+    } catch (e) { return false; }
+    if (!sess || !sess.username) return false;
+    const users = store.getUsers();
+    let user = users[sess.username];
+    if (!user) return false;
+    currentUser = initializeUserStats(user);
+    if (!currentUser) return false;
+    sess.balance = currentUser.balance;
+    try { sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); } catch (e) { /* ignore */ }
+    return true;
+  }
+
+  function saveUser() {
+    if (!currentUser) return;
+    const users = store.getUsers();
+    users[currentUser.username] = currentUser;
+    store.saveUsers(users);
+    try {
+      const raw = sessionStorage.getItem('gold_current_user');
+      if (raw) {
+        const sess = JSON.parse(raw);
+        sess.balance = currentUser.balance;
+        sessionStorage.setItem('gold_current_user', JSON.stringify(sess));
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  /* ────────────────────────────
+     STATE
+     ──────────────────────────── */
+  const state = {
+    board: [],
+    playerPos: { row: -1, col: -1 },
+    startPos: { row: -1, col: -1 },
+    path: [],
+    safeSteps: 0,
+    multiplier: 1.0,
+    bet: 50,
+    difficulty: 'normal',
+    gameActive: false,
+    busy: false,
+    scoutMode: false,
+    scoutCost: BASE_SCOUT_COST,
+    scoutUsed: 0,
+    streak: 0,
+    sessionEarned: 0,
+    sessionOutflow: 0,
+    sessionRounds: 0,
+    sessionWins: 0,
+    sessionLosses: 0,
+    sessionBestMult: 1.0,
+    lastRoundSummary: null
+  };
+
+  let tileElements = [];
+
+  /* ────────────────────────────
+     DOM
+     ──────────────────────────── */
+  const $ = id => document.getElementById(id);
+  const dom = {
+    grid: $('gridContainer'),
+    gridWrapper: $('gridWrapper'),
+    pathTrail: $('pathTrail'),
+    scoutBorder: $('scoutBorder'),
+    multiplier: $('multiplierDisplay'),
+    steps: $('stepsCount'),
+    payout: $('payoutValue'),
+    profit: $('profitValue'),
+    betValue: $('betValue'),
+    diffValue: $('diffValue'),
+    message: $('resultMessage'),
+    summary: $('summaryBox'),
+    cashoutBtn: $('cashoutBtn'),
+    scoutBtn: $('scoutBtn'),
+    scoutCost: $('scoutCost'),
+    scoutCount: $('scoutCount'),
+    startBtn: $('startBtn'),
+    betInput: $('betAmount'),
+    difficultySelect: $('difficultySelect'),
+    sessionPL: $('sessionPL'),
+    sessionRounds: $('sessionRounds'),
+    sessionWL: $('sessionWL'),
+    sessionBest: $('sessionBest'),
+    balance: $('headerBalance'),
+    balanceTag: $('balanceTag'),
+    soundBtn: $('soundToggleBtn'),
+    mainCard: $('mainCard')
+  };
+
+  /* ────────────────────────────
+     HELPERS
+     ──────────────────────────── */
+  function msg(text, type = 'info') {
+    dom.message.innerHTML = `<span class="msg ${type}">${text}</span>`;
+  }
+
+  function setSummary(html) {
+    dom.summary.innerHTML = html;
+    dom.summary.classList.toggle('show', !!html);
+  }
+
+  function updateBalanceDisplay() {
+    if (!currentUser) return;
+    const txt = Number(currentUser.balance || 0).toLocaleString(undefined, { maximumFractionDigits: 2 });
+    if (dom.balance.textContent !== txt) {
+      dom.balance.textContent = txt;
+      dom.balanceTag.classList.add('pulse');
+      setTimeout(() => dom.balanceTag.classList.remove('pulse'), 520);
+    }
+  }
+
+  function updateSessionDisplay() {
+    const pl = state.sessionEarned - state.sessionOutflow;
+    dom.sessionPL.textContent = (pl >= 0 ? '+' : '') + fmt(pl);
+    dom.sessionPL.classList.toggle('neg', pl < 0);
+    dom.sessionPL.classList.toggle('pos', pl > 0);
+    dom.sessionRounds.textContent = state.sessionRounds;
+    dom.sessionWL.textContent = state.sessionWins + ' / ' + state.sessionLosses;
+    dom.sessionBest.textContent = fmt(state.sessionBestMult, 2) + '×';
+  }
+
+  function isAdjacentToPlayer(r, c) {
+    const p = state.playerPos;
+    if (p.row < 0 || p.col < 0) return false;
+    return Math.abs(p.row - r) + Math.abs(p.col - c) === 1;
+  }
+
+  function computeMultiplier(steps) {
+    const factor = DIFFICULTY[state.difficulty].factor + state.streak * 0.04;
+    return Math.pow(factor, steps);
+  }
+
+  /* ────────────────────────────
+     BOARD SETUP
+     ──────────────────────────── */
+  function emptyBoard() {
+    const b = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      b[r] = [];
+      for (let c = 0; c < GRID_SIZE; c++) {
+        b[r][c] = { type: 'coin', revealed: false, visited: false };
+      }
+    }
+    return b;
+  }
+
+  function generateBoard(difficulty) {
+    const b = emptyBoard();
+    const startR = Math.floor(Math.random() * GRID_SIZE);
+    const startC = Math.floor(Math.random() * GRID_SIZE);
+    b[startR][startC] = { type: 'start', revealed: true, visited: true };
+
+    const [minMines, maxMines] = DIFFICULTY[difficulty].mines;
+    const mineCount = minMines + Math.floor(Math.random() * (maxMines - minMines + 1));
+    let placed = 0;
+    let guard = 0;
+    while (placed < mineCount && guard < 500) {
+      guard++;
+      const r = Math.floor(Math.random() * GRID_SIZE);
+      const c = Math.floor(Math.random() * GRID_SIZE);
+      if ((r === startR && c === startC) || b[r][c].type === 'mine') continue;
+      b[r][c].type = 'mine';
+      placed++;
+    }
+
+    state.board = b;
+    state.startPos = { row: startR, col: startC };
+    state.playerPos = { row: startR, col: startC };
+    state.path = [{ row: startR, col: startC }];
+    state.safeSteps = 0;
+    state.multiplier = 1.0;
+    state.scoutCost = BASE_SCOUT_COST;
+    state.scoutUsed = 0;
+    state.scoutMode = false;
+    state.gameActive = true;
+  }
+
+  /* ────────────────────────────
+     TILE RENDERING
+     ──────────────────────────── */
+  function createTileElements() {
+    dom.grid.innerHTML = '';
+    tileElements = [];
+    for (let r = 0; r < GRID_SIZE; r++) {
+      tileElements[r] = [];
+      for (let c = 0; c < GRID_SIZE; c++) {
+        const tile = document.createElement('div');
+        tile.className = 'tile';
+        tile.dataset.row = r;
+        tile.dataset.col = c;
+        tile.setAttribute('role', 'gridcell');
+        tile.tabIndex = -1;
+        dom.grid.appendChild(tile);
+        tileElements[r][c] = tile;
+      }
+    }
+  }
+
+  function updateTileDisplay(r, c) {
+    const tile = tileElements[r][c];
+    if (!tile) return;
+    const cell = state.board[r][c];
+    const isPlayer = r === state.playerPos.row && c === state.playerPos.col;
+    const isAdj = isAdjacentToPlayer(r, c);
+    const classes = ['tile'];
+    let text = '';
+
+    if (cell.type === 'start') {
+      classes.push('start-tile');
+      text = '⭐';
+    }
+
+    if (cell.revealed) {
+      if (cell.type === 'mine') { classes.push('mine-explode'); text = '💣'; }
+      else if (cell.type === 'coin') { classes.push('revealed-safe'); text = '🪙'; }
+    }
+
+    if (cell.visited && cell.type !== 'start') {
+      classes.push('visited');
+      if (!text && !cell.revealed) text = '';
+    }
+
+    if (isPlayer) {
+      classes.push('player-here');
+    } else if (state.gameActive && !state.scoutMode && isAdj && !cell.visited && !cell.revealed) {
+      classes.push('actionable');
+    }
+
+    if (state.scoutMode && state.gameActive && !cell.visited && !cell.revealed) {
+      classes.push('scout-target');
+    }
+
+    tile.className = classes.join(' ');
+    tile.textContent = text;
+
+    // accessibility label
+    let label = `Row ${r + 1}, column ${c + 1}: `;
+    if (isPlayer) label += 'your position';
+    else if (cell.visited) label += 'visited safe tile';
+    else if (cell.revealed && cell.type === 'mine') label += 'revealed mine';
+    else if (cell.revealed && cell.type === 'coin') label += 'revealed coin';
+    else label += 'unrevealed';
+    tile.setAttribute('aria-label', label);
+
+    tile.tabIndex = isPlayer ? 0 : -1;
+  }
+
+  function refreshAllTiles() {
+    for (let r = 0; r < GRID_SIZE; r++) {
+      for (let c = 0; c < GRID_SIZE; c++) updateTileDisplay(r, c);
+    }
+  }
+
+  /* ────────────────────────────
+     PATH TRAIL (SVG)
+     ──────────────────────────── */
+  function drawPathTrail() {
+    const svg = dom.pathTrail;
+    const wrap = dom.gridWrapper;
+    if (!svg || !wrap) return;
+    const wr = wrap.getBoundingClientRect();
+    if (wr.width < 10) { svg.innerHTML = ''; return; }
+    svg.setAttribute('viewBox', `0 0 ${wr.width} ${wr.height}`);
+
+    const pts = [];
+    for (const p of state.path) {
+      const tile = tileElements[p.row] && tileElements[p.row][p.col];
+      if (!tile) continue;
+      const tr = tile.getBoundingClientRect();
+      if (tr.width === 0) continue;
+      pts.push([
+        tr.left - wr.left + tr.width / 2,
+        tr.top - wr.top + tr.height / 2
+      ]);
+    }
+    if (pts.length < 2) { svg.innerHTML = ''; return; }
+    const poly = pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
+    svg.innerHTML =
+      `<polyline points="${poly}" fill="none" stroke="rgba(255,217,102,0.16)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<polyline points="${poly}" fill="none" stroke="rgba(255,217,102,0.72)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+  }
+
+  /* ────────────────────────────
+     STATS / BUTTONS UI
+     ──────────────────────────── */
+  function updateAllStats() {
+    const mult = state.multiplier;
+    dom.multiplier.textContent = fmt(mult, 3) + '×';
+    dom.multiplier.classList.remove('tier-2', 'tier-3', 'tier-4');
+    if (mult >= 10) dom.multiplier.classList.add('tier-4');
+    else if (mult >= 5) dom.multiplier.classList.add('tier-3');
+    else if (mult >= 2) dom.multiplier.classList.add('tier-2');
+
+    dom.steps.textContent = state.safeSteps;
+
+    const payout = state.bet * mult;
+    const profit = payout - state.bet;
+    dom.payout.textContent = fmt(payout);
+    dom.profit.textContent = (profit >= 0 ? '+' : '') + fmt(profit);
+    dom.profit.classList.toggle('neg', profit < 0);
+    dom.profit.classList.toggle('pos', profit > 0);
+    dom.betValue.textContent = state.bet;
+    dom.diffValue.textContent = DIFFICULTY[state.difficulty].label;
+  }
+
+  function pulseMultiplier() {
+    dom.multiplier.classList.remove('pulse');
+    void dom.multiplier.offsetWidth;
+    dom.multiplier.classList.add('pulse');
+  }
+
+  function updateScoutUI() {
+    dom.scoutCost.textContent = state.scoutCost;
+    dom.scoutCount.textContent = state.scoutUsed;
+    dom.scoutBorder.classList.toggle('active', state.scoutMode);
+    dom.scoutBtn.classList.toggle('active-mode', state.scoutMode);
+    dom.scoutBtn.disabled = !state.gameActive || state.scoutMode || state.busy || !currentUser || currentUser.balance < state.scoutCost;
+  }
+
+  function updateButtons() {
+    dom.cashoutBtn.disabled = !state.gameActive || state.busy;
+    if (state.gameActive && state.multiplier >= 5) dom.cashoutBtn.classList.add('pulse-btn');
+    else dom.cashoutBtn.classList.remove('pulse-btn');
+    updateScoutUI();
+    if (!state.gameActive) {
+      const v = parseInt(dom.betInput.value, 10);
+      const valid = Number.isFinite(v) && v >= MIN_BET && currentUser && v <= currentUser.balance;
+      dom.startBtn.disabled = !valid;
+    }
+  }
+
+  function validateBet() {
+    if (!currentUser) { dom.startBtn.disabled = true; return; }
+    if (state.gameActive) { dom.startBtn.disabled = true; return; }
+    const v = parseInt(dom.betInput.value, 10);
+    const valid = Number.isFinite(v) && v >= MIN_BET && v <= currentUser.balance;
+    dom.startBtn.disabled = !valid;
+  }
+
+  /* ────────────────────────────
+     EFFECTS
+     ──────────────────────────── */
+  function spawnSparks(tile) {
+    if (REDUCED_MOTION) return;
+    for (let i = 0; i < 7; i++) {
+      const s = document.createElement('span');
+      s.className = 'spark';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 12 + Math.random() * 26;
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(1) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(1) + 'px');
+      s.style.animationDelay = (Math.random() * 60).toFixed(0) + 'ms';
+      tile.appendChild(s);
+      setTimeout(() => s.remove(), 800);
+    }
+  }
+
+  function coinBurstAt(el) {
+    if (REDUCED_MOTION || !el) return;
+    const rect = el.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const layer = $('fxLayer');
+    for (let i = 0; i < 16; i++) {
+      const s = document.createElement('span');
+      s.className = 'fx-coin';
+      s.textContent = '🪙';
+      s.style.left = cx + 'px';
+      s.style.top = cy + 'px';
+      const ang = Math.random() * Math.PI * 2;
+      const dist = 40 + Math.random() * 90;
+      s.style.setProperty('--dx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+      s.style.setProperty('--dy', (Math.sin(ang) * dist).toFixed(0) + 'px');
+      layer.appendChild(s);
+      setTimeout(() => s.remove(), 950);
+    }
+  }
+
+  function shakeCard() {
+    if (REDUCED_MOTION) return;
+    dom.mainCard.classList.remove('shake');
+    void dom.mainCard.offsetWidth;
+    dom.mainCard.classList.add('shake');
+    setTimeout(() => dom.mainCard.classList.remove('shake'), 550);
+  }
+
+  /* ────────────────────────────
+     ROUND FLOW
+     ──────────────────────────── */
+  function startRound() {
+    if (state.gameActive || state.busy || !currentUser) return;
+    const b = parseInt(dom.betInput.value, 10);
+    if (!Number.isFinite(b) || b < MIN_BET) { msg('Enter a valid bet (minimum ' + MIN_BET + ').', 'error'); audio.tone('error'); return; }
+    if (b > currentUser.balance) { msg('Bet exceeds your balance.', 'error'); audio.tone('error'); return; }
+
+    state.bet = b;
+    state.difficulty = dom.difficultySelect.value;
+
+    currentUser.balance -= b;
+    saveUser();
+    updateBalanceDisplay();
+
+    state.sessionOutflow += b;
+    state.sessionRounds++;
+    updateSessionDisplay();
+
+    generateBoard(state.difficulty);
+    refreshAllTiles();
+    updateAllStats();
+    updateButtons();
+    updateScoutUI();
+    drawPathTrail();
+
+    dom.startBtn.disabled = true;
+    dom.betInput.disabled = true;
+    dom.difficultySelect.disabled = true;
+    document.querySelectorAll('.quick-bet').forEach(el => el.disabled = true);
+
+    setSummary('');
+    msg('👣 Move to an adjacent tile. Find coins, avoid mines!', 'info');
+    audio.tone('start');
+  }
+
+  function moveTo(r, c) {
+    const cell = state.board[r][c];
+    if (!cell) return;
+
+    if (cell.type === 'mine') {
+      state.busy = true;
+      cell.revealed = true;
+      state.playerPos = { row: r, col: c };
+      state.path.push({ row: r, col: c });
+      refreshAllTiles();
+      drawPathTrail();
+      audio.tone('mine');
+      shakeCard();
+      msg('💥 MINE! You lost your bet.', 'error');
+      endRound(false, 0, 'mine');
+      return;
+    }
+
+    // safe tile
+    cell.visited = true;
+    cell.revealed = true;
+    state.playerPos = { row: r, col: c };
+    state.path.push({ row: r, col: c });
+    state.safeSteps++;
+    state.multiplier = computeMultiplier(state.safeSteps);
+
+    spawnSparks(tileElements[r][c]);
+    audio.tone('step');
+    setTimeout(() => audio.tone('multiplier'), 120);
+    pulseMultiplier();
+
+    refreshAllTiles();
+    drawPathTrail();
+    updateAllStats();
+    updateButtons();
+
+    if (state.multiplier >= 5) {
+      msg(`🔥 ${fmt(state.multiplier, 2)}× — consider cashing out!`, 'gold');
+    } else {
+      msg('Safe! Keep going or cash out.', 'info');
+    }
+  }
+
+  function cashOut() {
+    if (!state.gameActive || state.busy) return;
+    const winAmount = state.bet * state.multiplier;
+    audio.tone('cashout');
+    coinBurstAt(dom.cashoutBtn);
+    msg(`💰 Cashed out at ${fmt(state.multiplier, 3)}× for ${fmt(winAmount)} GOLD!`, 'success');
+    endRound(true, winAmount, 'cashout');
+  }
+
+  function endRound(won, winAmount, reason) {
+    state.gameActive = false;
+    state.scoutMode = false;
+    state.busy = true;
+
+    // accounting
+    state.sessionEarned += winAmount;
+    if (won) state.streak++;
+    else state.streak = 0;
+
+    if (!currentUser) return;
+
+    const gs = currentUser.globalStats;
+    const tps = currentUser.tilePathStats;
+
+    gs.totalGames++;
+    gs.totalWagered += state.bet;
+    gs.totalWon += winAmount;
+
+    if (won) {
+      gs.totalWins++;
+      gs.currentStreak = state.streak;
+      if (state.streak > gs.bestStreak) gs.bestStreak = state.streak;
+      tps.wins++;
+      tps.totalWin += winAmount;
+      currentUser.balance += winAmount;
+      state.sessionWins++;
+    } else {
+      gs.currentStreak = 0;
+      tps.losses++;
+      state.sessionLosses++;
+    }
+
+    tps.roundsPlayed++;
+    tps.totalBet += state.bet;
+    if (state.multiplier > tps.bestMultiplier) tps.bestMultiplier = state.multiplier;
+    if (state.safeSteps > tps.mostSteps) tps.mostSteps = state.safeSteps;
+
+    currentUser.xp = (currentUser.xp || 0) + state.bet * Math.max(1, state.safeSteps);
+    currentUser.gamePlayCount['tile-path'] = (currentUser.gamePlayCount['tile-path'] || 0) + 1;
+
+    currentUser.gameOutcomes.unshift({
+      game: 'TilePath',
+      result: won ? 'win' : 'loss',
+      profit: won ? winAmount - state.bet : -state.bet,
+      multiplier: state.multiplier,
+      steps: state.safeSteps,
+      difficulty: state.difficulty,
+      date: new Date().toISOString()
+    });
+    if (currentUser.gameOutcomes.length > 50) currentUser.gameOutcomes.pop();
+
+    currentUser.transactions.unshift({
+      desc: `🗺️ Tile Path (${DIFFICULTY[state.difficulty].label}) | Bet ${state.bet} → ${won ? 'Won ' + fmt(winAmount) : 'Mine exploded'}`,
+      amount: won ? winAmount - state.bet : -state.bet,
+      type: won ? 'game_win' : 'game_loss',
+      date: new Date().toISOString()
+    });
+    if (currentUser.transactions.length > 120) currentUser.transactions.pop();
+
+    if (state.multiplier > state.sessionBestMult) state.sessionBestMult = state.multiplier;
+
+    saveUser();
+    updateBalanceDisplay();
+    updateSessionDisplay();
+
+    revealBoard(reason);
+    showRoundSummary(won, winAmount);
+
+    setTimeout(() => {
+      state.busy = false;
+      dom.startBtn.disabled = false;
+      dom.betInput.disabled = false;
+      dom.difficultySelect.disabled = false;
+      document.querySelectorAll('.quick-bet').forEach(el => el.disabled = false);
+      updateButtons();
+      validateBet();
+    }, won ? 650 : 1450);
+  }
+
+  function revealBoard(reason) {
+    if (reason === 'mine') {
+      const mines = [];
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (state.board[r][c].type === 'mine') mines.push([r, c]);
         }
-        async function loadUser() {
-            const sess = sessionStorage.getItem('gold_current_user');
-            if (!sess) { window.location.href = '../../sign-in.html'; return false; }
-            const sessionUser = JSON.parse(sess);
-            const users = getUsers();
-            let user = users[sessionUser.username];
-            if (!user) { sessionStorage.removeItem('gold_current_user');
-                window.location.href = '../../sign-in.html'; return false; }
-            currentUser = initializeUserStats(user);
-            sessionUser.balance = currentUser.balance;
-            sessionStorage.setItem('gold_current_user', JSON.stringify(sessionUser));
-            return true;
+      }
+      mines.forEach(([r, c], i) => {
+        setTimeout(() => {
+          state.board[r][c].revealed = true;
+          updateTileDisplay(r, c);
+        }, 120 + i * 55);
+      });
+    } else {
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          state.board[r][c].revealed = true;
+          updateTileDisplay(r, c);
         }
-        async function saveUser() {
-            const users = getUsers();
-            users[currentUser.username] = currentUser;
-            saveUsers(users);
-            const sess = JSON.parse(sessionStorage.getItem('gold_current_user'));
-            if (sess) { sess.balance = currentUser.balance;
-                sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
-        }
-        function updateBalanceDisplay() { document.getElementById('headerBalance').textContent = currentUser.balance.toLocaleString(); }
+      }
+    }
+  }
 
-        // ── GAME STATE ──
-        const GRID_SIZE = 7;
-        const DIFFICULTY_MINES = { easy: [4,6], normal: [6,10], hard: [10,14] };
-        const BASE_SCOUT_COST = 20;
-        const SCOUT_COST_MULTIPLIER = 2;
+  function showRoundSummary(won, winAmount) {
+    const profit = won ? winAmount - state.bet : -state.bet;
+    const rows = [
+      ['Difficulty', DIFFICULTY[state.difficulty].label],
+      ['Wager', fmt(state.bet) + ' GOLD'],
+      ['Safe steps', String(state.safeSteps)],
+      ['Final multiplier', fmt(state.multiplier, 3) + '×'],
+      ['Scout coins used', String(state.scoutUsed)],
+      ['Payout', fmt(winAmount) + ' GOLD'],
+      ['Net profit', (profit >= 0 ? '+' : '') + fmt(profit) + ' GOLD', profit >= 0 ? 'win' : 'loss']
+    ];
+    const html = `
+      <div class="sum-title"><i class="fas ${won ? 'fa-trophy' : 'fa-bomb'}"></i> ${won ? 'Round Won' : 'Round Lost'}</div>
+      ${rows.map(([k, v, cls]) => `<div class="summary-row"><span>${k}</span><strong class="${cls || ''}">${v}</strong></div>`).join('')}
+      ${state.streak > 0 ? `<div class="summary-row"><span>🔥 Win streak</span><strong class="win">${state.streak}</strong></div>` : ''}
+    `;
+    setSummary(html);
+  }
 
-        let board = [];          // 2D array of cell objects: { type:'start'|'coin'|'mine', revealed:boolean, visited:boolean }
-        let playerPos = { row: -1, col: -1 };
-        let startPos = { row: -1, col: -1 };
-        let safeSteps = 0;
-        let multiplier = 1.0;
-        let bet = 50;
-        let gameActive = false;
-        let scoutMode = false;
-        let scoutCostCurrent = BASE_SCOUT_COST;
-        let scoutCoinsUsedThisRound = 0;
-        let sessionProfit = 0;
-        let currentDifficulty = 'normal';
-        let streak = 0;          // consecutive cashouts without mine
+  /* ────────────────────────────
+     SCOUT
+     ──────────────────────────── */
+  function buyScout() {
+    if (!state.gameActive || state.busy || state.scoutMode || !currentUser) return;
+    if (currentUser.balance < state.scoutCost) {
+      msg('❌ Not enough GOLD for a Scout Coin!', 'error');
+      audio.tone('error');
+      return;
+    }
+    const paid = state.scoutCost;
+    currentUser.balance -= paid;
+    currentUser.tilePathStats.totalScoutCoins++;
+    currentUser.transactions.unshift({
+      desc: `🔍 Scout Coin purchase -${paid} GOLD`,
+      amount: -paid,
+      type: 'withdraw',
+      date: new Date().toISOString()
+    });
+    if (currentUser.transactions.length > 120) currentUser.transactions.pop();
 
-        // DOM element references
-        const gridContainer = document.getElementById('gridContainer');
-        const multiplierDisplay = document.getElementById('multiplierDisplay');
-        const stepsCountEl = document.getElementById('stepsCount');
-        const cashValueEl = document.getElementById('cashValue');
-        const resultMessage = document.getElementById('resultMessage');
-        const scoutCostEl = document.getElementById('scoutCost');
-        const cashoutBtn = document.getElementById('cashoutBtn');
-        const scoutBtn = document.getElementById('scoutBtn');
-        const startBtn = document.getElementById('startBtn');
-        const betInput = document.getElementById('betAmount');
-        const difficultySelect = document.getElementById('difficultySelect');
-        const sessionProfEl = document.getElementById('sessionProfitDisplay');
-        const scoutBorder = document.getElementById('scoutBorder');
-        const summaryBox = document.getElementById('summaryBox');
+    state.sessionOutflow += paid;
+    state.scoutUsed++;
+    state.scoutCost *= SCOUT_COST_MULT;
+    state.scoutMode = true;
 
-        // Tile element cache (2D)
-        let tileElements = [];
+    saveUser();
+    updateBalanceDisplay();
+    updateSessionDisplay();
+    updateScoutUI();
+    updateButtons();
 
-        function updateSessionDisplay() {
-            sessionProfEl.textContent = `📊 Session P/L: ${sessionProfit>=0?'+':''}${sessionProfit.toFixed(2)} GOLD`;
-        }
+    msg(`🔍 Scout mode active! Click any unrevealed tile to peek. (Paid ${paid} GOLD)`, 'info');
+    audio.tone('scout');
+  }
 
-        function generateBoard(difficulty) {
-            board = [];
-            for (let r = 0; r < GRID_SIZE; r++) {
-                board[r] = [];
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    board[r][c] = { type: 'coin', revealed: false, visited: false };
-                }
-            }
-            startPos = { row: Math.floor(Math.random() * GRID_SIZE), col: Math.floor(Math.random() * GRID_SIZE) };
-            board[startPos.row][startPos.col] = { type: 'start', revealed: true, visited: true };
+  function doScout(r, c) {
+    const cell = state.board[r][c];
+    if (!cell) return;
+    if (cell.visited || cell.revealed) {
+      msg('That tile is already known. Choose an unrevealed tile.', 'warn');
+      audio.tone('error');
+      return;
+    }
+    state.busy = true;
+    state.scoutMode = false;
+    cell.revealed = true;
+    updateTileDisplay(r, c);
+    drawPathTrail();
 
-            const [minMines, maxMines] = DIFFICULTY_MINES[difficulty];
-            const mineCount = minMines + Math.floor(Math.random() * (maxMines - minMines + 1));
-            let placed = 0;
-            while (placed < mineCount) {
-                const r = Math.floor(Math.random() * GRID_SIZE);
-                const c = Math.floor(Math.random() * GRID_SIZE);
-                if ((r === startPos.row && c === startPos.col) || board[r][c].type === 'mine') continue;
-                board[r][c].type = 'mine';
-                placed++;
-            }
-            playerPos = { row: startPos.row, col: startPos.col };
-            safeSteps = 0;
-            multiplier = 1.0;
-            scoutCostCurrent = BASE_SCOUT_COST;
-            scoutCoinsUsedThisRound = 0;
-            gameActive = true;
-            scoutMode = false;
-        }
+    const tile = tileElements[r][c];
+    if (tile) tile.classList.add('scout-reveal');
 
-        function getAdjacent(row, col) {
-            const adj = [];
-            if (row > 0) adj.push({ row: row - 1, col });
-            if (row < GRID_SIZE - 1) adj.push({ row: row + 1, col });
-            if (col > 0) adj.push({ row, col: col - 1 });
-            if (col < GRID_SIZE - 1) adj.push({ row, col: col + 1 });
-            return adj;
-        }
+    if (cell.type === 'mine') {
+      msg('🔍 Scout: MINE! Avoid this tile.', 'error');
+      audio.tone('error');
+    } else {
+      msg('🔍 Scout: Safe coin.', 'success');
+      audio.tone('scout');
+    }
 
-        // Multiplier calculation with streak bonus
-        function computeMultiplier(steps) {
-            const baseFactor = 1.35 + (streak * 0.05);
-            return 1 * Math.pow(baseFactor, steps);
-        }
+    setTimeout(() => {
+      if (!state.gameActive) { state.busy = false; updateScoutUI(); updateButtons(); return; }
+      cell.revealed = false;
+      updateTileDisplay(r, c);
+      drawPathTrail();
+      state.busy = false;
+      updateScoutUI();
+      updateButtons();
+      msg(state.gameActive ? 'Continue exploring…' : '', 'info');
+    }, 1500);
 
-        // ── UI UPDATE FUNCTIONS (partial render) ──
-        function createTileElements() {
-            gridContainer.innerHTML = '';
-            tileElements = [];
-            for (let r = 0; r < GRID_SIZE; r++) {
-                tileElements[r] = [];
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    const tile = document.createElement('div');
-                    tile.className = 'tile';
-                    tile.dataset.row = r;
-                    tile.dataset.col = c;
-                    gridContainer.appendChild(tile);
-                    tileElements[r][c] = tile;
-                }
-            }
-        }
+    updateScoutUI();
+    updateButtons();
+  }
 
-        function refreshAllTiles() {
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    updateTileDisplay(r, c);
-                }
-            }
-        }
+  /* ────────────────────────────
+     EVENT HANDLERS
+     ──────────────────────────── */
+  dom.grid.addEventListener('click', (e) => {
+    const tile = e.target.closest('.tile');
+    if (!tile) return;
+    if (state.busy) return;
+    const r = parseInt(tile.dataset.row, 10);
+    const c = parseInt(tile.dataset.col, 10);
+    if (!Number.isFinite(r) || !Number.isFinite(c)) return;
 
-        function updateTileDisplay(r, c) {
-            const tile = tileElements[r][c];
-            const cell = board[r][c];
-            let className = 'tile';
-            let text = '';
-            if (cell.type === 'start') {
-                className += ' start-tile';
-                text = '⭐';
-            }
-            if (cell.visited) className += ' visited';
-            if (r === playerPos.row && c === playerPos.col) className += ' player-here';
-            if (cell.revealed && cell.type === 'mine') {
-                text = '💣';
-                className += ' mine-explode';
-            }
-            if (cell.revealed && cell.type === 'coin' && !cell.visited) {
-                className += ' revealed-safe';
-                if (!text) text = '🪙';
-            }
-            if (cell.type === 'coin' && !cell.revealed && !cell.visited) {
-                text = ''; // hide
-            }
-            if (cell.type === 'start' || (cell.revealed && cell.type === 'coin') || cell.visited) {
-                if (!text) text = '🪙';
-            }
-            tile.className = className;
-            tile.textContent = text;
-        }
+    if (!state.gameActive) {
+      msg('Start a round to play.', 'info');
+      return;
+    }
+    if (state.scoutMode) { doScout(r, c); return; }
 
-        function updateAllStats() {
-            multiplierDisplay.textContent = multiplier.toFixed(3) + '×';
-            stepsCountEl.textContent = safeSteps;
-            cashValueEl.textContent = (bet * multiplier).toFixed(2);
-            if (multiplier >= 10) multiplierDisplay.style.color = '#ffe484';
-            else if (multiplier >= 5) multiplierDisplay.style.color = '#ffd966';
-            else multiplierDisplay.style.color = 'var(--gold-bright)';
-        }
+    if (r === state.playerPos.row && c === state.playerPos.col) return;
+    if (!isAdjacentToPlayer(r, c)) {
+      tile.classList.remove('invalid-flash');
+      void tile.offsetWidth;
+      tile.classList.add('invalid-flash');
+      msg('⚠️ Move to an adjacent tile.', 'warn');
+      audio.tone('error');
+      return;
+    }
+    if (state.board[r][c].visited) {
+      msg('That tile is already part of your path.', 'warn');
+      audio.tone('error');
+      return;
+    }
+    moveTo(r, c);
+  });
 
-        function updateScoutUI() {
-            scoutCostEl.textContent = scoutCostCurrent;
-            if (scoutCoinsUsedThisRound > 0) {
-                document.getElementById('scoutInfo') ? null : null; // not used
-            }
-            scoutBorder.classList.toggle('active', scoutMode);
-        }
+  // keyboard navigation in the grid
+  dom.grid.addEventListener('keydown', (e) => {
+    const tile = e.target.closest('.tile');
+    if (!tile) return;
+    const r = parseInt(tile.dataset.row, 10);
+    const c = parseInt(tile.dataset.col, 10);
+    if (!Number.isFinite(r) || !Number.isFinite(c)) return;
 
-        function updateButtons() {
-            cashoutBtn.disabled = !gameActive;
-            scoutBtn.disabled = !gameActive || currentUser.balance < scoutCostCurrent;
-            if (gameActive && multiplier >= 5) cashoutBtn.classList.add('pulse-btn');
-            else cashoutBtn.classList.remove('pulse-btn');
-        }
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      tile.click();
+      return;
+    }
+    let nr = r, nc = c;
+    if (e.key === 'ArrowUp') nr--;
+    else if (e.key === 'ArrowDown') nr++;
+    else if (e.key === 'ArrowLeft') nc--;
+    else if (e.key === 'ArrowRight') nc++;
+    else return;
+    e.preventDefault();
+    nr = clamp(nr, 0, GRID_SIZE - 1);
+    nc = clamp(nc, 0, GRID_SIZE - 1);
+    const next = tileElements[nr] && tileElements[nr][nc];
+    if (next) next.focus();
+  });
 
-        function setMessage(html) { resultMessage.innerHTML = html; }
-        function setSummary(html) { summaryBox.innerHTML = html;
-            summaryBox.classList.toggle('show', html !== ''); }
+  dom.startBtn.addEventListener('click', startRound);
+  dom.cashoutBtn.addEventListener('click', cashOut);
+  dom.scoutBtn.addEventListener('click', buyScout);
 
-        // ── GAME ACTIONS ──
-        function moveToTile(r, c) {
-            if (!gameActive || board[r][c].visited) {
-                if (board[r][c].visited) {
-                    playerPos = { row: r, col: c };
-                    refreshAllTiles();
-                }
-                return;
-            }
-            const cell = board[r][c];
-            if (cell.type === 'mine') {
-                cell.revealed = true;
-                gameActive = false;
-                scoutMode = false;
-                playerPos = { row: r, col: c };
-                refreshAllTiles();
-                playTone('mine');
-                setTimeout(() => {
-                    for (let rr = 0; rr < GRID_SIZE; rr++) {
-                        for (let cc = 0; cc < GRID_SIZE; cc++) {
-                            if (board[rr][cc].type === 'mine') board[rr][cc].revealed = true;
-                        }
-                    }
-                    refreshAllTiles();
-                }, 300);
-                setMessage('<span style="color:#ff6b6b;">💥 MINE! You lost your bet.</span>');
-                showRoundSummary(false);
-                recordRound(false, 0);
-                return;
-            }
-            // Safe tile
-            cell.revealed = true;
-            cell.visited = true;
-            playerPos = { row: r, col: c };
-            safeSteps++;
-            multiplier = computeMultiplier(safeSteps);
-            playTone('step');
-            setTimeout(() => playTone('multiplier'), 150);
-            multiplierDisplay.classList.remove('pulse');
-            void multiplierDisplay.offsetWidth;
-            multiplierDisplay.classList.add('pulse');
-            refreshAllTiles();
-            updateAllStats();
-            updateButtons();
-            checkAchievements();
-        }
+  dom.soundBtn.addEventListener('click', () => {
+    audio.enabled = !audio.enabled;
+    if (audio.enabled) { audio.init(); audio.resume(); }
+    dom.soundBtn.innerHTML = audio.enabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+    dom.soundBtn.setAttribute('aria-pressed', String(audio.enabled));
+    try { localStorage.setItem('gold_sound_enabled', String(audio.enabled)); } catch (e) { /* ignore */ }
+  });
 
-        function handleScoutReveal(r, c) {
-            if (!scoutMode || !gameActive) return;
-            const cell = board[r][c];
-            if (cell.revealed) return;
-            scoutMode = false;
-            cell.revealed = true;
-            updateTileDisplay(r, c);
-            const tile = tileElements[r][c];
-            if (tile) {
-                tile.classList.add('scout-reveal');
-                if (cell.type === 'mine') tile.style.background = 'rgba(255,80,80,0.4)';
-            }
-            playTone('scout');
-            setMessage(`<span style="color:${cell.type==='mine'?'#ff6b6b':'#aaffaa'};">🔍 Scout: ${cell.type==='mine'?'MINE!':'Safe coin'}</span>`);
-            setTimeout(() => {
-                if (cell.type !== 'mine' || (cell.type === 'mine' && gameActive)) {
-                    if (!cell.visited && cell.type !== 'mine') cell.revealed = false;
-                    if (cell.type === 'mine' && gameActive) cell.revealed = false;
-                }
-                refreshAllTiles();
-                setMessage(gameActive ? 'Continue exploring...' : '');
-                updateScoutUI();
-            }, 1500);
-            updateScoutUI();
-        }
+  dom.betInput.addEventListener('input', validateBet);
 
-        function buyScoutCoin() {
-            if (!gameActive) return;
-            if (currentUser.balance < scoutCostCurrent) {
-                setMessage('<span style="color:#ff6b6b;">❌ Not enough GOLD for Scout Coin!</span>');
-                return;
-            }
-            currentUser.balance -= scoutCostCurrent;
-            currentUser.tilePathStats.totalScoutCoins++;
-            currentUser.transactions.unshift({
-                desc: `🔍 Scout Coin purchase -${scoutCostCurrent} GOLD`,
-                amount: -scoutCostCurrent,
-                type: 'withdraw',
-                date: new Date().toISOString()
-            });
-            scoutCoinsUsedThisRound++;
-            const paid = scoutCostCurrent;
-            scoutCostCurrent *= SCOUT_COST_MULTIPLIER;
-            scoutMode = true;
-            saveUser().then(updateBalanceDisplay);
-            updateScoutUI();
-            updateButtons();
-            setMessage(`<span style="color:#b8d4ff;">🔍 Scout mode active! Click any tile to reveal it. (Paid ${paid} GOLD)</span>`);
-            playTone('scout');
-        }
+  document.querySelectorAll('.quick-bet').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (state.gameActive || state.busy || !currentUser) return;
+      const v = btn.dataset.bet;
+      if (v === 'max') {
+        dom.betInput.value = Math.max(MIN_BET, Math.floor(currentUser.balance));
+      } else {
+        dom.betInput.value = v;
+      }
+      validateBet();
+    });
+  });
 
-        function cashOut() {
-            if (!gameActive) return;
-            gameActive = false;
-            scoutMode = false;
-            const winAmount = bet * multiplier;
-            currentUser.balance += winAmount;
-            sessionProfit += (winAmount - bet);
-            streak++; // increment streak on successful cashout
-            playTone('cashout');
-            setMessage(`<span style="color:#aaffaa;">💰 Cashed out! ${multiplier.toFixed(3)}× = ${winAmount.toFixed(2)} GOLD</span>`);
-            // Reveal entire board
-            for (let r = 0; r < GRID_SIZE; r++) {
-                for (let c = 0; c < GRID_SIZE; c++) {
-                    board[r][c].revealed = true;
-                }
-            }
-            refreshAllTiles();
-            updateButtons();
-            showRoundSummary(true);
-            recordRound(true, winAmount);
-            checkAchievements();
-        }
+  // resize → redraw trail
+  let resizeT = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeT);
+    resizeT = setTimeout(drawPathTrail, 160);
+  });
 
-        function showRoundSummary(won) {
-            const profit = won ? (bet * multiplier - bet) : -bet;
-            const html = `
-                <strong>Round Summary</strong><br>
-                Steps: ${safeSteps} | Multiplier: ${multiplier.toFixed(3)}×<br>
-                Bet: ${bet} GOLD | Result: ${won ? 'Win' : 'Loss'}<br>
-                Profit: ${profit >= 0 ? '+' : ''}${profit.toFixed(2)} GOLD
-                ${streak > 0 ? '<br>🔥 Win Streak: ' + streak : ''}
-            `;
-            setSummary(html);
-        }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) saveUser();
+  });
+  window.addEventListener('beforeunload', saveUser);
 
-        function recordRound(won, winAmount) {
-            const totalWager = bet;
-            currentUser.globalStats.totalGames++;
-            currentUser.globalStats.totalWagered += totalWager;
-            currentUser.globalStats.totalWon += winAmount;
-            if (won) {
-                currentUser.globalStats.totalWins++;
-                currentUser.globalStats.currentStreak = (currentUser.globalStats.currentStreak || 0) + 1;
-                if (currentUser.globalStats.currentStreak > currentUser.globalStats.bestStreak)
-                    currentUser.globalStats.bestStreak = currentUser.globalStats.currentStreak;
-                currentUser.tilePathStats.wins++;
-                currentUser.tilePathStats.totalWin += winAmount;
-            } else {
-                currentUser.globalStats.currentStreak = 0;
-                currentUser.tilePathStats.losses++;
-                streak = 0; // reset streak on loss
-            }
-            currentUser.xp = (currentUser.xp || 0) + totalWager * safeSteps;
-            currentUser.gamePlayCount['tile-path'] = (currentUser.gamePlayCount['tile-path'] || 0) + 1;
-            currentUser.tilePathStats.roundsPlayed++;
-            currentUser.tilePathStats.totalBet += totalWager;
-            if (multiplier > currentUser.tilePathStats.bestMultiplier)
-                currentUser.tilePathStats.bestMultiplier = multiplier;
-            if (safeSteps > currentUser.tilePathStats.mostSteps)
-                currentUser.tilePathStats.mostSteps = safeSteps;
-            currentUser.gameOutcomes.unshift({
-                game: 'TilePath',
-                result: won ? 'win' : 'loss',
-                profit: won ? winAmount - totalWager : -totalWager,
-                multiplier,
-                steps: safeSteps,
-                date: new Date().toISOString()
-            });
-            currentUser.transactions.unshift({
-                desc: `🗺️ Tile Path | Bet ${totalWager} → ${won?'Won '+winAmount.toFixed(2):'Mine exploded'}`,
-                amount: won ? winAmount - totalWager : -totalWager,
-                type: won ? 'game_win' : 'game_loss',
-                date: new Date().toISOString()
-            });
-            saveUser().then(updateBalanceDisplay);
-            updateSessionDisplay();
-            resetForNewRound();
-        }
+  // unlock audio on first gesture
+  const unlockAudio = () => { audio.init(); audio.resume(); window.removeEventListener('pointerdown', unlockAudio); };
+  window.addEventListener('pointerdown', unlockAudio, { once: true });
 
-        function checkAchievements() {
-            if (!currentUser.earnedAchievements) currentUser.earnedAchievements = [];
-            let newAch = [];
-            if (safeSteps >= 5 && !currentUser.earnedAchievements.includes('pathfinder')) {
-                currentUser.earnedAchievements.push('pathfinder');
-                newAch.push('🏆 Pathfinder: Cash out after 5+ safe steps!');
-            }
-            if (scoutCoinsUsedThisRound >= 3 && !currentUser.earnedAchievements.includes('scout_master')) {
-                currentUser.earnedAchievements.push('scout_master');
-                newAch.push('🔍 Scout Master: Used 3 Scout Coins in one round!');
-            }
-            if (newAch.length > 0) {
-                saveUser();
-                setMessage(resultMessage.innerHTML + '<br>' + newAch.join('<br>'));
-            }
-        }
+  /* ────────────────────────────
+     PARTICLES
+     ──────────────────────────── */
+  function initParticles() {
+    if (REDUCED_MOTION) return;
+    const container = $('particlesContainer');
+    if (!container) return;
+    for (let i = 0; i < 22; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      const size = Math.random() * 5 + 2;
+      p.style.width = size + 'px';
+      p.style.height = size + 'px';
+      p.style.left = (Math.random() * 100) + '%';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.animationDuration = (Math.random() * 6 + 5) + 's';
+      container.appendChild(p);
+    }
+  }
 
-        function resetForNewRound() {
-            gameActive = false;
-            scoutMode = false;
-            setTimeout(() => {
-                startBtn.disabled = false;
-                betInput.disabled = false;
-                difficultySelect.disabled = false;
-                cashoutBtn.disabled = true;
-                scoutBtn.disabled = true;
-                cashoutBtn.classList.remove('pulse-btn');
-                if (!gameActive) setMessage('✨ Set bet & start a new round');
-                updateButtons();
-                setSummary('');
-            }, 2500);
-        }
+  /* ────────────────────────────
+     INIT
+     ──────────────────────────── */
+  function init() {
+    initParticles();
 
-        function startRound() {
-            const b = parseInt(betInput.value);
-            if (isNaN(b) || b < 1) { alert('Enter a valid bet amount!'); return; }
-            if (b > currentUser.balance) { alert('Insufficient balance!'); return; }
-            bet = b;
-            currentDifficulty = difficultySelect.value;
-            currentUser.balance -= bet;
-            sessionProfit -= bet;
-            saveUser().then(updateBalanceDisplay);
-            updateSessionDisplay();
-            generateBoard(currentDifficulty);
-            createTileElements(); // rebuild grid once
-            refreshAllTiles();
-            updateAllStats();
-            updateButtons();
-            startBtn.disabled = true;
-            betInput.disabled = true;
-            difficultySelect.disabled = true;
-            setMessage('👣 Explore adjacent tiles. Watch for mines!');
-            setSummary('');
-            scoutMode = false;
-            updateScoutUI();
-        }
+    try {
+      const savedSound = localStorage.getItem('gold_sound_enabled');
+      if (savedSound === 'false') {
+        audio.enabled = false;
+        dom.soundBtn.innerHTML = '<i class="fas fa-volume-mute"></i>';
+        dom.soundBtn.setAttribute('aria-pressed', 'false');
+      }
+    } catch (e) { /* ignore */ }
 
-        // ── EVENT HANDLING (delegated) ──
-        gridContainer.addEventListener('click', (e) => {
-            const tile = e.target.closest('.tile');
-            if (!tile) return;
-            const r = parseInt(tile.dataset.row);
-            const c = parseInt(tile.dataset.col);
-            if (isNaN(r) || isNaN(c)) return;
-            if (!gameActive) return;
+    if (!loadUser()) {
+      try { window.location.href = '../../sign-in.html'; } catch (e) { /* ignore */ }
+      return;
+    }
 
-            if (scoutMode) {
-                handleScoutReveal(r, c);
-                return;
-            }
+    state.streak = currentUser.globalStats.currentStreak || 0;
 
-            const adj = getAdjacent(playerPos.row, playerPos.col);
-            const isAdjacent = adj.some(a => a.row === r && a.col === c);
-            if (!isAdjacent && !(r === playerPos.row && c === playerPos.col)) {
-                // Not adjacent feedback
-                tile.style.animation = 'none';
-                tile.offsetHeight; // trigger reflow
-                tile.style.animation = 'shake 0.4s ease-out';
-                setTimeout(() => tile.style.animation = '', 400);
-                setMessage('<span style="color:#ffaa00;">⚠️ Move to an adjacent tile!</span>');
-                return;
-            }
-            if (r === playerPos.row && c === playerPos.col) return;
-            moveToTile(r, c);
-        });
+    updateBalanceDisplay();
+    updateSessionDisplay();
 
-        startBtn.addEventListener('click', startRound);
-        cashoutBtn.addEventListener('click', cashOut);
-        scoutBtn.addEventListener('click', buyScoutCoin);
-        document.getElementById('soundToggleBtn').addEventListener('click', () => {
-            soundEnabled = !soundEnabled;
-            document.getElementById('soundToggleBtn').innerHTML = soundEnabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-            localStorage.setItem('gold_sound_enabled', soundEnabled);
-        });
-        betInput.addEventListener('input', () => {
-            startBtn.disabled = gameActive || parseInt(betInput.value) < 1 || parseInt(betInput.value) > (currentUser?.balance || 0);
-        });
+    // blank board preview
+    state.board = emptyBoard();
+    state.playerPos = { row: -1, col: -1 };
+    createTileElements();
+    refreshAllTiles();
+    drawPathTrail();
 
-        // ── PARTICLES ──
-        function initParticles() {
-            const container = document.getElementById('particlesContainer');
-            for (let i = 0; i < 22; i++) {
-                const p = document.createElement('div');
-                p.className = 'particle';
-                p.style.width = p.style.height = (Math.random() * 5 + 2) + 'px';
-                p.style.left = Math.random() * 100 + '%';
-                p.style.animationDelay = Math.random() * 8 + 's';
-                p.style.animationDuration = (Math.random() * 6 + 5) + 's';
-                container.appendChild(p);
-            }
-        }
+    updateAllStats();
+    updateButtons();
+    updateScoutUI();
+    validateBet();
+    setSummary('');
+    msg('✨ Set your bet and start a round', 'info');
+  }
 
-        async function init() {
-            initParticles();
-            if (!(await loadUser())) return;
-            updateBalanceDisplay();
-            updateSessionDisplay();
-            const savedSound = localStorage.getItem('gold_sound_enabled');
-            if (savedSound === 'false') {
-                soundEnabled = false;
-                document.getElementById('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
-            }
-            // init empty board
-            board = [];
-            for (let r = 0; r < GRID_SIZE; r++) { board[r] = [];
-                for (let c = 0; c < GRID_SIZE; c++) board[r][c] = { type: 'coin', revealed: false, visited: false }; }
-            playerPos = { row: -1, col: -1 };
-            createTileElements();
-            refreshAllTiles();
-            cashoutBtn.disabled = true;
-            scoutBtn.disabled = true;
-        }
-        init();
-    })();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
 </script>
 </body>
 </html>

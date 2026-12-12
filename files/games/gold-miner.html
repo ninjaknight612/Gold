@@ -26,6 +26,7 @@
       --bg-card-solid: #1a1713;
     }
     * { margin:0; padding:0; box-sizing:border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       font-family: 'Inter', sans-serif;
       background: radial-gradient(circle at 20% 30%, #0c0b0a 0%, #030202 100%);
@@ -35,16 +36,40 @@
       justify-content: center;
       align-items: flex-start;
       padding: 1.2rem;
+      padding-bottom: max(1.2rem, env(safe-area-inset-bottom));
       position: relative;
       overflow-x: hidden;
       background-attachment: fixed;
     }
-    .bg-particles {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
+    :focus-visible { outline: 2px solid var(--gold-bright); outline-offset: 2px; }
+
+    /* ── background mine environment ── */
+    .mine-bg {
+      position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 40% at 50% 115%, rgba(255, 217, 102, 0.07), transparent 65%),
+        radial-gradient(circle at 18% 18%, rgba(255, 217, 102, 0.035), transparent 45%),
+        linear-gradient(180deg, #050403 0%, #0a0806 55%, #0e0a07 100%);
     }
+    .mine-bg::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 55% 28% at 8% 102%, rgba(38, 29, 20, 0.75), transparent 70%),
+        radial-gradient(ellipse 60% 30% at 92% 104%, rgba(30, 23, 16, 0.75), transparent 70%),
+        radial-gradient(ellipse 35% 18% at 50% 108%, rgba(48, 36, 22, 0.5), transparent 70%);
+      mask-image: linear-gradient(180deg, transparent 45%, #000 100%);
+      -webkit-mask-image: linear-gradient(180deg, transparent 45%, #000 100%);
+    }
+    .mine-bg::after {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        repeating-linear-gradient(115deg, rgba(255, 217, 102, 0.012) 0 2px, transparent 2px 26px),
+        repeating-linear-gradient(65deg, rgba(255, 255, 255, 0.008) 0 1px, transparent 1px 34px);
+      opacity: .5;
+    }
+    .bg-particles { position: fixed; inset: 0; pointer-events: none; z-index: 1; overflow: hidden; }
     .gold-spark {
       position: absolute;
       background: radial-gradient(circle, var(--gold-bright) 0%, transparent 70%);
@@ -58,6 +83,7 @@
       50% { transform: translateY(50vh) scale(0.6); opacity: 0.3; }
       100% { transform: translateY(-20vh) scale(0); opacity: 0; }
     }
+
     .game-container {
       max-width: 900px;
       width: 100%;
@@ -67,12 +93,15 @@
       position: relative;
       z-index: 2;
     }
+
+    /* ── top nav ── */
     .top-nav {
       display: flex;
       justify-content: space-between;
       align-items: center;
       background: rgba(15,13,11,0.85);
       backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
       border-radius: var(--radius-full);
       padding: 0.6rem 1.8rem;
       border: 1px solid var(--border-gold);
@@ -104,6 +133,7 @@
       display: flex;
       align-items: center;
       gap: 0.5rem;
+      font-variant-numeric: tabular-nums;
       transition: box-shadow 0.3s;
     }
     .balance-tag.pulse { animation: balancePulse 0.5s ease-out; }
@@ -115,156 +145,418 @@
       cursor: pointer;
       color: var(--gold-bright);
       transition: 0.2s;
+      padding: 0.2rem 0.4rem;
+      border-radius: 12px;
     }
     .sound-btn:hover { transform: scale(1.1); }
 
     .main-card {
       background: linear-gradient(145deg, rgba(25,22,19,0.95) 0%, rgba(12,10,8,0.98) 100%);
       backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
       border-radius: var(--radius-lg);
-      padding: 1.8rem;
+      padding: 1.5rem;
       border: 1px solid var(--border-gold);
       box-shadow: 0 30px 50px rgba(0,0,0,0.6), var(--shadow-gold);
       display: flex;
       flex-direction: column;
-      gap: 1.5rem;
+      gap: 1.2rem;
       animation: fadeInUp 0.5s ease-out;
     }
     @keyframes fadeInUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
 
+    /* ── tabs ── */
     .tabs {
       display: flex;
-      gap: 0.4rem;
-      flex-wrap: wrap;
+      gap: 0.3rem;
+      flex-wrap: nowrap;
+      overflow-x: auto;
       background: rgba(0,0,0,0.3);
       padding: 0.4rem;
       border-radius: 40px;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
     }
+    .tabs::-webkit-scrollbar { display: none; }
     .tab-btn {
       background: transparent;
       border: none;
       color: #bfb6a4;
       font-weight: 600;
-      padding: 0.5rem 1.2rem;
+      padding: 0.5rem 1.05rem;
       border-radius: 30px;
       cursor: pointer;
       transition: all 0.2s;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
+      font-family: inherit;
+      white-space: nowrap;
+      flex: 0 0 auto;
+      position: relative;
     }
+    .tab-btn:hover { color: #f0e7d2; background: rgba(255,217,102,0.08); }
     .tab-btn.active {
       background: var(--gold);
       color: #1a150e;
       box-shadow: 0 2px 10px rgba(255,217,102,0.4);
     }
+    .tab-btn .tab-dot {
+      position: absolute; top: 4px; right: 6px; width: 7px; height: 7px; border-radius: 50%;
+      background: var(--danger); box-shadow: 0 0 6px var(--danger); display: none;
+    }
+    .tab-btn.has-notice .tab-dot { display: block; }
 
     .tab-content { display: none; }
-    .tab-content.active { display: block; }
+    .tab-content.active { display: block; animation: tabIn .25s ease; }
+    @keyframes tabIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+    /* ── rig stage ── */
+    .rig-stage {
+      position: relative;
+      height: 190px;
+      border-radius: 1.1rem;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 1.1rem;
+      background:
+        radial-gradient(ellipse at 50% 88%, rgba(255,217,102,.10), transparent 62%),
+        linear-gradient(180deg, rgba(12,10,8,.5), rgba(0,0,0,.75));
+      border: 1px solid rgba(255,217,102,.18);
+      box-shadow: inset 0 0 40px rgba(0,0,0,.7);
+      transition: box-shadow .3s;
+    }
+    .rig-stage::before {
+      content: '';
+      position: absolute; inset: 0;
+      background:
+        radial-gradient(ellipse 40% 26% at 12% 100%, rgba(46,35,23,.55), transparent 70%),
+        radial-gradient(ellipse 45% 30% at 88% 100%, rgba(38,28,19,.55), transparent 70%);
+    }
+    .rig-stage::after {
+      content: '';
+      position: absolute; left: 0; right: 0; bottom: 0; height: 42%;
+      background: repeating-linear-gradient(90deg, rgba(255,217,102,.035) 0 2px, transparent 2px 28px);
+      mask-image: linear-gradient(180deg, transparent, #000);
+      -webkit-mask-image: linear-gradient(180deg, transparent, #000);
+      pointer-events: none;
+    }
+    .rig { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 6px; transition: filter .25s ease; }
+    .rig-stage.flash .rig { filter: drop-shadow(0 0 20px var(--gold)) brightness(1.35); }
+    .rig-stage.milestone .rig { animation: milestonePop .6s ease; }
+    @keyframes milestonePop { 0% { transform: scale(1); } 40% { transform: scale(1.09); } 100% { transform: scale(1); } }
+    .rig-frame {
+      display: flex; flex-direction: column; gap: 8px; align-items: center;
+      padding: 12px 16px; border-radius: 10px;
+      background: linear-gradient(160deg, #221c14, #0e0b08);
+      border: 1px solid rgba(255,217,102,.3);
+      box-shadow: inset 0 0 18px rgba(0,0,0,.9), 0 0 22px rgba(255,217,102,.12);
+      transition: box-shadow .4s, border-color .4s;
+    }
+    .rig-chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 230px; }
+    .chip {
+      width: 30px; height: 22px; border-radius: 4px;
+      background: linear-gradient(145deg, #2a231a, #14110d);
+      border: 1px solid rgba(255,217,102,.3);
+      position: relative; overflow: hidden;
+    }
+    .chip::after {
+      content: ''; position: absolute; inset: 4px; border-radius: 2px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,217,102,.85), rgba(255,180,60,.08) 70%);
+      opacity: .45; animation: chipPulse 2.6s infinite ease-in-out;
+    }
+    @keyframes chipPulse { 0%,100% { opacity: .28; } 50% { opacity: .85; } }
+    .rig-fans { display: flex; gap: 10px; }
+    .fan {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #2a241c, #0c0a08);
+      border: 1px solid rgba(255,217,102,.25);
+      position: relative;
+      box-shadow: inset 0 0 10px rgba(0,0,0,.8);
+    }
+    .fan-blades {
+      position: absolute; inset: 3px; border-radius: 50%;
+      background: conic-gradient(from 0deg,
+        rgba(255,217,102,.9) 0 14deg, transparent 14deg 120deg,
+        rgba(255,217,102,.9) 120deg 134deg, transparent 134deg 240deg,
+        rgba(255,217,102,.9) 240deg 254deg, transparent 254deg 360deg);
+      animation: spin var(--fan-dur, 1s) linear infinite;
+      opacity: .85;
+      transition: opacity .3s;
+    }
+    .fan-hub {
+      position: absolute; inset: 13px; border-radius: 50%;
+      background: radial-gradient(circle, var(--gold-deep), #3a2a10);
+      box-shadow: 0 0 6px rgba(255,217,102,.6);
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .rig-lights { display: flex; gap: 5px; justify-content: center; margin-top: 2px; }
+    .rig-lights span {
+      width: 5px; height: 5px; border-radius: 50%;
+      background: var(--gold-bright);
+      box-shadow: 0 0 6px var(--gold);
+      animation: blink 1.8s infinite;
+    }
+    @keyframes blink { 0%,100% { opacity: .22; } 50% { opacity: 1; } }
+    .rig-base {
+      width: 122px; height: 8px; border-radius: 4px;
+      background: linear-gradient(180deg, #241d15, #0a0806);
+      border: 1px solid rgba(255,217,102,.25);
+      box-shadow: 0 6px 14px rgba(0,0,0,.7);
+    }
+    .rig-stage.idle .fan-blades { animation-play-state: paused; opacity: .25; }
+    .rig-stage.idle .chip::after { animation-play-state: paused; opacity: .18; }
+    .rig-stage[data-tier="4"] .rig-frame,
+    .rig-stage[data-tier="5"] .rig-frame {
+      box-shadow: inset 0 0 18px rgba(0,0,0,.9), 0 0 34px rgba(255,217,102,.38);
+      border-color: rgba(255,230,140,.6);
+    }
+    .rig-tier-label {
+      position: absolute; top: 8px; left: 10px; z-index: 3;
+      font-size: .62rem; letter-spacing: .09em; text-transform: uppercase;
+      color: rgba(255,217,102,.75);
+      background: rgba(0,0,0,.4);
+      padding: 2px 9px; border-radius: 10px;
+      border: 1px solid rgba(255,217,102,.2);
+    }
+    .rig-particles { position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1; }
+    .rig-particle {
+      position: absolute; bottom: 22px; width: 4px; height: 4px; border-radius: 50%;
+      background: radial-gradient(circle, var(--gold-bright), transparent 70%);
+      animation: particleRise 1.6s ease-out forwards;
+    }
+    @keyframes particleRise {
+      0% { transform: translateY(0) scale(.5); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: translateY(-125px) scale(0); opacity: 0; }
+    }
+
+    /* ── stats ── */
     .stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-      gap: 0.8rem;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 0.7rem;
     }
     .stat-card {
       background: rgba(0,0,0,0.3);
       border-radius: 1rem;
-      padding: 0.9rem;
+      padding: 0.8rem 0.6rem;
       border: 1px solid rgba(255,217,102,0.2);
       text-align: center;
       transition: transform 0.2s, box-shadow 0.2s;
     }
     .stat-card:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,217,102,0.1); }
     .stat-value {
-      font-size: 1.4rem;
+      font-size: 1.25rem;
       font-weight: 700;
       color: var(--gold-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.2;
     }
-    .stat-label { font-size: 0.7rem; color: #bfb6a4; margin-top: 0.2rem; }
+    .stat-value small { font-size: .7rem; opacity: .7; font-weight: 600; }
+    .stat-label { font-size: 0.68rem; color: #bfb6a4; margin-top: 0.25rem; }
 
-    .multiplier-badge {
-      display: inline-block;
-      background: rgba(0,0,0,0.6);
-      border: 2px solid var(--gold);
-      border-radius: 30px;
-      padding: 0.3rem 1rem;
-      font-weight: 800;
-      font-size: 1.3rem;
-      color: var(--gold-bright);
-      text-shadow: 0 0 10px rgba(255,217,102,0.5);
-      transition: border-color 0.3s;
+    /* ── production ── */
+    .production-panel {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.55rem;
     }
-    .multiplier-badge.rising { border-color: #4caf50; }
-    .multiplier-badge.falling { border-color: #ff6b6b; }
+    .prod-item {
+      background: rgba(0,0,0,.32);
+      border: 1px solid rgba(255,217,102,.15);
+      border-radius: .9rem;
+      padding: .55rem .4rem;
+      text-align: center;
+    }
+    .prod-value { display: block; font-weight: 800; color: var(--gold-bright); font-size: 1rem; font-variant-numeric: tabular-nums; }
+    .prod-label { font-size: .64rem; color: #bfb6a4; letter-spacing: .02em; }
 
-    .mining-rig-visual {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.5rem;
-      padding: 0.5rem;
-      font-size: 2.5rem;
-      color: var(--gold);
-      text-shadow: 0 0 20px var(--gold);
-    }
-    .mining-rig-visual i {
-      transition: transform 0.1s;
-    }
-    .mining-rig-visual.mining i {
-      animation: rigShake 0.2s infinite alternate;
-    }
-    @keyframes rigShake {
-      0% { transform: rotate(-3deg) scale(1.02); }
-      100% { transform: rotate(3deg) scale(0.98); }
-    }
-
+    /* ── market ── */
     .market-panel {
+      background: rgba(0,0,0,.3);
+      border: 1px solid rgba(255,217,102,.15);
+      border-radius: 1rem;
+      padding: .75rem .85rem;
+    }
+    .market-head {
+      display: flex; justify-content: space-between; align-items: center;
+      font-weight: 600; font-size: .88rem; gap: .5rem; flex-wrap: wrap;
+    }
+    .market-head .rate-num { color: var(--gold-bright); font-weight: 800; }
+    .trend { font-size: .78rem; font-weight: 700; display: flex; align-items: center; gap: .3rem; }
+    .trend.rising { color: #6fdc7b; }
+    .trend.falling { color: #ff8080; }
+    .trend.stable { color: #ffcf70; }
+    .chart-wrap { position: relative; height: 88px; margin: .5rem 0 .35rem; }
+    #marketChart { width: 100%; height: 100%; display: block; }
+    .market-meta {
+      display: flex; justify-content: space-between; gap: .6rem; flex-wrap: wrap;
+      font-size: .72rem; color: #a89f8e;
+    }
+    .market-meta .boost-note { color: var(--gold); }
+
+    /* ── storage ── */
+    .storage-row { display: flex; flex-direction: column; gap: .3rem; }
+    .storage-head { display: flex; justify-content: space-between; font-size: .74rem; color: #bfb6a4; }
+    .storage-head strong { color: var(--gold); font-weight: 700; }
+    .storage-bar { height: 12px; background: rgba(255,255,255,.08); border-radius: 8px; overflow: hidden; }
+    .storage-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      border-radius: 8px;
+      transition: width .3s, background .3s;
+      box-shadow: 0 0 10px rgba(255,217,102,.5);
+    }
+    .storage-fill.full { background: linear-gradient(90deg, #ff6b6b, #ffab40); box-shadow: 0 0 12px rgba(255,107,107,.6); }
+
+    /* ── actions / sell ── */
+    .actions { display: flex; gap: .6rem; flex-wrap: wrap; }
+    .actions .btn { flex: 1 1 180px; justify-content: center; }
+    .buy-info { font-size: .72rem; color: #9c9384; text-align: center; margin-top: -.4rem; }
+    .buy-info strong { color: var(--gold); }
+
+    .sell-panel {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,217,102,.14);
+      border-radius: 1rem;
+      padding: .7rem .85rem;
+      display: flex; flex-direction: column; gap: .55rem;
+    }
+    .sell-head { font-size: .76rem; color: #bfb6a4; }
+    .sell-head strong { color: var(--gold-bright); }
+    .sell-buttons { display: flex; gap: .45rem; flex-wrap: wrap; }
+    .sell-buttons .btn { flex: 1 1 90px; justify-content: center; padding: .5rem .6rem; font-size: .78rem; }
+
+    /* ── auto sell ── */
+    .auto-panel {
+      background: rgba(0,0,0,.28);
+      border: 1px solid rgba(255,217,102,.14);
+      border-radius: 1rem;
+      padding: .7rem .85rem;
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .auto-head { display: flex; align-items: center; justify-content: space-between; gap: .5rem; flex-wrap: wrap; }
+    .auto-status { font-size: .74rem; color: #bfb6a4; font-variant-numeric: tabular-nums; }
+    .auto-controls { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; font-size: .74rem; color: #bfb6a4; }
+    .auto-controls label { display: flex; align-items: center; gap: .35rem; }
+    .auto-controls input {
+      width: 64px; background: #1f1b17; border: 1px solid var(--border-gold); color: white;
+      padding: .22rem .3rem; border-radius: 20px; text-align: center; font-family: inherit; font-size: .76rem;
+    }
+    .auto-earned { color: #bfb6a4; }
+    .auto-earned strong { color: var(--gold); }
+
+    .session-profit {
+      text-align: center;
+      font-size: 0.82rem;
+      color: #bfb6a4;
+      font-variant-numeric: tabular-nums;
+    }
+    .session-profit strong { color: var(--gold-bright); }
+
+    /* ── feed ── */
+    .feed-title {
+      font-size: .66rem; letter-spacing: .14em; text-transform: uppercase;
+      color: #8a8172; margin-top: .1rem;
+    }
+    .event-feed {
+      max-height: 148px; overflow-y: auto;
+      background: rgba(0,0,0,.35);
+      border: 1px solid rgba(255,255,255,.06);
+      border-radius: .8rem;
+      padding: .45rem .65rem;
+      display: flex; flex-direction: column; gap: .22rem;
+      font-size: .76rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255,217,102,.25) transparent;
+    }
+    .event-feed::-webkit-scrollbar { width: 6px; }
+    .event-feed::-webkit-scrollbar-thumb { background: rgba(255,217,102,.25); border-radius: 3px; }
+    .feed-item { display: flex; gap: .5rem; color: #bfb6a4; line-height: 1.35; }
+    .feed-time { color: #756d60; flex: 0 0 auto; font-variant-numeric: tabular-nums; font-size: .7rem; padding-top: .06rem; }
+    .feed-msg { min-width: 0; word-break: break-word; }
+    .feed-item.pos .feed-msg { color: #9ee6a4; }
+    .feed-item.neg .feed-msg { color: #ff9d9d; }
+    .feed-item.gold .feed-msg { color: var(--gold-bright); }
+
+    /* ── cards (upgrades / boosters / achievements) ── */
+    .upgrade-card {
+      background: rgba(0,0,0,0.4);
+      border-radius: var(--radius-md);
+      padding: .85rem .9rem;
+      border: 1px solid rgba(255,217,102,0.15);
       display: flex;
+      gap: .8rem;
       align-items: center;
-      justify-content: space-between;
+      margin-bottom: 0.6rem;
+      transition: transform 0.2s, box-shadow 0.2s, border-color .2s;
       flex-wrap: wrap;
-      gap: 0.5rem;
-      padding: 0.3rem 0;
     }
-    .rate-container {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
+    .upgrade-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
+    .upgrade-card.active-booster { border-color: rgba(255,217,102,.55); box-shadow: 0 0 18px rgba(255,217,102,.14); }
+    .upgrade-icon {
+      width: 40px; height: 40px; flex: 0 0 auto;
+      display: flex; align-items: center; justify-content: center;
+      border-radius: 11px;
+      background: rgba(255,217,102,.08);
+      border: 1px solid rgba(255,217,102,.22);
+      color: var(--gold);
+      font-size: 1rem;
     }
-    .trend-indicator {
-      width: 14px; height: 14px; border-radius: 50%; transition: background 0.3s;
+    .upgrade-info { flex: 1 1 180px; min-width: 0; }
+    .upgrade-name { font-weight: 600; color: var(--gold); margin-bottom: 0.2rem; font-size: .92rem; display: flex; align-items: center; gap: .45rem; flex-wrap: wrap; }
+    .upgrade-desc { font-size: 0.78rem; color: #bfb6a4; }
+    .upgrade-effect { font-size: 0.71rem; color: #918877; margin-top: .22rem; }
+    .upgrade-action { display: flex; flex-direction: column; align-items: flex-end; gap: .38rem; flex: 0 0 auto; }
+    .upgrade-cost { font-weight: 700; color: var(--gold-bright); font-size: .8rem; white-space: nowrap; }
+    .tag {
+      font-size: .62rem; font-weight: 700; letter-spacing: .04em;
+      background: rgba(255,217,102,.12); color: var(--gold-bright);
+      padding: 1px 7px; border-radius: 20px; border: 1px solid rgba(255,217,102,.25);
     }
-    .market-label { font-size: 0.8rem; color: #bfb6a4; }
+    .tag.ach-done { background: rgba(76,175,80,.16); border-color: rgba(76,175,80,.4); color: #a5e6a9; }
 
-    .mining-progress-bar {
-      height: 10px;
-      background: rgba(255,255,255,0.1);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-      margin: 0.5rem 0;
+    .mini-bar {
+      height: 6px; background: rgba(255,255,255,.08);
+      border-radius: 6px; overflow: hidden; margin-top: .38rem;
     }
-    .mining-progress-fill {
-      height: 100%;
-      background: linear-gradient(90deg, var(--gold), var(--gold-bright));
-      border-radius: 10px;
-      transition: width 0.3s;
-      box-shadow: 0 0 10px rgba(255,217,102,0.6);
+    .mini-bar-fill {
+      height: 100%; width: 0%;
+      background: linear-gradient(90deg, var(--gold-deep), var(--gold-bright));
+      border-radius: 6px; transition: width .3s;
     }
+    .mini-bar-fill.green { background: linear-gradient(90deg, #4caf50, #81c784); }
+    .booster-status { font-size: .72rem; color: #9c9384; margin-top: .15rem; }
+    .booster-status strong { color: var(--gold-bright); font-variant-numeric: tabular-nums; }
+    .ach-progress { font-size: .7rem; color: #9c9384; margin-top: .22rem; font-variant-numeric: tabular-nums; }
 
+    /* ── prestige ── */
+    .prestige-panel {
+      background: rgba(0,0,0,.3);
+      border: 1px solid rgba(255,217,102,.16);
+      border-radius: 1rem;
+      padding: 1rem;
+      display: flex; flex-direction: column; gap: .8rem;
+    }
+    .prestige-row { display: flex; justify-content: space-between; gap: .6rem; font-size: .84rem; flex-wrap: wrap; }
+    .prestige-row strong { color: var(--gold-bright); }
+    .prestige-note { font-size: .74rem; color: #a89f8e; line-height: 1.45; }
+
+    /* ── buttons ── */
     .btn {
       border: none;
       border-radius: var(--radius-full);
       font-weight: 700;
       cursor: pointer;
-      padding: 0.65rem 1.6rem;
-      font-size: 0.9rem;
+      padding: 0.6rem 1.3rem;
+      font-size: 0.86rem;
       font-family: 'Inter', sans-serif;
       transition: all 0.15s;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
       position: relative;
-      overflow: hidden;
       background: rgba(255,255,255,0.05);
       color: #f5f0e6;
       border: 1px solid rgba(255,217,102,0.25);
@@ -275,7 +567,7 @@
       border-color: var(--gold);
     }
     .btn:active:not(:disabled) { transform: translateY(2px); }
-    .btn:disabled { opacity: 0.5; pointer-events: none; }
+    .btn:disabled { opacity: 0.45; pointer-events: none; }
     .btn-primary {
       background: linear-gradient(135deg, #f5b042, #ffd966);
       color: #1a150e;
@@ -285,45 +577,14 @@
     .btn-primary:hover:not(:disabled) { box-shadow: 0 6px 15px rgba(255,217,102,0.5); }
     .btn-success {
       background: linear-gradient(135deg, #4caf50, #81c784);
-      color: #1a150e;
+      color: #10240f;
       border: none;
       box-shadow: 0 4px 0 #2e7d32;
     }
     .btn-success:hover:not(:disabled) { box-shadow: 0 6px 15px rgba(76,175,80,0.5); }
+    .btn-small { padding: .4rem .85rem; font-size: .76rem; }
 
-    .upgrade-card {
-      background: rgba(0,0,0,0.4);
-      border-radius: var(--radius-md);
-      padding: 1rem;
-      border: 1px solid rgba(255,217,102,0.15);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.6rem;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-    .upgrade-card:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(0,0,0,0.5); }
-    .upgrade-info { flex: 1; }
-    .upgrade-name { font-weight: 600; color: var(--gold); margin-bottom: 0.2rem; }
-    .upgrade-desc { font-size: 0.8rem; color: #bfb6a4; }
-    .upgrade-cost { font-weight: 700; color: var(--gold-bright); margin-right: 1rem; }
-
-    .event-log {
-      background: rgba(0,0,0,0.4);
-      border-radius: var(--radius-md);
-      padding: 0.6rem 1rem;
-      font-size: 0.8rem;
-      color: #bfb6a4;
-      min-height: 2.5rem;
-      border: 1px solid rgba(255,255,255,0.05);
-      display: flex;
-      align-items: center;
-    }
-    .session-profit {
-      text-align: center;
-      font-size: 0.85rem;
-      color: #bfb6a4;
-    }
+    /* ── toast ── */
     .toast {
       position: fixed;
       bottom: 30px;
@@ -333,74 +594,118 @@
       padding: 12px 20px;
       border-radius: 12px;
       font-weight: 600;
-      z-index: 2000;
+      z-index: 4000;
       opacity: 0;
       pointer-events: none;
       transform: translateX(40px);
       transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
-      max-width: 350px;
-      font-size: 0.9rem;
+      max-width: min(350px, calc(100vw - 2rem));
+      font-size: 0.88rem;
       backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      box-shadow: 0 10px 30px rgba(0,0,0,.6);
     }
     .toast.show { opacity: 1; transform: translateX(0); }
     .toast.error { border-left-color: var(--danger); color: #ffab91; }
-    #confettiCanvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      pointer-events: none;
-      z-index: 9999;
+
+    /* ── modal ── */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 5000;
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(5px);
+      -webkit-backdrop-filter: blur(5px);
+      display: none;
+      align-items: center; justify-content: center;
+      padding: 1rem;
     }
+    .modal-backdrop.show { display: flex; }
+    .modal {
+      width: 100%; max-width: 430px;
+      background: linear-gradient(145deg, #1c1814, #0d0b09);
+      border: 1px solid var(--border-gold);
+      border-radius: 1.2rem;
+      padding: 1.4rem;
+      box-shadow: 0 30px 60px rgba(0,0,0,.7), var(--shadow-gold);
+      animation: modalIn .25s ease;
+    }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
+    .modal h3 { color: var(--gold-bright); margin-bottom: .6rem; font-size: 1.1rem; }
+    .modal p { font-size: .84rem; color: #bfb6a4; line-height: 1.5; margin-bottom: .5rem; }
+    .modal ul { margin: .3rem 0 .7rem 1.1rem; font-size: .82rem; color: #bfb6a4; line-height: 1.55; }
+    .modal ul strong { color: var(--gold); }
+    .modal-actions { display: flex; gap: .6rem; justify-content: flex-end; margin-top: .9rem; flex-wrap: wrap; }
+
+    #confettiCanvas {
+      position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+      pointer-events: none; z-index: 3000;
+    }
+
     @media (max-width: 620px) {
-      .main-card { padding: 1.2rem; }
+      body { padding: .8rem; padding-bottom: max(.8rem, env(safe-area-inset-bottom)); }
+      .main-card { padding: 1rem; border-radius: 1.1rem; }
       .stats-grid { grid-template-columns: 1fr 1fr; }
-      .btn { padding: 0.5rem 1.2rem; font-size: 0.8rem; }
+      .production-panel { grid-template-columns: 1fr 1fr 1fr; }
+      .btn { padding: 0.55rem 1.05rem; font-size: 0.8rem; }
+      .upgrade-action { flex-direction: row; align-items: center; width: 100%; justify-content: flex-end; }
+      .rig-stage { height: 165px; }
+      .top-nav { padding: .55rem 1rem; }
+      .toast { bottom: 16px; right: 16px; left: 16px; max-width: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+      .gold-spark, .rig-particle { display: none !important; }
+      .fan-blades { animation: none !important; }
     }
   </style>
 </head>
 <body>
-<canvas id="confettiCanvas"></canvas>
-<div class="bg-particles" id="bgParticles"></div>
+<div class="mine-bg" aria-hidden="true"></div>
+<canvas id="confettiCanvas" aria-hidden="true"></canvas>
+<div class="bg-particles" id="bgParticles" aria-hidden="true"></div>
+
 <div class="game-container">
   <div class="top-nav">
     <a href=".././home.html" class="back-home"><i class="fas fa-arrow-left"></i> Lobby</a>
     <div class="balance-tag" id="balanceTag"><i class="fas fa-coins"></i> <span id="headerBalance">0</span> GOLD</div>
-    <button id="soundToggleBtn" class="sound-btn" aria-label="Toggle sound"><i class="fas fa-volume-up"></i></button>
+    <button id="soundToggleBtn" class="sound-btn" aria-label="Toggle sound" aria-pressed="true"><i class="fas fa-volume-up"></i></button>
   </div>
 
   <div class="main-card">
     <!-- Tabs -->
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="mining">⛏️ Mining</button>
-      <button class="tab-btn" data-tab="upgrades">🔧 Upgrades</button>
-      <button class="tab-btn" data-tab="boosters">⚡ Boosters</button>
-      <button class="tab-btn" data-tab="achievements">🏆 Achievements</button>
-      <button class="tab-btn" data-tab="prestige">🌟 Prestige</button>
+    <div class="tabs" role="tablist" aria-label="Gold Miner sections" id="tablist">
+      <button class="tab-btn active" role="tab" id="tabbtn-mining" aria-selected="true" aria-controls="tab-mining" data-tab="mining" tabindex="0">⛏️ Mining</button>
+      <button class="tab-btn" role="tab" id="tabbtn-upgrades" aria-selected="false" aria-controls="tab-upgrades" data-tab="upgrades" tabindex="-1">🔧 Upgrades</button>
+      <button class="tab-btn" role="tab" id="tabbtn-boosters" aria-selected="false" aria-controls="tab-boosters" data-tab="boosters" tabindex="-1">⚡ Boosters</button>
+      <button class="tab-btn" role="tab" id="tabbtn-achievements" aria-selected="false" aria-controls="tab-achievements" data-tab="achievements" tabindex="-1">🏆 Achievements</button>
+      <button class="tab-btn" role="tab" id="tabbtn-prestige" aria-selected="false" aria-controls="tab-prestige" data-tab="prestige" tabindex="-1">🌟 Prestige</button>
+      <button class="tab-btn" role="tab" id="tabbtn-stats" aria-selected="false" aria-controls="tab-stats" data-tab="stats" tabindex="-1">📊 Stats</button>
     </div>
 
-    <!-- Mining Tab -->
-    <div class="tab-content active" id="tab-mining">
-      <div class="mining-rig-visual" id="rigVisual">
-        <i class="fas fa-server"></i>
-        <i class="fas fa-fan"></i>
-        <i class="fas fa-microchip"></i>
+    <!-- ═══ MINING TAB ═══ -->
+    <div class="tab-content active" id="tab-mining" role="tabpanel" aria-labelledby="tabbtn-mining">
+      <div class="rig-stage idle" id="rigStage" aria-hidden="true">
+        <div class="rig-tier-label" id="rigTierLabel">Idle Frame</div>
+        <div class="rig" id="rig"></div>
+        <div class="rig-particles" id="rigParticles"></div>
       </div>
-      <div class="stats-grid">
+
+      <div class="stats-grid" style="margin-top:1rem;">
         <div class="stat-card">
           <div class="stat-value"><i class="fas fa-microchip"></i> <span id="hashPowerDisplay">0</span></div>
-          <div class="stat-label">Hash Power (TH/s)</div>
+          <div class="stat-label">Effective Hash Power</div>
         </div>
         <div class="stat-card">
           <div class="stat-value"><i class="fas fa-coins"></i> <span id="coinsDisplay">0.00</span></div>
-          <div class="stat-label">Virtual Coins</div>
+          <div class="stat-label">Coins Held</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">
-            <span class="multiplier-badge" id="rateMultiplierBadge">x1.00</span>
-          </div>
-          <div class="stat-label">Coin Price (GOLD)</div>
+          <div class="stat-value">x<span id="rateMultiplierBadge">1.00</span></div>
+          <div class="stat-label">Sell Rate (GOLD)</div>
         </div>
         <div class="stat-card">
           <div class="stat-value"><i class="fas fa-bolt"></i> <span id="miningLevelDisplay">1</span></div>
@@ -408,746 +713,1927 @@
         </div>
       </div>
 
-      <div class="market-panel">
-        <div class="rate-container">
-          <span style="font-weight:600; color:var(--gold);">1 COIN =</span>
-          <span id="currentRate">1.00</span> GOLD
-          <span class="trend-indicator" id="trendDot" style="background:#ffaa00;"></span>
+      <div class="production-panel" style="margin-top:.8rem;">
+        <div class="prod-item">
+          <span class="prod-value" id="prodPerSec">0.00</span>
+          <span class="prod-label">coins / sec</span>
         </div>
-        <span class="market-label">Market is <span id="marketCondition">stable</span></span>
+        <div class="prod-item">
+          <span class="prod-value" id="prodPerMin">0.00</span>
+          <span class="prod-label">coins / min</span>
+        </div>
+        <div class="prod-item">
+          <span class="prod-value" id="prodGoldMin">0.00</span>
+          <span class="prod-label">GOLD / min</span>
+        </div>
       </div>
 
-      <div class="mining-progress-bar">
-        <div class="mining-progress-fill" id="miningProgressFill"></div>
+      <div class="market-panel" style="margin-top:.8rem;">
+        <div class="market-head">
+          <div>1 COIN = <span class="rate-num" id="currentRate">1.00</span> GOLD</div>
+          <div class="trend stable" id="trendIndicator">● Stable</div>
+        </div>
+        <div class="chart-wrap">
+          <canvas id="marketChart" aria-label="Coin price history chart" role="img"></canvas>
+        </div>
+        <div class="market-meta">
+          <span id="marketCondition">Market stable</span>
+          <span class="boost-note" id="effectiveRateNote"></span>
+        </div>
       </div>
-      <div style="text-align:center; font-size:0.8rem; color:#bfb6a4;" id="miningRateDisplay">Mining: 0.00 coins/s</div>
 
-      <div style="display:flex; gap:0.8rem; flex-wrap:wrap; justify-content:center; margin-top:0.5rem;">
+      <div class="storage-row" style="margin-top:.8rem;">
+        <div class="storage-head">
+          <span>Storage <span id="storagePct">0%</span></span>
+          <span id="storageLabel"><strong>0</strong> / 500 coins</span>
+        </div>
+        <div class="storage-bar"><div class="storage-fill" id="storageFill"></div></div>
+      </div>
+
+      <div class="actions" style="margin-top:.9rem;">
         <button class="btn btn-primary" id="buyHashBtn"><i class="fas fa-cart-plus"></i> Buy Hash Power (10 GOLD)</button>
-        <button class="btn btn-success" id="sellCoinsBtn"><i class="fas fa-hand-holding-usd"></i> Sell All Coins</button>
-        <button class="btn" id="autoSellToggle"><i class="fas fa-robot"></i> Auto-Sell: OFF</button>
+        <button class="btn btn-success" id="sellAllBtn"><i class="fas fa-hand-holding-usd"></i> Sell All</button>
       </div>
-      <div style="text-align:center; margin-top:0.3rem;">
-        <label style="font-size:0.8rem;">Auto-sell when rate ≥ </label>
-        <input type="number" id="autoSellThreshold" value="2.0" step="0.1" min="1.1" style="width:70px; background:#1f1b17; border:1px solid var(--border-gold); color:white; padding:0.2rem; border-radius:20px; text-align:center;">
+      <div class="buy-info" id="buyInfo"></div>
+
+      <div class="sell-panel" style="margin-top:.8rem;">
+        <div class="sell-head">Inventory: <strong id="sellInventory">0.00</strong> coins · Value: <strong id="sellValue">0.00 GOLD</strong></div>
+        <div class="sell-buttons">
+          <button class="btn btn-success" data-sell="1">Sell 100%</button>
+          <button class="btn" data-sell="0.75">Sell 75%</button>
+          <button class="btn" data-sell="0.5">Sell 50%</button>
+          <button class="btn" data-sell="0.25">Sell 25%</button>
+        </div>
       </div>
 
-      <div class="event-log" id="eventLog">⛏️ Ready to mine! Invest in hash power.</div>
-      <div class="session-profit" id="sessionProfitDisplay">📊 Session P/L: 0 GOLD</div>
+      <div class="auto-panel" style="margin-top:.8rem;">
+        <div class="auto-head">
+          <button class="btn btn-small" id="autoSellToggle" aria-pressed="false"><i class="fas fa-robot"></i> Auto-Sell: OFF</button>
+          <span class="auto-status" id="autoStatus">Rate 1.00 / 2.00</span>
+        </div>
+        <div class="auto-controls">
+          <label>Min rate <input type="number" id="autoSellThreshold" value="2" step="0.1" min="1" max="5" aria-label="Auto-sell minimum exchange rate"></label>
+          <label>Storage % <input type="number" id="autoSellStorage" value="95" step="5" min="10" max="100" aria-label="Auto-sell storage threshold percent"></label>
+          <span class="auto-earned">Auto-earned: <strong id="autoEarned">0.00</strong> GOLD</span>
+        </div>
+        <div class="mini-bar"><div class="mini-bar-fill" id="autoBar"></div></div>
+      </div>
+
+      <div class="session-profit" id="sessionProfitDisplay" style="margin-top:.9rem;">📊 Session P/L: <strong>0.00 GOLD</strong></div>
+
+      <div class="feed-title" style="margin-top:.8rem;">Activity</div>
+      <div class="event-feed" id="eventFeed" role="log" aria-live="polite" aria-label="Activity feed"></div>
     </div>
 
-    <!-- Upgrades Tab -->
-    <div class="tab-content" id="tab-upgrades">
+    <!-- ═══ UPGRADES TAB ═══ -->
+    <div class="tab-content" id="tab-upgrades" role="tabpanel" aria-labelledby="tabbtn-upgrades">
+      <p style="color:var(--gold); margin-bottom:.8rem; font-size:.86rem;">Permanent upgrades. Every level changes the actual mining calculation.</p>
       <div id="upgradesContainer"></div>
     </div>
 
-    <!-- Boosters Tab -->
-    <div class="tab-content" id="tab-boosters">
-      <p style="color:var(--gold); margin-bottom:1rem;">Temporary Boosters (duration in seconds)</p>
+    <!-- ═══ BOOSTERS TAB ═══ -->
+    <div class="tab-content" id="tab-boosters" role="tabpanel" aria-labelledby="tabbtn-boosters">
+      <p style="color:var(--gold); margin-bottom:.8rem; font-size:.86rem;">Temporary boosters. Activate again to extend an active booster.</p>
       <div id="boostersContainer"></div>
     </div>
 
-    <!-- Achievements Tab -->
-    <div class="tab-content" id="tab-achievements">
+    <!-- ═══ ACHIEVEMENTS TAB ═══ -->
+    <div class="tab-content" id="tab-achievements" role="tabpanel" aria-labelledby="tabbtn-achievements">
+      <p style="color:var(--gold); margin-bottom:.8rem; font-size:.86rem;">Long-term milestones. Rewards are paid instantly in GOLD.</p>
       <div id="achievementsList"></div>
     </div>
 
-    <!-- Prestige Tab -->
-    <div class="tab-content" id="tab-prestige">
-      <h3 style="color:var(--gold-bright);">Prestige System</h3>
-      <p style="font-size:0.9rem;">Reset all progress (hash power, coins, upgrades) for a permanent <strong style="color:var(--gold);">+15% GOLD earnings</strong> multiplier.</p>
-      <div style="margin:1rem 0;">
-        <span>Current Prestige Level: <strong id="prestigeLevelDisplay">0</strong></span><br>
-        <span>Permanent Multiplier: <strong id="prestigeMultiplierDisplay">x1.00</strong></span>
+    <!-- ═══ PRESTIGE TAB ═══ -->
+    <div class="tab-content" id="tab-prestige" role="tabpanel" aria-labelledby="tabbtn-prestige">
+      <div class="prestige-panel">
+        <h3 style="color:var(--gold-bright); font-size:1.05rem;">🌟 Prestige</h3>
+        <p class="prestige-note">Reset hash power, coins, upgrades, boosters, mining level and this run's mined total for a permanent GOLD earnings multiplier. Achievements, lifetime statistics, prestige level and market history are kept.</p>
+        <div class="prestige-row"><span>Current Prestige Level</span><strong id="prestigeLevelDisplay">0</strong></div>
+        <div class="prestige-row"><span>Permanent Sell Multiplier</span><strong id="prestigeMultiplierDisplay">x1.00</strong></div>
+        <div class="prestige-row"><span>Total Coins Mined This Run</span><strong id="totalCoinsMinedDisplay">0</strong></div>
+        <div class="prestige-row"><span>Requirement</span><strong>10,000,000 coins</strong></div>
+        <div class="mini-bar" style="height:8px;"><div class="mini-bar-fill" id="prestigeBar"></div></div>
+        <div class="prestige-row" style="font-size:.76rem; color:#a89f8e;"><span id="prestigeProgressText">0 / 10,000,000</span><span>+15% per level</span></div>
+        <button class="btn btn-primary" id="prestigeBtn" style="justify-content:center;"><i class="fas fa-star"></i> Prestige</button>
       </div>
-      <button class="btn btn-primary" id="prestigeBtn"><i class="fas fa-star"></i> Prestige (Requires 10M total coins mined)</button>
-      <p style="font-size:0.75rem; color:#bfb6a4;">Total coins mined this run: <span id="totalCoinsMinedDisplay">0</span></p>
+    </div>
+
+    <!-- ═══ STATS TAB ═══ -->
+    <div class="tab-content" id="tab-stats" role="tabpanel" aria-labelledby="tabbtn-stats">
+      <p style="color:var(--gold); margin-bottom:.8rem; font-size:.86rem;">Lifetime mining statistics and current session totals.</p>
+      <div class="stats-grid" id="statsContainer"></div>
     </div>
   </div>
 </div>
-<div class="toast" id="toastMsg"></div>
+
+<div class="toast" id="toastMsg" role="status" aria-live="polite"></div>
+
+<!-- Prestige confirmation modal -->
+<div class="modal-backdrop" id="prestigeModal" role="dialog" aria-modal="true" aria-labelledby="prestigeModalTitle" aria-describedby="prestigeModalDesc">
+  <div class="modal">
+    <h3 id="prestigeModalTitle">Confirm Prestige</h3>
+    <p id="prestigeModalDesc">You are about to reset your current mining operation.</p>
+    <ul id="prestigeModalList"></ul>
+    <div class="modal-actions">
+      <button class="btn" id="prestigeCancel">Cancel</button>
+      <button class="btn btn-primary" id="prestigeConfirm"><i class="fas fa-star"></i> Prestige</button>
+    </div>
+  </div>
+</div>
 
 <script>
-  (() => {
-    /* ====================================================
-       GOLD MINER – ADVANCED MINING SIMULATOR
-       Fully modular, optimized, rich feature set.
-    ==================================================== */
+(() => {
+  'use strict';
 
-    // ────────────────────────────
-    // AUDIO ENGINE
-    // ────────────────────────────
-    const audio = {
-      ctx: null,
-      enabled: true,
-      masterGain: null,
-      init() {
-        if (!this.ctx && this.enabled) {
-          try {
-            this.ctx = new (window.AudioContext || window.webkitAudioContext)();
-            this.masterGain = this.ctx.createGain();
-            this.masterGain.gain.value = 0.7;
-            this.masterGain.connect(this.ctx.destination);
-          } catch (e) { /* ignore */ }
-        }
-      },
-      async resume() {
-        if (this.ctx && this.ctx.state === 'suspended') await this.ctx.resume();
-      },
-      play(type) {
-        if (!this.enabled || !this.ctx || !this.masterGain) return;
-        this.resume();
-        const now = this.ctx.currentTime;
-        const osc = this.ctx.createOscillator();
-        const gain = this.ctx.createGain();
-        osc.connect(gain);
-        gain.connect(this.masterGain);
+  /* =====================================================
+     GOLD MINER – ADVANCED IDLE MINING SIMULATOR
+     ===================================================== */
+
+  const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SOUND_KEY = 'gold_miner_sound';
+  const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+
+  function fmtNum(n, d = 2) {
+    if (!isFinite(n)) return '0';
+    const abs = Math.abs(n);
+    if (abs >= 1e12) return (n / 1e12).toFixed(2) + 'T';
+    if (abs >= 1e9) return (n / 1e9).toFixed(2) + 'B';
+    if (abs >= 1e6) return (n / 1e6).toFixed(2) + 'M';
+    if (abs >= 1e4) return (n / 1e3).toFixed(2) + 'K';
+    return n.toFixed(d);
+  }
+  function formatDuration(sec) {
+    if (!isFinite(sec) || sec <= 0) return '—';
+    if (sec < 60) return Math.ceil(sec) + 's';
+    if (sec < 3600) return Math.ceil(sec / 60) + 'm';
+    if (sec < 86400) return (sec / 3600).toFixed(1) + 'h';
+    return (sec / 86400).toFixed(1) + 'd';
+  }
+  function timeStr(t) {
+    try {
+      return new Date(t).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  /* ────────────────────────────
+     AUDIO ENGINE
+     ──────────────────────────── */
+  const audio = {
+    ctx: null,
+    enabled: true,
+    masterGain: null,
+    init() {
+      if (!this.ctx && this.enabled) {
         try {
-          switch(type) {
-            case 'buy': osc.type='triangle'; osc.frequency.setValueAtTime(500,now); osc.frequency.exponentialRampToValueAtTime(800,now+0.15); gain.gain.setValueAtTime(0.12,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.2); osc.start(now); osc.stop(now+0.25); break;
-            case 'sell': osc.type='sine'; osc.frequency.setValueAtTime(600,now); osc.frequency.setValueAtTime(1100,now+0.2); gain.gain.setValueAtTime(0.15,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.4); osc.start(now); osc.stop(now+0.5); break;
-            case 'eventGood': osc.type='triangle'; osc.frequency.setValueAtTime(400,now); osc.frequency.setValueAtTime(800,now+0.2); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.5); osc.start(now); osc.stop(now+0.6); break;
-            case 'eventBad': osc.type='sawtooth'; osc.frequency.setValueAtTime(300,now); osc.frequency.exponentialRampToValueAtTime(100,now+0.4); gain.gain.setValueAtTime(0.1,now); osc.start(now); osc.stop(now+0.5); break;
-            case 'upgrade': osc.type='sine'; osc.frequency.setValueAtTime(660,now); osc.frequency.setValueAtTime(880,now+0.1); gain.gain.setValueAtTime(0.1,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.3); osc.start(now); osc.stop(now+0.4); break;
-            case 'prestige': osc.type='triangle'; osc.frequency.setValueAtTime(220,now); osc.frequency.exponentialRampToValueAtTime(880,now+0.5); gain.gain.setValueAtTime(0.2,now); gain.gain.exponentialRampToValueAtTime(0.001,now+0.8); osc.start(now); osc.stop(now+1.0); break;
-          }
-        } catch(e){}
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          this.ctx = new AC();
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = 0.7;
+          this.masterGain.connect(this.ctx.destination);
+        } catch (e) { /* ignore */ }
       }
-    };
+    },
+    async resume() {
+      if (this.ctx && this.ctx.state === 'suspended') {
+        try { await this.ctx.resume(); } catch (e) { /* ignore */ }
+      }
+    },
+    play(type) {
+      if (!this.enabled) return;
+      this.init();
+      if (!this.ctx || !this.masterGain) return;
+      this.resume();
+      const now = this.ctx.currentTime;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.connect(gain);
+      gain.connect(this.masterGain);
+      try {
+        switch (type) {
+          case 'buy':
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(500, now); osc.frequency.exponentialRampToValueAtTime(800, now + 0.15);
+            gain.gain.setValueAtTime(0.12, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
+            osc.start(now); osc.stop(now + 0.25); break;
+          case 'sell':
+            osc.type = 'sine'; osc.frequency.setValueAtTime(600, now); osc.frequency.setValueAtTime(1100, now + 0.2);
+            gain.gain.setValueAtTime(0.15, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.4);
+            osc.start(now); osc.stop(now + 0.5); break;
+          case 'eventGood':
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(400, now); osc.frequency.setValueAtTime(800, now + 0.2);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.start(now); osc.stop(now + 0.6); break;
+          case 'eventBad':
+            osc.type = 'sawtooth'; osc.frequency.setValueAtTime(300, now); osc.frequency.exponentialRampToValueAtTime(100, now + 0.4);
+            gain.gain.setValueAtTime(0.09, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+            osc.start(now); osc.stop(now + 0.5); break;
+          case 'upgrade':
+            osc.type = 'sine'; osc.frequency.setValueAtTime(660, now); osc.frequency.setValueAtTime(880, now + 0.1);
+            gain.gain.setValueAtTime(0.1, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.start(now); osc.stop(now + 0.4); break;
+          case 'prestige':
+            osc.type = 'triangle'; osc.frequency.setValueAtTime(220, now); osc.frequency.exponentialRampToValueAtTime(880, now + 0.5);
+            gain.gain.setValueAtTime(0.18, now); gain.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+            osc.start(now); osc.stop(now + 1.0); break;
+        }
+      } catch (e) { /* ignore */ }
+    }
+  };
 
-    // ────────────────────────────
-    // CONFETTI & VISUAL EFFECTS
-    // ────────────────────────────
-    const confetti = {
-      animId: null,
-      spawn() {
-        const canvas = document.getElementById('confettiCanvas');
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-        const ctx = canvas.getContext('2d');
-        const particles = [];
-        const colors = ['#ffd966','#f5b042','#ffed4e','#4caf50','#ffaa00','#fff'];
-        for (let i=0; i<150; i++) particles.push({
-          x: Math.random()*canvas.width, y: -20,
-          size: Math.random()*6+3, speedY: Math.random()*6+4,
-          speedX: (Math.random()-0.5)*5, color: colors[Math.floor(Math.random()*colors.length)],
-          rotation: Math.random()*360, rotSpeed: (Math.random()-0.5)*12
+  /* ────────────────────────────
+     CONFETTI
+     ──────────────────────────── */
+  const confetti = {
+    animId: null,
+    spawn() {
+      if (REDUCED_MOTION) return;
+      const canvas = document.getElementById('confettiCanvas');
+      if (!canvas) return;
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      const particles = [];
+      const colors = ['#ffd966', '#f5b042', '#ffed4e', '#4caf50', '#ffaa00', '#fff'];
+      for (let i = 0; i < 140; i++) {
+        particles.push({
+          x: Math.random() * canvas.width, y: -20,
+          size: Math.random() * 6 + 3, speedY: Math.random() * 6 + 4,
+          speedX: (Math.random() - 0.5) * 5,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rotation: Math.random() * 360, rotSpeed: (Math.random() - 0.5) * 12
         });
-        const start = performance.now();
-        const draw = (now) => {
-          if (now-start > 2500) { ctx.clearRect(0,0,canvas.width,canvas.height); this.animId = null; return; }
-          ctx.clearRect(0,0,canvas.width,canvas.height);
-          particles.forEach(p => {
-            p.y += p.speedY; p.x += p.speedX; p.rotation += p.rotSpeed;
-            ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rotation*Math.PI/180);
-            ctx.fillStyle = p.color; ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size/2); ctx.restore();
-          });
-          this.animId = requestAnimationFrame(draw);
-        };
-        if (this.animId) cancelAnimationFrame(this.animId);
+      }
+      const start = performance.now();
+      const draw = (now) => {
+        if (now - start > 2200) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          this.animId = null;
+          return;
+        }
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        particles.forEach(p => {
+          p.y += p.speedY; p.x += p.speedX; p.rotation += p.rotSpeed;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotation * Math.PI / 180);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        });
         this.animId = requestAnimationFrame(draw);
-      }
-    };
+      };
+      if (this.animId) cancelAnimationFrame(this.animId);
+      this.animId = requestAnimationFrame(draw);
+    }
+  };
 
-    // ────────────────────────────
-    // TOAST NOTIFICATIONS
-    // ────────────────────────────
-    const toast = {
-      timer: null,
-      show(msg, isErr=false) {
-        const el = document.getElementById('toastMsg');
-        if (this.timer) clearTimeout(this.timer);
-        el.classList.remove('show','error');
-        el.textContent = msg;
-        if (isErr) el.classList.add('error');
-        void el.offsetWidth; // reflow
-        el.classList.add('show');
-        this.timer = setTimeout(() => el.classList.remove('show'), 3000);
-      }
-    };
+  /* ────────────────────────────
+     TOAST
+     ──────────────────────────── */
+  const toast = {
+    timer: null,
+    show(msg, isErr = false) {
+      const el = document.getElementById('toastMsg');
+      if (!el) return;
+      if (this.timer) clearTimeout(this.timer);
+      el.classList.remove('show', 'error');
+      el.textContent = msg;
+      if (isErr) el.classList.add('error');
+      void el.offsetWidth;
+      el.classList.add('show');
+      this.timer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+  };
 
-    // ────────────────────────────
-    // USER DATA MANAGEMENT
-    // ────────────────────────────
-    const storage = {
-      getUsers() { try { return JSON.parse(localStorage.getItem('gold_users')||'{}'); } catch(e) { return {}; } },
-      saveUsers(users) { localStorage.setItem('gold_users', JSON.stringify(users)); },
-      initUserStats(u) {
-        const defaults = {
-          globalStats: { totalWagered:0, totalWon:0, totalLosses:0, totalGames:0, currentStreak:0, bestStreak:0, totalWins:0 },
-          transactions: [], gameOutcomes: [], gamePlayCount: {}, bankBalance:0, xp:0,
-          avatar:'fas fa-crown', theme:'theme-gold', autoTransfer:false, earnedAchievements:[],
-          goldMinerStats: {
-            hashPower: 0, coins: 0, exchangeRate: 1.0, totalInvested:0, totalEarned:0,
-            upgrades: { efficiency:0, critical:0, capacity:0 }, boosters: {},
-            achievements: [], prestigeLevel:0, prestigeMultiplier:1.0, totalCoinsMined:0,
-            miningXP:0, miningLevel:1, dailyClaimed: null
-          }
-        };
-        for (let k in defaults) if (u[k]===undefined) u[k] = defaults[k];
-        if (!u.goldMinerStats) u.goldMinerStats = defaults.goldMinerStats;
-        const gms = u.goldMinerStats;
-        gms.upgrades = gms.upgrades || { efficiency:0, critical:0, capacity:0 };
-        gms.boosters = gms.boosters || {};
-        gms.achievements = gms.achievements || [];
-        gms.prestigeLevel = gms.prestigeLevel || 0;
-        gms.prestigeMultiplier = gms.prestigeMultiplier || 1.0;
-        gms.totalCoinsMined = gms.totalCoinsMined || 0;
-        gms.miningXP = gms.miningXP || 0;
-        gms.miningLevel = gms.miningLevel || 1;
-        return u;
-      },
-      loadUser() {
-        const sess = sessionStorage.getItem('gold_current_user');
-        if (!sess) { window.location.href = '../../sign-in.html'; return null; }
-        const su = JSON.parse(sess);
-        const users = this.getUsers();
-        let user = users[su.username];
-        if (!user) { sessionStorage.removeItem('gold_current_user'); window.location.href = '../../sign-in.html'; return null; }
-        user = this.initUserStats(user);
-        su.balance = user.balance;
-        sessionStorage.setItem('gold_current_user', JSON.stringify(su));
-        return user;
-      },
-      saveUser(user) {
-        const users = this.getUsers();
-        users[user.username] = user;
-        this.saveUsers(users);
-        const sess = JSON.parse(sessionStorage.getItem('gold_current_user'));
-        if (sess) { sess.balance = user.balance; sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); }
-      }
-    };
+  /* ────────────────────────────
+     DEFINITIONS
+     ──────────────────────────── */
+  const RIG_TIERS = [
+    { min: 0,   name: 'Idle Frame',       chips: 1, fans: 0 },
+    { min: 1,   name: 'Starter Rig',      chips: 1, fans: 1 },
+    { min: 10,  name: 'Multi-GPU Rig',    chips: 2, fans: 2 },
+    { min: 25,  name: 'Server Rack',      chips: 3, fans: 2 },
+    { min: 50,  name: 'Mining Farm',      chips: 4, fans: 3 },
+    { min: 100, name: 'Quantum Array',    chips: 6, fans: 3 }
+  ];
 
-    // ────────────────────────────
-    // GAME STATE & LOGIC
-    // ────────────────────────────
-    class GoldMinerGame {
-      constructor(user) {
-        this.user = user;
-        const gms = user.goldMinerStats;
-        this.hashPower = gms.hashPower || 0;
-        this.coins = gms.coins || 0;
-        this.exchangeRate = gms.exchangeRate || 1.0;
-        this.totalInvested = gms.totalInvested || 0;
-        this.totalEarned = gms.totalEarned || 0;
-        this.upgrades = { ...gms.upgrades };
-        this.boosters = { ...gms.boosters };
-        this.achievements = [...gms.achievements];
-        this.prestigeLevel = gms.prestigeLevel || 0;
-        this.prestigeMultiplier = gms.prestigeMultiplier || 1.0;
-        this.totalCoinsMined = gms.totalCoinsMined || 0;
-        this.miningXP = gms.miningXP || 0;
-        this.miningLevel = gms.miningLevel || 1;
-        this.dailyClaimed = gms.dailyClaimed || null;
+  const UPGRADES = [
+    { id: 'efficiency', name: 'Mining Efficiency', icon: 'fa-gauge-high',
+      desc: '+15% coin production per level', baseCost: 20, costMult: 2.2, max: 25,
+      benefit: l => `+${(l * 15).toFixed(0)}% production` },
+    { id: 'critical', name: 'Critical Mining', icon: 'fa-bolt',
+      desc: '5% chance per level to mine double coins (averaged into production)', baseCost: 30, costMult: 2.35, max: 16,
+      benefit: l => `${(l * 5).toFixed(0)}% critical chance` },
+    { id: 'capacity', name: 'Coin Storage', icon: 'fa-database',
+      desc: '+250 coin storage per level · also protects against coin heists', baseCost: 15, costMult: 1.8, max: 50,
+      benefit: l => `+${(l * 250).toFixed(0)} storage` },
+    { id: 'cooling', name: 'Cooling System', icon: 'fa-fan',
+      desc: '+4% effective hash power per level', baseCost: 40, costMult: 2.1, max: 25,
+      benefit: l => `+${(l * 4).toFixed(0)}% hash power` },
+    { id: 'energy', name: 'Energy Management', icon: 'fa-plug',
+      desc: '+10% booster duration per level', baseCost: 35, costMult: 2.0, max: 20,
+      benefit: l => `+${(l * 10).toFixed(0)}% booster duration` },
+    { id: 'automation', name: 'Automation', icon: 'fa-robot',
+      desc: '+1 hour offline mining cap per level', baseCost: 50, costMult: 2.3, max: 12,
+      benefit: l => `${(2 + l)}h offline cap` }
+  ];
 
-        this.sessionProfit = 0;
-        this.autoSellEnabled = false;
-        this.autoSellThreshold = 2.0;
-        this.lastMineTime = Date.now();
-        this.marketDrift = 0;
-        this.eventCooldown = 15; // seconds
-        this.miningInterval = null;
-        this.boosterTimers = {};
+  const BOOSTERS = [
+    { id: 'overclock',   name: 'Overclock',          icon: 'fa-microchip',   desc: '2× effective hash power',        cost: 25, duration: 30 },
+    { id: 'luckyCharm',  name: 'Lucky Charm',        icon: 'fa-clover',      desc: '2× coin production',             cost: 20, duration: 45 },
+    { id: 'critSurge',   name: 'Crit Surge',         icon: 'fa-bolt',        desc: '+20% critical chance',           cost: 30, duration: 30 },
+    { id: 'fortune',     name: 'Fortune',            icon: 'fa-sack-dollar', desc: '+50% GOLD value when selling',   cost: 35, duration: 30 },
+    { id: 'storageBoost',name: 'Storage Expansion',  icon: 'fa-box-open',    desc: '+50% storage capacity',          cost: 15, duration: 60 }
+  ];
 
-        this.initUI();
-        this.bindEvents();
-        this.startMiningLoop();
-        this.checkDailyBonus();
-        this.renderUpgrades();
-        this.renderBoosters();
-        this.renderAchievements();
-        this.renderPrestige();
-      }
+  const ACHIEVEMENTS = [
+    { id: 'firstRig', name: 'First Rig', icon: 'fa-server', desc: 'Buy your first hash power', reward: 5,
+      progress: g => [Math.min(g.hashPower, 1), 1] },
+    { id: 'powerUser', name: 'Power User', icon: 'fa-microchip', desc: 'Reach 10 hash power', reward: 25,
+      progress: g => [Math.min(g.hashPower, 10), 10] },
+    { id: 'industrialist', name: 'Industrialist', icon: 'fa-industry', desc: 'Reach 50 hash power', reward: 100,
+      progress: g => [Math.min(g.hashPower, 50), 50] },
+    { id: 'coinCollector', name: 'Coin Collector', icon: 'fa-coins', desc: 'Mine 1,000 total coins', reward: 30,
+      progress: g => [Math.min(g.totalCoinsMined, 1000), 1000] },
+    { id: 'coinTycoon', name: 'Coin Tycoon', icon: 'fa-sack-dollar', desc: 'Mine 100,000 total coins', reward: 150,
+      progress: g => [Math.min(g.totalCoinsMined, 100000), 100000] },
+    { id: 'trader', name: 'Trader', icon: 'fa-hand-holding-usd', desc: 'Complete 10 sales', reward: 40,
+      progress: g => [Math.min(g.salesCount, 10), 10] },
+    { id: 'highRoller', name: 'High Roller', icon: 'fa-arrow-trend-up', desc: 'Sell coins at a rate of 3.00 or higher', reward: 60,
+      progress: g => [Math.min(g.bestRate, 3), 3] },
+    { id: 'engineer', name: 'Engineer', icon: 'fa-screwdriver-wrench', desc: 'Purchase 10 upgrades', reward: 75,
+      progress: g => [Math.min(g.upgradesPurchased, 10), 10] },
+    { id: 'boosterAddict', name: 'Booster Addict', icon: 'fa-wand-magic-sparkles', desc: 'Activate 15 boosters', reward: 50,
+      progress: g => [Math.min(g.boostersUsed, 15), 15] },
+    { id: 'eventVeteran', name: 'Event Veteran', icon: 'fa-bolt', desc: 'Experience 10 random market events', reward: 40,
+      progress: g => [Math.min(g.eventsExperienced, 10), 10] },
+    { id: 'storageFull', name: 'Full House', icon: 'fa-box', desc: 'Fill your coin storage completely', reward: 25,
+      progress: g => [g.storageFullReached ? 1 : 0, 1] },
+    { id: 'level10', name: 'Seasoned Miner', icon: 'fa-bolt', desc: 'Reach mining level 10', reward: 60,
+      progress: g => [Math.min(g.miningLevel, 10), 10] },
+    { id: 'prestige1', name: 'Rebirth', icon: 'fa-star', desc: 'Prestige once', reward: 100,
+      progress: g => [Math.min(g.prestigeLevel, 1), 1] }
+  ];
 
-      // ── UI references ──
-      initUI() {
-        this.ui = {
-          hashPowerEl: document.getElementById('hashPowerDisplay'),
-          coinsEl: document.getElementById('coinsDisplay'),
-          currentRateEl: document.getElementById('currentRate'),
-          trendDot: document.getElementById('trendDot'),
-          marketConditionEl: document.getElementById('marketCondition'),
-          miningProgressFill: document.getElementById('miningProgressFill'),
-          miningRate: document.getElementById('miningRateDisplay'),
-          eventLog: document.getElementById('eventLog'),
-          sessionProfitEl: document.getElementById('sessionProfitDisplay'),
-          buyBtn: document.getElementById('buyHashBtn'),
-          sellBtn: document.getElementById('sellCoinsBtn'),
-          rateBadge: document.getElementById('rateMultiplierBadge'),
-          autoSellToggle: document.getElementById('autoSellToggle'),
-          autoSellThreshold: document.getElementById('autoSellThreshold'),
-          rigVisual: document.getElementById('rigVisual'),
-          miningLevelDisplay: document.getElementById('miningLevelDisplay'),
-          prestigeLevelDisplay: document.getElementById('prestigeLevelDisplay'),
-          prestigeMultiplierDisplay: document.getElementById('prestigeMultiplierDisplay'),
-          totalCoinsMinedDisplay: document.getElementById('totalCoinsMinedDisplay'),
-        };
-        this.ui.autoSellThreshold.value = this.autoSellThreshold;
-      }
+  /* ────────────────────────────
+     STORAGE
+     ──────────────────────────── */
+  const GMS_DEFAULTS = () => ({
+    hashPower: 0,
+    coins: 0,
+    exchangeRate: 1.0,
+    upgrades: { efficiency: 0, critical: 0, capacity: 0, cooling: 0, energy: 0, automation: 0 },
+    boosters: {},
+    achievements: [],
+    prestigeLevel: 0,
+    prestigeMultiplier: 1.0,
+    totalCoinsMined: 0,
+    totalCoinsSold: 0,
+    totalGoldEarned: 0,
+    totalGoldSpent: 0,
+    miningXP: 0,
+    miningLevel: 1,
+    dailyClaimed: null,
+    lastLoginDate: null,
+    loginStreak: 0,
+    lastSaved: Date.now(),
+    autoSell: { enabled: false, threshold: 2.0, storagePct: 95 },
+    autoSellEarnedLifetime: 0,
+    salesCount: 0,
+    bestRate: 0,
+    upgradesPurchased: 0,
+    boostersUsed: 0,
+    eventsExperienced: 0,
+    storageFullReached: false,
+    marketHistory: []
+  });
 
-      bindEvents() {
-        document.getElementById('buyHashBtn').addEventListener('click', () => this.buyHashPower());
-        document.getElementById('sellCoinsBtn').addEventListener('click', () => this.sellAllCoins());
-        document.getElementById('autoSellToggle').addEventListener('click', () => this.toggleAutoSell());
-        document.getElementById('autoSellThreshold').addEventListener('input', (e) => {
-          this.autoSellThreshold = parseFloat(e.target.value) || 2.0;
-        });
-        document.getElementById('soundToggleBtn').addEventListener('click', () => {
-          audio.enabled = !audio.enabled;
-          document.getElementById('soundToggleBtn').innerHTML = audio.enabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
-          localStorage.setItem('gold_sound_enabled', audio.enabled);
-        });
-        // Tab switching
-        document.querySelectorAll('.tab-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-            document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-            document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
-          });
-        });
-        // Prestige button
-        document.getElementById('prestigeBtn').addEventListener('click', () => this.prestige());
-      }
+  const storage = {
+    getUsers() {
+      try {
+        const raw = localStorage.getItem('gold_users');
+        return raw ? JSON.parse(raw) : {};
+      } catch (e) { return {}; }
+    },
+    saveUsers(users) {
+      try { localStorage.setItem('gold_users', JSON.stringify(users)); } catch (e) { /* ignore */ }
+    },
+    initUserStats(u) {
+      if (!u || typeof u !== 'object') return null;
+      const base = {
+        globalStats: { totalWagered: 0, totalWon: 0, totalLosses: 0, totalGames: 0, currentStreak: 0, bestStreak: 0, totalWins: 0 },
+        transactions: [], gameOutcomes: [], gamePlayCount: {}, bankBalance: 0, xp: 0,
+        avatar: 'fas fa-crown', theme: 'theme-gold', autoTransfer: false, earnedAchievements: []
+      };
+      for (const k in base) if (u[k] === undefined) u[k] = base[k];
 
-      // ── Mining loop ──
-      startMiningLoop() {
-        this.lastMineTime = Date.now();
-        if (this.miningInterval) clearInterval(this.miningInterval);
-        this.miningInterval = setInterval(() => this.miningTick(), 500);
-      }
+      const d = GMS_DEFAULTS();
+      const g = (u.goldMinerStats && typeof u.goldMinerStats === 'object') ? u.goldMinerStats : {};
+      const merged = Object.assign({}, d, g);
 
-      miningTick() {
-        const now = Date.now();
-        const elapsed = (now - this.lastMineTime) / 1000;
-        this.lastMineTime = now;
-        if (elapsed > 0 && this.hashPower > 0) {
-          const efficiency = 1 + this.upgrades.efficiency * 0.15;
-          const mined = this.hashPower * 0.2 * efficiency * elapsed;
-          this.coins += mined;
-          this.totalCoinsMined += mined;
-          this.miningXP += mined * 0.1;
-          this.checkLevelUp();
+      // nested merge
+      merged.upgrades = Object.assign({}, d.upgrades, (g.upgrades && typeof g.upgrades === 'object') ? g.upgrades : {});
+      merged.autoSell = Object.assign({}, d.autoSell, (g.autoSell && typeof g.autoSell === 'object') ? g.autoSell : {});
+
+      // legacy field migration
+      if (typeof g.totalInvested === 'number' && !g.totalGoldSpent) merged.totalGoldSpent = g.totalInvested;
+      if (typeof g.totalEarned === 'number' && !g.totalGoldEarned) merged.totalGoldEarned = g.totalEarned;
+
+      // numeric validation
+      ['hashPower', 'coins', 'exchangeRate', 'totalCoinsMined', 'totalCoinsSold', 'totalGoldEarned',
+       'totalGoldSpent', 'miningXP', 'miningLevel', 'prestigeLevel', 'loginStreak', 'salesCount',
+       'bestRate', 'upgradesPurchased', 'boostersUsed', 'eventsExperienced', 'autoSellEarnedLifetime'].forEach(k => {
+        if (typeof merged[k] !== 'number' || !isFinite(merged[k])) merged[k] = d[k];
+      });
+      for (const k in merged.upgrades) {
+        if (typeof merged.upgrades[k] !== 'number' || !isFinite(merged.upgrades[k]) || merged.upgrades[k] < 0) {
+          merged.upgrades[k] = 0;
         }
+        merged.upgrades[k] = Math.floor(merged.upgrades[k]);
+      }
+      if (!Array.isArray(merged.achievements)) merged.achievements = [];
+      if (!Array.isArray(merged.marketHistory)) merged.marketHistory = [];
+      merged.marketHistory = merged.marketHistory.filter(n => typeof n === 'number' && isFinite(n)).slice(-180);
+      merged.prestigeLevel = Math.max(0, Math.floor(merged.prestigeLevel));
+      merged.prestigeMultiplier = 1 + merged.prestigeLevel * 0.15;
+      merged.miningLevel = Math.max(1, Math.floor(merged.miningLevel));
+      merged.hashPower = Math.max(0, merged.hashPower);
+      merged.coins = Math.max(0, merged.coins);
+      merged.exchangeRate = clamp(merged.exchangeRate, 0.25, 4);
+      merged.boosters = {}; // temporary effects never persist across reloads
+      merged.autoSell.threshold = clamp(Number(merged.autoSell.threshold) || 2, 1, 5);
+      merged.autoSell.storagePct = clamp(Number(merged.autoSell.storagePct) || 95, 10, 100);
+      merged.autoSell.enabled = !!merged.autoSell.enabled;
 
-        // Market drift (mean-reverting with volatility)
-        const volatility = 0.04 + (this.hashPower * 0.001);
-        this.marketDrift = (Math.random() - 0.5) * volatility;
-        this.exchangeRate = Math.max(0.1, Math.min(5.0, this.exchangeRate + this.marketDrift));
-
-        // Random events
-        this.eventCooldown -= elapsed;
-        if (this.eventCooldown <= 0) {
-          this.triggerRandomEvent();
-          this.eventCooldown = 18 + Math.random() * 30;
+      u.goldMinerStats = merged;
+      if (typeof u.balance !== 'number' || !isFinite(u.balance)) u.balance = 0;
+      if (!u.globalStats || typeof u.globalStats !== 'object') u.globalStats = base.globalStats;
+      if (!Array.isArray(u.gameOutcomes)) u.gameOutcomes = [];
+      if (!u.gamePlayCount || typeof u.gamePlayCount !== 'object') u.gamePlayCount = {};
+      return u;
+    },
+    loadUser() {
+      let sess;
+      try {
+        const raw = sessionStorage.getItem('gold_current_user');
+        if (!raw) return null;
+        sess = JSON.parse(raw);
+      } catch (e) { return null; }
+      if (!sess || !sess.username) return null;
+      const users = this.getUsers();
+      let user = users[sess.username];
+      if (!user) return null;
+      user = this.initUserStats(user);
+      if (!user) return null;
+      sess.balance = user.balance;
+      try { sessionStorage.setItem('gold_current_user', JSON.stringify(sess)); } catch (e) { /* ignore */ }
+      return user;
+    },
+    saveUser(user) {
+      if (!user || !user.username) return;
+      const users = this.getUsers();
+      users[user.username] = user;
+      this.saveUsers(users);
+      try {
+        const raw = sessionStorage.getItem('gold_current_user');
+        if (raw) {
+          const sess = JSON.parse(raw);
+          sess.balance = user.balance;
+          sessionStorage.setItem('gold_current_user', JSON.stringify(sess));
         }
+      } catch (e) { /* ignore */ }
+    }
+  };
 
-        // Booster decay
-        for (let key in this.boosters) {
-          if (this.boosters[key] > 0) {
-            this.boosters[key] -= elapsed;
-            if (this.boosters[key] <= 0) {
-              delete this.boosters[key];
-              this.addLog(`${key} booster expired.`);
+  /* ────────────────────────────
+     GAME
+     ──────────────────────────── */
+  class GoldMinerGame {
+    constructor(user) {
+      this.user = user;
+      const gms = user.goldMinerStats;
+
+      this.hashPower = gms.hashPower;
+      this.coins = gms.coins;
+      this.exchangeRate = gms.exchangeRate;
+      this.upgrades = Object.assign({}, gms.upgrades);
+      this.boosters = {};
+      this.achievements = gms.achievements.slice();
+      this.prestigeLevel = gms.prestigeLevel;
+      this.prestigeMultiplier = gms.prestigeMultiplier;
+      this.totalCoinsMined = gms.totalCoinsMined;
+      this.totalCoinsSold = gms.totalCoinsSold;
+      this.totalGoldEarned = gms.totalGoldEarned;
+      this.totalGoldSpent = gms.totalGoldSpent;
+      this.miningXP = gms.miningXP;
+      this.miningLevel = gms.miningLevel;
+      this.lastLoginDate = gms.lastLoginDate;
+      this.loginStreak = gms.loginStreak;
+      this.autoSellConfig = Object.assign({}, gms.autoSell);
+      this.autoSellEarnedLifetime = gms.autoSellEarnedLifetime;
+      this.salesCount = gms.salesCount;
+      this.bestRate = gms.bestRate;
+      this.upgradesPurchased = gms.upgradesPurchased;
+      this.boostersUsed = gms.boostersUsed;
+      this.eventsExperienced = gms.eventsExperienced;
+      this.storageFullReached = gms.storageFullReached;
+      this.marketHistory = gms.marketHistory.slice();
+
+      this.feed = [];
+      this.sessionEarned = 0;
+      this.sessionSpent = 0;
+      this.sessionAutoEarned = 0;
+
+      this.lastTick = Date.now();
+      this.uiTimer = 0;
+      this.saveTimer = 0;
+      this.marketSampleTimer = 0;
+      this.eventTimer = 22 + Math.random() * 20;
+      this.dirty = false;
+      this.storageFullWarned = false;
+      this.interval = null;
+      this.currentRigTier = -1;
+
+      this.refs = { upgrades: {}, boosters: {}, achievements: {}, stats: {} };
+
+      this.initUI();
+      this.bindEvents();
+      this.renderUpgrades();
+      this.renderBoosters();
+      this.renderAchievements();
+      this.buildStatsCards();
+      this.buildRig();
+      this.applyOfflineProgress();
+      this.checkDailyBonus();
+      this.syncBalance();
+      this.addFeed('⛏️ Welcome to Gold Miner. Invest in hash power to start mining.', 'gold');
+      this.startLoop();
+    }
+
+    /* ── UI refs ── */
+    initUI() {
+      const $ = id => document.getElementById(id);
+      this.ui = {
+        balance: $('headerBalance'),
+        balanceTag: $('balanceTag'),
+        soundBtn: $('soundToggleBtn'),
+
+        rigStage: $('rigStage'),
+        rig: $('rig'),
+        rigParticles: $('rigParticles'),
+        rigTierLabel: $('rigTierLabel'),
+
+        hashPower: $('hashPowerDisplay'),
+        coins: $('coinsDisplay'),
+        rateBadge: $('rateMultiplierBadge'),
+        miningLevel: $('miningLevelDisplay'),
+
+        prodPerSec: $('prodPerSec'),
+        prodPerMin: $('prodPerMin'),
+        prodGoldMin: $('prodGoldMin'),
+
+        currentRate: $('currentRate'),
+        trend: $('trendIndicator'),
+        marketCondition: $('marketCondition'),
+        effectiveRateNote: $('effectiveRateNote'),
+        chart: $('marketChart'),
+
+        storageFill: $('storageFill'),
+        storagePct: $('storagePct'),
+        storageLabel: $('storageLabel'),
+
+        buyBtn: $('buyHashBtn'),
+        buyInfo: $('buyInfo'),
+        sellAllBtn: $('sellAllBtn'),
+        sellInventory: $('sellInventory'),
+        sellValue: $('sellValue'),
+
+        autoToggle: $('autoSellToggle'),
+        autoStatus: $('autoStatus'),
+        autoThreshold: $('autoSellThreshold'),
+        autoStorage: $('autoSellStorage'),
+        autoEarned: $('autoEarned'),
+        autoBar: $('autoBar'),
+
+        sessionPL: $('sessionProfitDisplay'),
+        feed: $('eventFeed'),
+
+        prestigeLevel: $('prestigeLevelDisplay'),
+        prestigeMult: $('prestigeMultiplierDisplay'),
+        totalCoinsMined: $('totalCoinsMinedDisplay'),
+        prestigeBar: $('prestigeBar'),
+        prestigeProgressText: $('prestigeProgressText'),
+        prestigeBtn: $('prestigeBtn'),
+
+        prestigeModal: $('prestigeModal'),
+        prestigeModalList: $('prestigeModalList'),
+        prestigeCancel: $('prestigeCancel'),
+        prestigeConfirm: $('prestigeConfirm'),
+
+        upgradesContainer: $('upgradesContainer'),
+        boostersContainer: $('boostersContainer'),
+        achievementsList: $('achievementsList'),
+        statsContainer: $('statsContainer')
+      };
+
+      // auto-sell inputs reflect saved config
+      this.ui.autoThreshold.value = this.autoSellConfig.threshold;
+      this.ui.autoStorage.value = this.autoSellConfig.storagePct;
+      this.updateAutoSellToggleUI();
+
+      // sound button state
+      this.ui.soundBtn.setAttribute('aria-pressed', String(audio.enabled));
+      this.ui.soundBtn.innerHTML = audio.enabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+    }
+
+    /* ── events ── */
+    bindEvents() {
+      this.ui.buyBtn.addEventListener('click', () => this.buyHashPower());
+      this.ui.sellAllBtn.addEventListener('click', () => this.sellCoins(1));
+      document.querySelectorAll('[data-sell]').forEach(btn => {
+        btn.addEventListener('click', () => this.sellCoins(parseFloat(btn.dataset.sell) || 1));
+      });
+
+      this.ui.autoToggle.addEventListener('click', () => this.toggleAutoSell());
+      this.ui.autoThreshold.addEventListener('change', e => {
+        let v = parseFloat(e.target.value);
+        if (!isFinite(v)) v = 2;
+        v = clamp(v, 1, 5);
+        this.autoSellConfig.threshold = v;
+        e.target.value = v;
+        this.dirty = true;
+        this.updateAutoSellToggleUI();
+      });
+      this.ui.autoStorage.addEventListener('change', e => {
+        let v = parseFloat(e.target.value);
+        if (!isFinite(v)) v = 95;
+        v = clamp(v, 10, 100);
+        this.autoSellConfig.storagePct = v;
+        e.target.value = v;
+        this.dirty = true;
+        this.updateAutoSellToggleUI();
+      });
+
+      this.ui.soundBtn.addEventListener('click', () => {
+        audio.enabled = !audio.enabled;
+        if (audio.enabled) audio.init();
+        this.ui.soundBtn.innerHTML = audio.enabled ? '<i class="fas fa-volume-up"></i>' : '<i class="fas fa-volume-mute"></i>';
+        this.ui.soundBtn.setAttribute('aria-pressed', String(audio.enabled));
+        try { localStorage.setItem(SOUND_KEY, String(audio.enabled)); } catch (e) { /* ignore */ }
+      });
+
+      // tabs
+      const tablist = document.getElementById('tablist');
+      tablist.addEventListener('keydown', (e) => {
+        const tabs = Array.from(tablist.querySelectorAll('.tab-btn'));
+        const idx = tabs.indexOf(document.activeElement);
+        if (idx === -1) return;
+        let next = null;
+        if (e.key === 'ArrowRight') next = (idx + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') next = (idx - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') next = 0;
+        else if (e.key === 'End') next = tabs.length - 1;
+        if (next !== null) {
+          e.preventDefault();
+          tabs[next].focus();
+          this.switchTab(tabs[next].dataset.tab);
+        }
+      });
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => this.switchTab(btn.dataset.tab));
+      });
+
+      // prestige modal
+      this.ui.prestigeBtn.addEventListener('click', () => this.openPrestigeModal());
+      this.ui.prestigeCancel.addEventListener('click', () => this.closePrestigeModal());
+      this.ui.prestigeConfirm.addEventListener('click', () => this.doPrestige());
+      this.ui.prestigeModal.addEventListener('click', (e) => {
+        if (e.target === this.ui.prestigeModal) this.closePrestigeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && this.ui.prestigeModal.classList.contains('show')) {
+          this.closePrestigeModal();
+        }
+      });
+
+      // chart resize
+      let resizeT;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeT);
+        resizeT = setTimeout(() => this.drawChart(), 180);
+      });
+
+      // first user gesture unlocks audio
+      const unlock = () => { audio.init(); audio.resume(); window.removeEventListener('pointerdown', unlock); };
+      window.addEventListener('pointerdown', unlock, { once: true });
+
+      // save on hide / unload
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) this.saveProgress(true);
+      });
+      window.addEventListener('beforeunload', () => {
+        this.saveProgress(true);
+      });
+    }
+
+    switchTab(name) {
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        const on = b.dataset.tab === name;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      document.querySelectorAll('.tab-content').forEach(c => {
+        c.classList.toggle('active', c.id === 'tab-' + name);
+      });
+      if (name === 'mining') this.drawChart();
+      if (name === 'stats') this.refreshStats();
+      if (name === 'prestige') this.refreshPrestige();
+    }
+
+    /* ══════════════════════
+       CORE CALCULATIONS
+       ══════════════════════ */
+
+    effectiveHashPower() {
+      let hp = this.hashPower * (1 + (this.upgrades.cooling || 0) * 0.04);
+      if (this.boosters.overclock > 0) hp *= 2;
+      return hp;
+    }
+
+    critChance() {
+      let c = (this.upgrades.critical || 0) * 0.05;
+      if (this.boosters.critSurge > 0) c += 0.2;
+      return Math.min(0.8, c);
+    }
+
+    maxStorage() {
+      let base = 500 + this.hashPower * 40 + (this.upgrades.capacity || 0) * 250;
+      if (this.boosters.storageBoost > 0) base *= 1.5;
+      return Math.floor(base);
+    }
+
+    productionPerSecond() {
+      const base = this.effectiveHashPower() * 0.2;
+      let mult = 1 + (this.upgrades.efficiency || 0) * 0.15;
+      if (this.boosters.luckyCharm > 0) mult *= 2;
+      if (this.boosters.surge > 0) mult *= 1.5;
+      if (this.boosters.malfunction > 0) mult *= 0.75;
+      mult *= (1 + this.critChance()); // expected value of critical hits
+      return base * mult;
+    }
+
+    currentSellRate() {
+      let r = this.exchangeRate * this.prestigeMultiplier;
+      if (this.boosters.fortune > 0) r *= 1.5;
+      return r;
+    }
+
+    marginalProduction() {
+      const before = this.productionPerSecond();
+      this.hashPower += 1;
+      const after = this.productionPerSecond();
+      this.hashPower -= 1;
+      return Math.max(0, after - before);
+    }
+
+    /* ══════════════════════
+       MAIN LOOP
+       ══════════════════════ */
+
+    startLoop() {
+      this.lastTick = Date.now();
+      if (this.interval) clearInterval(this.interval);
+      this.interval = setInterval(() => this.tick(), 250);
+    }
+
+    tick() {
+      const now = Date.now();
+      let dt = (now - this.lastTick) / 1000;
+      this.lastTick = now;
+      if (!isFinite(dt) || dt <= 0) dt = 0;
+      dt = Math.min(dt, 60);
+
+      /* ── mining ── */
+      const pps = this.productionPerSecond();
+      if (pps > 0 && dt > 0) {
+        const cap = this.maxStorage();
+        const space = Math.max(0, cap - this.coins);
+        if (space > 0) {
+          const wanted = pps * dt;
+          const added = Math.min(wanted, space);
+          this.coins += added;
+          this.totalCoinsMined += added;
+          this.miningXP += added * 0.1;
+          this.dirty = true;
+          this.checkLevelUps();
+
+          if (wanted - added > 1e-9 && !this.storageFullWarned) {
+            this.storageFullWarned = true;
+            if (!this.storageFullReached) {
+              this.storageFullReached = true;
+              this.addFeed('📦 Storage full! Sell coins or buy storage upgrades.', 'neg');
+              toast.show('Storage is full – sell coins or upgrade storage!', true);
             }
           }
-        }
-
-        // Auto-sell
-        if (this.autoSellEnabled && this.exchangeRate >= this.autoSellThreshold && this.coins > 0) {
-          this.sellAllCoins(true);
-        }
-
-        this.updateUI();
-        this.saveProgress();
-      }
-
-      checkLevelUp() {
-        const xpNeeded = this.miningLevel * 50;
-        while (this.miningXP >= xpNeeded) {
-          this.miningXP -= xpNeeded;
-          this.miningLevel++;
-          this.addLog(`🎉 Level up! Mining level ${this.miningLevel}`, '#ffd966');
-          audio.play('upgrade');
-          confetti.spawn();
-        }
-      }
-
-      // ── Player actions ──
-      buyHashPower() {
-        if (this.user.balance < 10) return toast.show('Not enough GOLD!', true);
-        this.user.balance -= 10;
-        this.hashPower += 1;
-        this.totalInvested += 10;
-        audio.play('buy');
-        this.addLog('⛏️ +1 hash power for 10 GOLD.', '#aaffaa');
-        this.saveUser();
-        this.updateBalanceDisplay();
-        this.updateUI();
-      }
-
-      sellAllCoins(silent = false) {
-        if (this.coins <= 0) return;
-        const earned = this.coins * this.exchangeRate * this.prestigeMultiplier;
-        this.totalEarned += earned;
-        this.user.balance += earned;
-        this.user.gamePlayCount['gold-miner'] = (this.user.gamePlayCount['gold-miner']||0)+1;
-        this.user.gameOutcomes.unshift({
-          game: 'Gold Miner',
-          result: 'win',
-          profit: earned,
-          multiplier: this.exchangeRate,
-          coinsSold: this.coins,
-          date: new Date().toISOString()
-        });
-        if (this.user.gameOutcomes.length > 50) this.user.gameOutcomes.pop();
-        this.user.globalStats.totalGames = (this.user.globalStats.totalGames||0)+1;
-        this.user.globalStats.totalWon = (this.user.globalStats.totalWon||0)+earned;
-        this.user.globalStats.totalWagered = (this.user.globalStats.totalWagered||0)+this.totalInvested;
-        const sold = this.coins;
-        this.coins = 0;
-        audio.play('sell');
-        if (!silent) {
-          confetti.spawn();
-          toast.show(`Sold ${sold.toFixed(2)} coins for ${earned.toFixed(2)} GOLD!`);
-        }
-        this.addLog(`💰 Sold for ${earned.toFixed(2)} GOLD (${this.exchangeRate.toFixed(2)}x).`, '#aaffaa');
-        this.saveUser();
-        this.updateBalanceDisplay();
-        this.updateUI();
-      }
-
-      toggleAutoSell() {
-        this.autoSellEnabled = !this.autoSellEnabled;
-        this.ui.autoSellToggle.innerHTML = this.autoSellEnabled ? '<i class="fas fa-robot"></i> Auto-Sell: ON' : '<i class="fas fa-robot"></i> Auto-Sell: OFF';
-        toast.show(this.autoSellEnabled ? 'Auto-sell activated' : 'Auto-sell deactivated');
-      }
-
-      // ── Upgrade system ──
-      upgradesList = [
-        { id: 'efficiency', name: 'Efficiency Boost', desc: '+15% mining speed per level', baseCost: 20, costMult: 2.2 },
-        { id: 'critical', name: 'Critical Mining', desc: '5% chance to mine 2x coins per level', baseCost: 30, costMult: 2.4 },
-        { id: 'capacity', name: 'Coin Capacity', desc: 'Increase max coin storage (affects event protection)', baseCost: 15, costMult: 1.8 }
-      ];
-
-      getUpgradeCost(upgradeId) {
-        const lvl = this.upgrades[upgradeId] || 0;
-        const def = this.upgradesList.find(u => u.id === upgradeId);
-        return Math.floor(def.baseCost * Math.pow(def.costMult, lvl));
-      }
-
-      buyUpgrade(upgradeId) {
-        const lvl = this.upgrades[upgradeId] || 0;
-        const cost = this.getUpgradeCost(upgradeId);
-        if (this.user.balance < cost) return toast.show('Not enough GOLD!', true);
-        this.user.balance -= cost;
-        this.upgrades[upgradeId] = lvl + 1;
-        audio.play('upgrade');
-        this.addLog(`🔧 ${this.upgradesList.find(u=>u.id===upgradeId).name} upgraded to level ${lvl+1}.`, '#ffd966');
-        this.saveUser();
-        this.updateBalanceDisplay();
-        this.renderUpgrades();
-      }
-
-      renderUpgrades() {
-        const container = document.getElementById('upgradesContainer');
-        container.innerHTML = '';
-        this.upgradesList.forEach(upg => {
-          const lvl = this.upgrades[upg.id] || 0;
-          const cost = this.getUpgradeCost(upg.id);
-          const card = document.createElement('div');
-          card.className = 'upgrade-card';
-          card.innerHTML = `
-            <div class="upgrade-info">
-              <div class="upgrade-name">${upg.name} (Lv. ${lvl})</div>
-              <div class="upgrade-desc">${upg.desc}</div>
-            </div>
-            <span class="upgrade-cost">${cost} GOLD</span>
-            <button class="btn btn-primary" ${this.user.balance < cost ? 'disabled' : ''}>Upgrade</button>
-          `;
-          card.querySelector('button').addEventListener('click', () => this.buyUpgrade(upg.id));
-          container.appendChild(card);
-        });
-      }
-
-      // ── Boosters ──
-      boosterList = [
-        { id: 'overclock', name: 'Overclock', desc: '2x hash power for 30s', cost: 25, duration: 30, effect: (hp) => hp*2 },
-        { id: 'luckyCharm', name: 'Lucky Charm', desc: '2x coin rate for 45s', cost: 20, duration: 45, effect: () => 2.0 }, // multiplier on mining rate
-      ];
-
-      buyBooster(boosterId) {
-        const def = this.boosterList.find(b => b.id === boosterId);
-        if (this.user.balance < def.cost) return toast.show('Not enough GOLD!', true);
-        this.user.balance -= def.cost;
-        this.boosters[boosterId] = (this.boosters[boosterId] || 0) + def.duration;
-        audio.play('upgrade');
-        this.addLog(`⚡ ${def.name} activated for ${def.duration}s!`, '#ffaa33');
-        this.saveUser();
-        this.updateBalanceDisplay();
-        this.renderBoosters();
-      }
-
-      getEffectiveHashPower() {
-        let hp = this.hashPower;
-        if (this.boosters['overclock'] > 0) hp *= 2;
-        return hp;
-      }
-
-      getEffectiveMiningMultiplier() {
-        let mult = 1;
-        if (this.boosters['luckyCharm'] > 0) mult *= 2;
-        return mult;
-      }
-
-      renderBoosters() {
-        const container = document.getElementById('boostersContainer');
-        container.innerHTML = '';
-        this.boosterList.forEach(b => {
-          const active = this.boosters[b.id] > 0;
-          const card = document.createElement('div');
-          card.className = 'upgrade-card';
-          card.innerHTML = `
-            <div class="upgrade-info">
-              <div class="upgrade-name">${b.name} ${active ? '(Active)' : ''}</div>
-              <div class="upgrade-desc">${b.desc}</div>
-            </div>
-            <span class="upgrade-cost">${b.cost} GOLD</span>
-            <button class="btn btn-primary" ${this.user.balance < b.cost || active ? 'disabled' : ''}>Activate</button>
-          `;
-          card.querySelector('button').addEventListener('click', () => this.buyBooster(b.id));
-          container.appendChild(card);
-        });
-      }
-
-      // ── Achievements ──
-      achievementDefs = [
-        { id: 'firstHash', name: 'First Rig', desc: 'Buy your first hash power', check: () => this.hashPower >= 1, reward: 5 },
-        { id: 'hash10', name: 'Power User', desc: 'Reach 10 hash power', check: () => this.hashPower >= 10, reward: 25 },
-        { id: 'coins1k', name: 'Coin Collector', desc: 'Accumulate 1,000 total coins mined', check: () => this.totalCoinsMined >= 1000, reward: 30 },
-        { id: 'sell10', name: 'Trader', desc: 'Sell coins 10 times', check: () => (this.user.gamePlayCount['gold-miner']||0) >= 10, reward: 40 },
-        { id: 'prestige1', name: 'Rebirth', desc: 'Prestige once', check: () => this.prestigeLevel >= 1, reward: 100 },
-      ];
-
-      checkAchievements() {
-        this.achievementDefs.forEach(def => {
-          if (!this.achievements.includes(def.id) && def.check()) {
-            this.achievements.push(def.id);
-            this.user.balance += def.reward;
-            this.addLog(`🏆 Achievement: ${def.name} (+${def.reward} GOLD)`, '#ffd700');
-            toast.show(`Achievement unlocked: ${def.name}!`);
-            confetti.spawn();
-            audio.play('eventGood');
-            this.saveUser();
-            this.updateBalanceDisplay();
-            this.renderAchievements();
+          if (this.coins < cap - 1e-6) this.storageFullWarned = false;
+        } else if (!this.storageFullWarned) {
+          this.storageFullWarned = true;
+          if (!this.storageFullReached) {
+            this.storageFullReached = true;
+            this.addFeed('📦 Storage full! Sell coins or buy storage upgrades.', 'neg');
+            toast.show('Storage is full – sell coins or upgrade storage!', true);
           }
-        });
+        }
+
+        // visual feedback
+        const cc = this.critChance();
+        if (cc > 0 && Math.random() < Math.min(0.5, cc * dt / 0.25)) this.flashRig(false);
+        if (!REDUCED_MOTION && Math.random() < Math.min(1, dt * 6)) this.spawnRigParticle();
       }
 
-      renderAchievements() {
-        const container = document.getElementById('achievementsList');
-        container.innerHTML = '';
-        this.achievementDefs.forEach(def => {
-          const unlocked = this.achievements.includes(def.id);
-          const card = document.createElement('div');
-          card.className = 'upgrade-card';
-          card.style.opacity = unlocked ? 1 : 0.6;
-          card.innerHTML = `
-            <div class="upgrade-info">
-              <div class="upgrade-name">${def.name} ${unlocked ? '✅' : '🔒'}</div>
-              <div class="upgrade-desc">${def.desc} – Reward: ${def.reward} GOLD</div>
-            </div>
-          `;
-          container.appendChild(card);
-        });
+      /* ── market: bounded, mean-reverting ── */
+      const vol = 0.012 + Math.min(0.018, this.hashPower * 0.0002);
+      const noise = (Math.random() - 0.5) * vol * Math.sqrt(Math.max(dt, 0.001)) * 2;
+      this.exchangeRate += (1 - this.exchangeRate) * 0.012 * dt + noise;
+      this.exchangeRate = clamp(this.exchangeRate, 0.25, 4);
+
+      this.marketSampleTimer += dt;
+      if (this.marketSampleTimer >= 1) {
+        this.marketSampleTimer = 0;
+        this.marketHistory.push(this.exchangeRate);
+        if (this.marketHistory.length > 180) this.marketHistory.shift();
       }
 
-      // ── Prestige ──
-      prestige() {
-        if (this.totalCoinsMined < 10000000) return toast.show('Need 10M total coins mined.', true);
-        // Reset progress
-        this.hashPower = 0;
-        this.coins = 0;
-        this.totalInvested = 0;
-        this.totalEarned = 0;
-        this.upgrades = { efficiency:0, critical:0, capacity:0 };
-        this.boosters = {};
-        this.totalCoinsMined = 0;
-        this.miningXP = 0;
-        this.miningLevel = 1;
-        this.prestigeLevel++;
-        this.prestigeMultiplier = 1 + this.prestigeLevel * 0.15;
-        audio.play('prestige');
-        confetti.spawn();
-        toast.show(`Prestige! Level ${this.prestigeLevel}, permanent ${(this.prestigeMultiplier*100).toFixed(0)}% GOLD bonus.`);
-        this.addLog(`🌟 Prestige level ${this.prestigeLevel}! All progress reset.`);
-        this.saveUser();
-        this.updateBalanceDisplay();
-        this.renderPrestige();
-        this.renderUpgrades();
+      /* ── random events ── */
+      this.eventTimer -= dt;
+      if (this.eventTimer <= 0) {
+        this.triggerEvent();
+        this.eventTimer = 20 + Math.random() * 25;
       }
 
-      renderPrestige() {
-        document.getElementById('prestigeLevelDisplay').textContent = this.prestigeLevel;
-        document.getElementById('prestigeMultiplierDisplay').textContent = `x${this.prestigeMultiplier.toFixed(2)}`;
-        document.getElementById('totalCoinsMinedDisplay').textContent = this.totalCoinsMined.toFixed(0);
-        document.getElementById('prestigeBtn').disabled = this.totalCoinsMined < 10000000;
-      }
-
-      // ── Daily Bonus ──
-      checkDailyBonus() {
-        const today = new Date().toDateString();
-        if (this.dailyClaimed !== today) {
-          this.dailyClaimed = today;
-          this.user.balance += 20;
-          toast.show('Daily bonus: +20 GOLD!');
-          this.addLog('📅 Daily bonus claimed: +20 GOLD', '#ffd966');
-          this.saveUser();
-          this.updateBalanceDisplay();
+      /* ── boosters ── */
+      for (const id in this.boosters) {
+        if (!Object.prototype.hasOwnProperty.call(this.boosters, id)) continue;
+        this.boosters[id] -= dt;
+        if (this.boosters[id] <= 0) {
+          delete this.boosters[id];
+          const def = BOOSTERS.find(b => b.id === id);
+          this.addFeed(`⚡ ${def ? def.name : id} expired.`, 'info');
+          this.dirty = true;
         }
       }
 
-      // ── Random Events ──
-      triggerRandomEvent() {
-        const events = [
-          { name:'Market Crash', icon:'💥', effect:()=>{ this.exchangeRate *= 0.75; this.addLog('💥 Market crash! Coin price dropped.','#ff6b6b'); audio.play('eventBad'); toast.show('Market crash! Prices down.') }},
-          { name:'Gold Rush', icon:'⚡', effect:()=>{ this.exchangeRate *= 1.35; this.addLog('⚡ Gold rush! Coin price surged.','#aaffaa'); audio.play('eventGood'); toast.show('Gold rush! Prices up.') }},
-          { name:'Hardware Upgrade', icon:'🔧', effect:()=>{ const bonus = Math.ceil(this.hashPower*0.2)||1; this.hashPower += bonus; this.addLog(`🔧 Free upgrade! +${bonus} hash power.`,'#aaffaa'); audio.play('eventGood'); toast.show(`+${bonus} hash power`) }},
-          { name:'Coin Heist', icon:'🕵️', effect:()=>{ const stolen = this.coins*0.25; if(stolen>0.01){ this.coins -= stolen; this.addLog(`🕵️ Hackers stole ${stolen.toFixed(2)} coins!`,'#ff6b6b'); audio.play('eventBad'); toast.show('Hackers stole coins!','true') } }},
-        ];
-        const event = events[Math.floor(Math.random()*events.length)];
-        event.effect();
+      /* ── auto-sell ── */
+      if (this.autoSellConfig.enabled && this.coins > 0) {
+        const rateOk = this.currentSellRate() >= this.autoSellConfig.threshold;
+        const storageOk = this.coins >= this.maxStorage() * (this.autoSellConfig.storagePct / 100);
+        if (rateOk || storageOk) this.sellCoins(1, true);
       }
 
-      // ── UI updates ──
-      updateUI() {
-        const effHP = this.getEffectiveHashPower();
-        const effMult = this.getEffectiveMiningMultiplier();
-        this.ui.hashPowerEl.textContent = effHP.toFixed(0);
-        this.animateCoinDisplay();
-        this.ui.currentRateEl.textContent = this.exchangeRate.toFixed(2);
-        // Trend indicator
-        if (this.marketDrift > 0.003) this.ui.trendDot.style.background = '#4caf50';
-        else if (this.marketDrift < -0.003) this.ui.trendDot.style.background = '#ff6b6b';
-        else this.ui.trendDot.style.background = '#ffaa00';
-        this.ui.marketConditionEl.textContent = this.exchangeRate > 2.5 ? 'booming' : (this.exchangeRate < 0.5 ? 'crashing' : 'stable');
-        // Progress bar
-        const maxCoins = this.hashPower * 10 || 1;
-        const progress = Math.min(100, (this.coins / maxCoins) * 100);
-        this.ui.miningProgressFill.style.width = progress + '%';
-        this.ui.miningRate.innerHTML = `Mining: ${(effHP * 0.2 * (1+this.upgrades.efficiency*0.15) * effMult).toFixed(2)} coins/s`;
-        // Rate badge
-        const badge = this.ui.rateBadge;
-        badge.textContent = `x${this.exchangeRate.toFixed(2)}`;
-        badge.classList.remove('rising','falling');
-        if (this.marketDrift > 0.004) badge.classList.add('rising');
-        else if (this.marketDrift < -0.004) badge.classList.add('falling');
-        // Session profit
-        const profit = this.totalEarned - this.totalInvested;
-        this.ui.sessionProfitEl.innerHTML = `📊 Session P/L: ${profit>=0?'+':''}${profit.toFixed(2)} GOLD`;
-        this.ui.sellBtn.disabled = this.coins <= 0;
-        this.ui.miningLevelDisplay.textContent = this.miningLevel;
-        // Rig visual animation
-        if (effHP > 0) this.ui.rigVisual.classList.add('mining');
-        else this.ui.rigVisual.classList.remove('mining');
-        // Achievements check
+      /* ── UI ── */
+      this.updateQuickUI();
+      this.uiTimer += dt;
+      if (this.uiTimer >= 1) {
+        this.uiTimer = 0;
+        this.refreshDynamicCards();
+        this.refreshMarketUI();
         this.checkAchievements();
-        this.renderPrestige();
+        this.updateRigSpeed();
       }
 
-      animateCoinDisplay() {
-        const el = this.ui.coinsEl;
-        const target = this.coins;
-        const current = parseFloat(el.textContent) || 0;
-        if (Math.abs(target - current) < 0.001) { el.textContent = target.toFixed(2); return; }
-        const step = (target - current) * 0.15;
-        const next = current + step;
-        if (Math.abs(next - target) < 0.001) {
-          el.textContent = target.toFixed(2);
-        } else {
-          el.textContent = next.toFixed(2);
-          requestAnimationFrame(() => this.animateCoinDisplay());
-        }
-      }
-
-      updateBalanceDisplay() {
-        const el = document.getElementById('headerBalance');
-        const val = this.user.balance;
-        if (el.textContent !== val.toLocaleString()) {
-          el.textContent = val.toLocaleString();
-          document.getElementById('balanceTag').classList.add('pulse');
-          setTimeout(() => document.getElementById('balanceTag').classList.remove('pulse'), 500);
-        }
-        document.getElementById('buyHashBtn').disabled = this.user.balance < 10;
-        this.renderUpgrades();
-        this.renderBoosters();
-      }
-
-      addLog(msg, color='#bfb6a4') {
-        this.ui.eventLog.innerHTML = `<span style="color:${color}">${msg}</span>`;
-      }
-
-      saveProgress() {
-        const gms = this.user.goldMinerStats;
-        gms.hashPower = this.hashPower;
-        gms.coins = this.coins;
-        gms.exchangeRate = this.exchangeRate;
-        gms.totalInvested = this.totalInvested;
-        gms.totalEarned = this.totalEarned;
-        gms.upgrades = { ...this.upgrades };
-        gms.boosters = { ...this.boosters };
-        gms.achievements = [...this.achievements];
-        gms.prestigeLevel = this.prestigeLevel;
-        gms.prestigeMultiplier = this.prestigeMultiplier;
-        gms.totalCoinsMined = this.totalCoinsMined;
-        gms.miningXP = this.miningXP;
-        gms.miningLevel = this.miningLevel;
-        gms.dailyClaimed = this.dailyClaimed;
-        storage.saveUser(this.user);
-      }
-
-      saveUser() {
-        storage.saveUser(this.user);
+      /* ── autosave ── */
+      this.saveTimer += dt;
+      if (this.saveTimer >= 8) {
+        this.saveTimer = 0;
+        if (this.dirty) this.saveProgress(true);
       }
     }
 
-    // ────────────────────────────
-    // INITIALISATION
-    // ────────────────────────────
-    function initSparkles() {
-      const container = document.getElementById('bgParticles');
-      for (let i=0; i<25; i++) {
-        const spark = document.createElement('div');
-        spark.className = 'gold-spark';
-        const size = Math.random()*4+2;
-        spark.style.width = size+'px';
-        spark.style.height = size+'px';
-        spark.style.left = Math.random()*100+'%';
-        spark.style.animationDelay = Math.random()*8+'s';
-        spark.style.animationDuration = (Math.random()*6+5)+'s';
-        container.appendChild(spark);
+    checkLevelUps() {
+      let needed = Math.floor(this.miningLevel * 50);
+      let guard = 0;
+      while (this.miningXP >= needed && guard < 1000) {
+        guard++;
+        this.miningXP -= needed;
+        this.miningLevel++;
+        this.miningLevel = Math.max(1, this.miningLevel);
+        this.addFeed(`🎉 Level up! Mining level ${this.miningLevel}.`, 'gold');
+        audio.play('upgrade');
+        if (!REDUCED_MOTION) confetti.spawn();
+        this.flashRig(true);
+        toast.show(`Level up! Mining level ${this.miningLevel}`);
+        this.dirty = true;
+        needed = Math.floor(this.miningLevel * 50); // recalculated for the next level
       }
     }
 
-    window.addEventListener('load', async () => {
-      initSparkles();
-      const savedSound = localStorage.getItem('gold_sound_enabled');
-      if (savedSound === 'false') {
-        audio.enabled = false;
-        document.getElementById('soundToggleBtn').innerHTML = '<i class="fas fa-volume-mute"></i>';
-      }
-      audio.init();
-      const user = storage.loadUser();
-      if (!user) return;
-      window.game = new GoldMinerGame(user);
-    });
+    /* ══════════════════════
+       PLAYER ACTIONS
+       ══════════════════════ */
 
-    // Cleanup on page unload
-    window.addEventListener('beforeunload', () => {
-      if (window.game && window.game.miningInterval) clearInterval(window.game.miningInterval);
-    });
-  })();
+    buyHashPower() {
+      const COST = 10;
+      if (this.user.balance < COST) {
+        toast.show('Not enough GOLD!', true);
+        return;
+      }
+      this.user.balance -= COST;
+      this.hashPower += 1;
+      this.totalGoldSpent += COST;
+      this.sessionSpent += COST;
+      const gs = this.user.globalStats;
+      gs.totalWagered = (gs.totalWagered || 0) + COST;
+
+      audio.play('buy');
+      this.addFeed('⛏️ +1 hash power for 10 GOLD.', 'pos');
+      this.dirty = true;
+      this.syncBalance();
+      this.buildRig();
+      this.updateQuickUI();
+      this.refreshUpgrades();
+      this.checkAchievements();
+      this.saveProgress(true);
+    }
+
+    sellCoins(fraction = 1, silent = false) {
+      if (this.coins <= 0) return;
+      const amount = this.coins * fraction;
+      if (amount <= 1e-9) return;
+
+      const rate = this.currentSellRate();
+      const earned = amount * rate;
+
+      this.user.balance += earned;
+      this.coins -= amount;
+      this.totalCoinsSold += amount;
+      this.totalGoldEarned += earned;
+      this.sessionEarned += earned;
+      this.salesCount++;
+      this.bestRate = Math.max(this.bestRate, rate);
+
+      if (silent) {
+        this.sessionAutoEarned += earned;
+        this.autoSellEarnedLifetime += earned;
+      }
+
+      // account statistics
+      const gs = this.user.globalStats;
+      gs.totalWon = (gs.totalWon || 0) + earned;
+      gs.totalGames = (gs.totalGames || 0) + 1;
+      gs.totalWins = (gs.totalWins || 0) + 1;
+      this.user.gamePlayCount['gold-miner'] = (this.user.gamePlayCount['gold-miner'] || 0) + 1;
+      this.user.gameOutcomes.unshift({
+        game: 'Gold Miner',
+        result: 'win',
+        profit: earned,
+        multiplier: rate,
+        coinsSold: amount,
+        date: new Date().toISOString()
+      });
+      if (this.user.gameOutcomes.length > 50) this.user.gameOutcomes.pop();
+
+      audio.play('sell');
+      if (!silent) {
+        confetti.spawn();
+        toast.show(`Sold ${fmtNum(amount)} coins for ${fmtNum(earned)} GOLD!`);
+        this.addFeed(`💰 Sold ${fmtNum(amount)} coins for ${fmtNum(earned)} GOLD at x${rate.toFixed(2)}.`, 'gold');
+      } else {
+        this.addFeed(`🤖 Auto-sold ${fmtNum(amount)} coins for ${fmtNum(earned)} GOLD.`, 'gold');
+      }
+
+      this.dirty = true;
+      this.syncBalance();
+      this.updateQuickUI();
+      this.refreshUpgrades();
+      this.refreshBoosters();
+      this.checkAchievements();
+      this.saveProgress(true);
+    }
+
+    toggleAutoSell() {
+      this.autoSellConfig.enabled = !this.autoSellConfig.enabled;
+      this.updateAutoSellToggleUI();
+      toast.show(this.autoSellConfig.enabled ? 'Auto-sell activated' : 'Auto-sell deactivated');
+      this.dirty = true;
+    }
+
+    updateAutoSellToggleUI() {
+      const on = this.autoSellConfig.enabled;
+      this.ui.autoToggle.innerHTML = on
+        ? '<i class="fas fa-robot"></i> Auto-Sell: ON'
+        : '<i class="fas fa-robot"></i> Auto-Sell: OFF';
+      this.ui.autoToggle.setAttribute('aria-pressed', String(on));
+      this.ui.autoToggle.classList.toggle('btn-success', on);
+      this.ui.autoEarned.textContent = fmtNum(this.sessionAutoEarned);
+    }
+
+    /* ── upgrades ── */
+    getUpgradeCost(id) {
+      const def = UPGRADES.find(u => u.id === id);
+      if (!def) return Infinity;
+      const lvl = this.upgrades[id] || 0;
+      return Math.floor(def.baseCost * Math.pow(def.costMult, lvl));
+    }
+
+    buyUpgrade(id) {
+      const def = UPGRADES.find(u => u.id === id);
+      if (!def) return;
+      const lvl = this.upgrades[id] || 0;
+      if (def.max && lvl >= def.max) return;
+      const cost = this.getUpgradeCost(id);
+      if (this.user.balance < cost) {
+        toast.show('Not enough GOLD!', true);
+        return;
+      }
+      this.user.balance -= cost;
+      this.upgrades[id] = lvl + 1;
+      this.upgradesPurchased++;
+      this.totalGoldSpent += cost;
+      this.sessionSpent += cost;
+      const gs = this.user.globalStats;
+      gs.totalWagered = (gs.totalWagered || 0) + cost;
+
+      audio.play('upgrade');
+      this.addFeed(`🔧 ${def.name} upgraded to level ${lvl + 1}.`, 'pos');
+      this.dirty = true;
+      this.syncBalance();
+      this.refreshUpgrades();
+      this.refreshBoosters();
+      this.updateQuickUI();
+      this.checkAchievements();
+      this.saveProgress(true);
+    }
+
+    /* ── boosters ── */
+    boosterDurationMult() {
+      return 1 + (this.upgrades.energy || 0) * 0.1;
+    }
+
+    buyBooster(id) {
+      const def = BOOSTERS.find(b => b.id === id);
+      if (!def) return;
+      if (this.user.balance < def.cost) {
+        toast.show('Not enough GOLD!', true);
+        return;
+      }
+      const dur = def.duration * this.boosterDurationMult();
+      this.user.balance -= def.cost;
+      this.boosters[id] = (this.boosters[id] || 0) + dur;
+      this.boostersUsed++;
+      this.totalGoldSpent += def.cost;
+      this.sessionSpent += def.cost;
+      const gs = this.user.globalStats;
+      gs.totalWagered = (gs.totalWagered || 0) + def.cost;
+
+      audio.play('upgrade');
+      this.addFeed(`⚡ ${def.name} activated for ${Math.round(dur)}s.`, 'pos');
+      this.dirty = true;
+      this.syncBalance();
+      this.refreshBoosters();
+      this.updateQuickUI();
+      this.checkAchievements();
+      this.saveProgress(true);
+    }
+
+    /* ══════════════════════
+       RANDOM EVENTS
+       ══════════════════════ */
+    triggerEvent() {
+      const events = [
+        { w: 10, type: 'pos', icon: '⚡', msg: 'Gold Rush! Coin price surged.', apply: () => { this.exchangeRate = clamp(this.exchangeRate * 1.3, 0.25, 4); } },
+        { w: 6,  type: 'pos', icon: '📈', msg: 'Investor interest boosted the market.', apply: () => { this.exchangeRate = clamp(this.exchangeRate * 1.15, 0.25, 4); } },
+        { w: 7,  type: 'pos', icon: '🔧', msg: 'Hardware upgrade! Free hash power.', apply: () => {
+            const bonus = Math.max(1, Math.ceil(this.hashPower * 0.2));
+            this.hashPower += bonus;
+            this.addFeed(`+${bonus} hash power granted.`, 'gold');
+            this.buildRig();
+          } },
+        { w: 5,  type: 'pos', icon: '⛏️', msg: 'Abandoned mine discovered! Bonus coins.', apply: () => {
+            const room = Math.max(0, this.maxStorage() - this.coins);
+            const bonus = Math.min(room, this.maxStorage() * 0.15);
+            if (bonus > 0.01) { this.coins += bonus; this.totalCoinsMined += bonus; }
+          } },
+        { w: 4,  type: 'pos', icon: '🌊', msg: 'Production surge! Mining boosted for 60s.', apply: () => { this.boosters.surge = 60; } },
+        { w: 8,  type: 'neg', icon: '💥', msg: 'Market crash! Coin price dropped.', apply: () => { this.exchangeRate = clamp(this.exchangeRate * 0.75, 0.25, 4); } },
+        { w: 5,  type: 'neg', icon: '😰', msg: 'Market panic! Prices slipped.', apply: () => { this.exchangeRate = clamp(this.exchangeRate * 0.88, 0.25, 4); } },
+        { w: 5,  type: 'neg', icon: '🕵️', msg: 'Hackers stole some coins!', apply: () => {
+            const protection = Math.min(0.6, (this.upgrades.capacity || 0) * 0.06);
+            const stolen = this.coins * 0.2 * (1 - protection);
+            if (stolen > 0.01) {
+              this.coins -= stolen;
+              this.addFeed(`Storage protection blocked ${(protection * 100).toFixed(0)}% of the theft.`, 'info');
+            }
+          } },
+        { w: 4,  type: 'neg', icon: '🌡️', msg: 'Cooling malfunction! Production reduced for 45s.', apply: () => { this.boosters.malfunction = 45; } },
+        { w: 6,  type: 'info', icon: '📊', msg: 'Market stabilising…', apply: () => { this.exchangeRate += (1 - this.exchangeRate) * 0.15; } }
+      ];
+
+      let total = 0;
+      events.forEach(e => total += e.w);
+      let roll = Math.random() * total;
+      let chosen = events[0];
+      for (const e of events) {
+        if (roll < e.w) { chosen = e; break; }
+        roll -= e.w;
+      }
+
+      try { chosen.apply(); } catch (e) { /* ignore */ }
+
+      this.eventsExperienced++;
+      this.dirty = true;
+      this.addFeed(`${chosen.icon} ${chosen.msg}`, chosen.type);
+      if (chosen.type === 'pos') audio.play('eventGood');
+      else if (chosen.type === 'neg') audio.play('eventBad');
+      toast.show(chosen.msg);
+      this.updateQuickUI();
+      this.refreshUpgrades();
+    }
+
+    /* ══════════════════════
+       OFFLINE PROGRESS
+       ══════════════════════ */
+    applyOfflineProgress() {
+      const gms = this.user.goldMinerStats;
+      const last = Number(gms.lastSaved) || Date.now();
+      const now = Date.now();
+      const elapsed = Math.max(0, (now - last) / 1000);
+      const capSec = (2 + (this.upgrades.automation || 0)) * 3600;
+
+      if (elapsed > 60) {
+        const sec = Math.min(elapsed, capSec);
+        const rate = this.productionPerSecond();
+        let gained = rate * sec * 0.6; // 60% offline efficiency
+        const space = Math.max(0, this.maxStorage() - this.coins);
+        const added = Math.min(gained, space);
+
+        // boosters do not survive offline
+        this.boosters = {};
+
+        // market drifts toward its mean while away
+        this.exchangeRate += (1 - this.exchangeRate) * 0.25;
+
+        if (added > 0.01) {
+          this.coins += added;
+          this.totalCoinsMined += added;
+          this.miningXP += added * 0.1;
+          this.checkLevelUps();
+          this.addFeed(`🛌 Offline mining: +${fmtNum(added)} coins (${formatDuration(sec)} at 60%).`, 'gold');
+          toast.show(`Welcome back! +${fmtNum(added)} coins mined while away.`);
+        } else if (elapsed > 300) {
+          this.addFeed('🛌 You were away. Storage was full, so no offline coins were added.', 'info');
+        }
+      }
+      this.lastTick = now;
+    }
+
+    /* ══════════════════════
+       DAILY BONUS
+       ══════════════════════ */
+    checkDailyBonus() {
+      const today = new Date().toDateString();
+      const gms = this.user.goldMinerStats;
+      if (gms.lastLoginDate === today) return;
+
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      this.loginStreak = (gms.lastLoginDate === yesterday) ? (this.loginStreak + 1) : 1;
+      const reward = Math.min(100, 20 + (this.loginStreak - 1) * 5);
+
+      this.user.balance += reward;
+      gms.lastLoginDate = today;
+      gms.loginStreak = this.loginStreak;
+      this.lastLoginDate = today;
+      this.dirty = true;
+
+      this.addFeed(`📅 Daily bonus: +${reward} GOLD (streak ${this.loginStreak}).`, 'gold');
+      toast.show(`Daily bonus: +${reward} GOLD · streak ${this.loginStreak}`);
+      this.syncBalance();
+    }
+
+    /* ══════════════════════
+       ACHIEVEMENTS
+       ══════════════════════ */
+    checkAchievements() {
+      const ctx = this;
+      let unlockedAny = false;
+      ACHIEVEMENTS.forEach(def => {
+        if (ctx.achievements.includes(def.id)) return;
+        let cur = 0, target = 1;
+        try {
+          const p = def.progress(ctx);
+          cur = p[0]; target = p[1];
+        } catch (e) { return; }
+        if (cur >= target) {
+          ctx.achievements.push(def.id);
+          ctx.user.balance += def.reward;
+          ctx.dirty = true;
+          unlockedAny = true;
+          ctx.addFeed(`🏆 Achievement unlocked: ${def.name} (+${def.reward} GOLD).`, 'gold');
+          toast.show(`🏆 ${def.name} unlocked! +${def.reward} GOLD`);
+          audio.play('eventGood');
+          if (!REDUCED_MOTION) confetti.spawn();
+        }
+      });
+      if (unlockedAny) {
+        this.syncBalance();
+        this.refreshAchievements();
+      }
+    }
+
+    /* ══════════════════════
+       PRESTIGE
+       ══════════════════════ */
+    prestigeRequirement() {
+      return 10000000;
+    }
+
+    openPrestigeModal() {
+      const req = this.prestigeRequirement();
+      if (this.totalCoinsMined < req) {
+        toast.show(`Prestige requires ${fmtNum(req, 0)} total coins mined this run.`, true);
+        return;
+      }
+      const nextMult = 1 + (this.prestigeLevel + 1) * 0.15;
+      this.ui.prestigeModalList.innerHTML = `
+        <li><strong>Reset:</strong> hash power, stored coins, upgrades, boosters, mining level and run progress.</li>
+        <li><strong>Kept:</strong> achievements, lifetime statistics, prestige level and the permanent multiplier.</li>
+        <li><strong>New multiplier:</strong> x${nextMult.toFixed(2)} sell value (was x${this.prestigeMultiplier.toFixed(2)}).</li>
+      `;
+      this.ui.prestigeModal.classList.add('show');
+      this.ui.prestigeConfirm.focus();
+    }
+
+    closePrestigeModal() {
+      this.ui.prestigeModal.classList.remove('show');
+      this.ui.prestigeBtn.focus();
+    }
+
+    doPrestige() {
+      const req = this.prestigeRequirement();
+      if (this.totalCoinsMined < req) {
+        this.closePrestigeModal();
+        toast.show('Not enough total coins mined.', true);
+        return;
+      }
+
+      this.hashPower = 0;
+      this.coins = 0;
+      this.upgrades = { efficiency: 0, critical: 0, capacity: 0, cooling: 0, energy: 0, automation: 0 };
+      this.boosters = {};
+      this.totalCoinsMined = 0;
+      this.miningXP = 0;
+      this.miningLevel = 1;
+      this.exchangeRate = 1.0;
+      this.storageFullReached = false;
+      this.storageFullWarned = false;
+
+      this.prestigeLevel++;
+      this.prestigeMultiplier = 1 + this.prestigeLevel * 0.15;
+
+      audio.play('prestige');
+      if (!REDUCED_MOTION) confetti.spawn();
+      toast.show(`🌟 Prestige ${this.prestigeLevel}! Permanent sell multiplier x${this.prestigeMultiplier.toFixed(2)}.`);
+      this.addFeed(`🌟 Prestige level ${this.prestigeLevel}! Permanent multiplier x${this.prestigeMultiplier.toFixed(2)}.`, 'gold');
+
+      this.closePrestigeModal();
+      this.dirty = true;
+      this.syncBalance();
+      this.buildRig();
+      this.refreshUpgrades();
+      this.refreshBoosters();
+      this.refreshAchievements();
+      this.refreshPrestige();
+      this.updateQuickUI();
+      this.saveProgress(true);
+      this.checkAchievements();
+    }
+
+    /* ══════════════════════
+       RIG VISUAL
+       ══════════════════════ */
+    rigTier() {
+      let tier = RIG_TIERS[0];
+      let index = 0;
+      for (let i = 0; i < RIG_TIERS.length; i++) {
+        if (this.hashPower >= RIG_TIERS[i].min) { tier = RIG_TIERS[i]; index = i; }
+      }
+      return { tier, index };
+    }
+
+    buildRig() {
+      const { tier, index } = this.rigTier();
+      const rig = this.ui.rig;
+      if (!rig) return;
+
+      if (index === this.currentRigTier) {
+        this.updateRigSpeed();
+        return;
+      }
+      this.currentRigTier = index;
+
+      rig.innerHTML = '';
+      const frame = document.createElement('div');
+      frame.className = 'rig-frame';
+
+      const chipsRow = document.createElement('div');
+      chipsRow.className = 'rig-chips';
+      for (let i = 0; i < tier.chips; i++) {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chipsRow.appendChild(chip);
+      }
+      frame.appendChild(chipsRow);
+
+      if (tier.fans > 0) {
+        const fansRow = document.createElement('div');
+        fansRow.className = 'rig-fans';
+        for (let i = 0; i < tier.fans; i++) {
+          const fan = document.createElement('div');
+          fan.className = 'fan';
+          const blades = document.createElement('div');
+          blades.className = 'fan-blades';
+          const hub = document.createElement('div');
+          hub.className = 'fan-hub';
+          fan.appendChild(blades);
+          fan.appendChild(hub);
+          fansRow.appendChild(fan);
+        }
+        frame.appendChild(fansRow);
+      }
+
+      const lights = document.createElement('div');
+      lights.className = 'rig-lights';
+      const lightCount = 3 + index * 2;
+      for (let i = 0; i < lightCount; i++) {
+        const l = document.createElement('span');
+        l.style.animationDelay = (Math.random() * 1.6).toFixed(2) + 's';
+        lights.appendChild(l);
+      }
+      frame.appendChild(lights);
+
+      rig.appendChild(frame);
+
+      const base = document.createElement('div');
+      base.className = 'rig-base';
+      rig.appendChild(base);
+
+      this.ui.rigStage.dataset.tier = String(index);
+      this.ui.rigTierLabel.textContent = tier.name;
+      this.updateRigSpeed();
+    }
+
+    updateRigSpeed() {
+      const stage = this.ui.rigStage;
+      if (!stage) return;
+      const hp = this.effectiveHashPower();
+      const dur = Math.max(0.12, 1.4 / (1 + hp * 0.08));
+      stage.style.setProperty('--fan-dur', dur.toFixed(3) + 's');
+      stage.classList.toggle('idle', hp <= 0);
+    }
+
+    flashRig(milestone) {
+      const stage = this.ui.rigStage;
+      if (!stage) return;
+      stage.classList.add('flash');
+      setTimeout(() => stage.classList.remove('flash'), 260);
+      if (milestone) {
+        stage.classList.add('milestone');
+        setTimeout(() => stage.classList.remove('milestone'), 650);
+      }
+    }
+
+    spawnRigParticle() {
+      if (REDUCED_MOTION) return;
+      const container = this.ui.rigParticles;
+      if (!container) return;
+      if (container.childElementCount > 14) return;
+      const p = document.createElement('div');
+      p.className = 'rig-particle';
+      p.style.left = (35 + Math.random() * 30) + '%';
+      p.style.animationDelay = (Math.random() * 0.25).toFixed(2) + 's';
+      container.appendChild(p);
+      p.addEventListener('animationend', () => p.remove(), { once: true });
+      setTimeout(() => { if (p.parentNode) p.remove(); }, 2200);
+    }
+
+    /* ══════════════════════
+       UI UPDATES
+       ══════════════════════ */
+    syncBalance() {
+      const el = this.ui.balance;
+      if (!el) return;
+      const val = this.user.balance;
+      const txt = fmtNum(val, 2);
+      if (el.textContent !== txt) {
+        el.textContent = txt;
+        this.ui.balanceTag.classList.add('pulse');
+        setTimeout(() => this.ui.balanceTag.classList.remove('pulse'), 520);
+      }
+    }
+
+    addFeed(msg, type = 'info') {
+      this.feed.push({ t: Date.now(), msg, type });
+      if (this.feed.length > 60) this.feed.shift();
+      this.renderFeed();
+    }
+
+    renderFeed() {
+      const el = this.ui.feed;
+      if (!el) return;
+      el.innerHTML = this.feed.slice().reverse().map(e =>
+        `<div class="feed-item ${e.type}"><span class="feed-time">${timeStr(e.t)}</span><span class="feed-msg">${e.msg}</span></div>`
+      ).join('');
+    }
+
+    updateQuickUI() {
+      const ui = this.ui;
+      const cap = this.maxStorage();
+      const rate = this.currentSellRate();
+      const pps = this.productionPerSecond();
+
+      ui.hashPower.textContent = fmtNum(this.effectiveHashPower(), 0);
+      ui.coins.textContent = fmtNum(this.coins, 2);
+      ui.rateBadge.textContent = rate.toFixed(2);
+      ui.miningLevel.textContent = this.miningLevel;
+
+      ui.prodPerSec.textContent = fmtNum(pps, 2);
+      ui.prodPerMin.textContent = fmtNum(pps * 60, 1);
+      ui.prodGoldMin.textContent = fmtNum(pps * 60 * rate, 2);
+
+      const pct = cap > 0 ? Math.min(100, (this.coins / cap) * 100) : 0;
+      ui.storageFill.style.width = pct.toFixed(1) + '%';
+      ui.storageFill.classList.toggle('full', pct >= 99.5);
+      ui.storagePct.textContent = pct.toFixed(0) + '%';
+      ui.storageLabel.innerHTML = `<strong>${fmtNum(this.coins, 0)}</strong> / ${fmtNum(cap, 0)} coins`;
+
+      const inventoryValue = this.coins * rate;
+      ui.sellInventory.textContent = fmtNum(this.coins, 2);
+      ui.sellValue.textContent = fmtNum(inventoryValue, 2) + ' GOLD';
+      ui.sellAllBtn.innerHTML = `<i class="fas fa-hand-holding-usd"></i> Sell All (${fmtNum(inventoryValue, 2)} GOLD)`;
+
+      const marginal = this.marginalProduction();
+      const recoup = marginal > 0 ? 10 / (marginal * rate) : Infinity;
+      ui.buyInfo.innerHTML = `10 GOLD · <strong>+${marginal.toFixed(3)} coins/s</strong> · recoups in <strong>${formatDuration(recoup)}</strong> at current price`;
+
+      // auto-sell status
+      ui.autoStatus.textContent = this.autoSellConfig.enabled
+        ? `Rate ${rate.toFixed(2)} / ${this.autoSellConfig.threshold.toFixed(2)}`
+        : `Auto-sell off · threshold ${this.autoSellConfig.threshold.toFixed(2)}`;
+      const autoPct = this.autoSellConfig.enabled
+        ? clamp((rate / this.autoSellConfig.threshold) * 100, 0, 100)
+        : 0;
+      ui.autoBar.style.width = autoPct.toFixed(0) + '%';
+      ui.autoBar.classList.toggle('green', autoPct >= 100);
+
+      // sell buttons disabled state
+      const noCoins = this.coins <= 0.0001;
+      document.querySelectorAll('[data-sell]').forEach(b => { b.disabled = noCoins; });
+      ui.sellAllBtn.disabled = noCoins;
+      ui.buyBtn.disabled = this.user.balance < 10;
+
+      // session P/L
+      const pl = this.sessionEarned - this.sessionSpent;
+      ui.sessionPL.innerHTML = `📊 Session P/L: <strong>${pl >= 0 ? '+' : ''}${fmtNum(pl, 2)} GOLD</strong>` +
+        (this.sessionAutoEarned > 0 ? ` · auto ${fmtNum(this.sessionAutoEarned, 2)}` : '');
+
+      // dynamic effective rate note
+      const notes = [];
+      if (this.prestigeMultiplier > 1) notes.push(`Prestige x${this.prestigeMultiplier.toFixed(2)}`);
+      if (this.boosters.fortune > 0) notes.push('Fortune +50%');
+      if (this.boosters.critSurge > 0) notes.push('Crit Surge');
+      ui.effectiveRateNote.textContent = notes.length ? notes.join(' · ') : '';
+
+      this.updateRigSpeed();
+    }
+
+    refreshMarketUI() {
+      const rate = this.currentSellRate();
+      this.ui.currentRate.textContent = rate.toFixed(2);
+
+      const hist = this.marketHistory;
+      let trend = 'stable';
+      if (hist.length >= 2) {
+        const recent = hist[hist.length - 1];
+        const past = hist[Math.max(0, hist.length - 11)];
+        const diff = recent - past;
+        if (diff > 0.02) trend = 'rising';
+        else if (diff < -0.02) trend = 'falling';
+      }
+      this.ui.trend.className = 'trend ' + trend;
+      this.ui.trend.textContent = trend === 'rising' ? '▲ Rising'
+        : trend === 'falling' ? '▼ Falling' : '● Stable';
+
+      const base = this.exchangeRate;
+      let condition = 'stable';
+      if (base > 1.6) condition = 'booming';
+      else if (base < 0.65) condition = 'depressed';
+      this.ui.marketCondition.textContent =
+        `Market ${condition} · base price ${base.toFixed(2)}`;
+
+      this.drawChart();
+    }
+
+    drawChart() {
+      const canvas = this.ui.chart;
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width < 10 || rect.height < 10) return;
+
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      const w = rect.width, h = rect.height;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+        canvas.width = Math.round(w * dpr);
+        canvas.height = Math.round(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+
+      // grid
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        const y = (h / 4) * i;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      const hist = this.marketHistory;
+      if (hist.length < 2) {
+        ctx.fillStyle = 'rgba(191,182,164,0.5)';
+        ctx.font = '11px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('Collecting market data…', w / 2, h / 2);
+        return;
+      }
+
+      let min = Math.min(...hist);
+      let max = Math.max(...hist);
+      if (max - min < 0.15) {
+        const mid = (max + min) / 2;
+        min = mid - 0.075;
+        max = mid + 0.075;
+      }
+      const pad = 0.06;
+      min -= pad; max += pad;
+      const range = max - min || 1;
+
+      const xAt = i => (i / (hist.length - 1)) * w;
+      const yAt = v => h - ((v - min) / range) * h;
+
+      // baseline at 1.00
+      if (min <= 1 && max >= 1) {
+        const y1 = yAt(1);
+        ctx.strokeStyle = 'rgba(255,217,102,0.18)';
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(0, y1); ctx.lineTo(w, y1); ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // filled area
+      const grad = ctx.createLinearGradient(0, 0, 0, h);
+      grad.addColorStop(0, 'rgba(255,217,102,0.28)');
+      grad.addColorStop(1, 'rgba(255,217,102,0.02)');
+      ctx.beginPath();
+      ctx.moveTo(xAt(0), h);
+      for (let i = 0; i < hist.length; i++) ctx.lineTo(xAt(i), yAt(hist[i]));
+      ctx.lineTo(xAt(hist.length - 1), h);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // line
+      ctx.beginPath();
+      for (let i = 0; i < hist.length; i++) {
+        const x = xAt(i), y = yAt(hist[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = '#ffd966';
+      ctx.lineWidth = 2;
+      ctx.shadowColor = 'rgba(255,217,102,0.6)';
+      ctx.shadowBlur = 6;
+      ctx.stroke();
+      ctx.shadowBlur = 0;
+
+      // last point
+      const lx = xAt(hist.length - 1), ly = yAt(hist[hist.length - 1]);
+      ctx.beginPath();
+      ctx.arc(lx, ly, 3, 0, Math.PI * 2);
+      ctx.fillStyle = '#ffe484';
+      ctx.fill();
+    }
+
+    refreshDynamicCards() {
+      this.refreshUpgrades();
+      this.refreshBoosters();
+      this.refreshAchievements();
+      this.refreshPrestige();
+      if (document.getElementById('tab-stats').classList.contains('active')) this.refreshStats();
+    }
+
+    /* ── upgrade cards ── */
+    renderUpgrades() {
+      const container = this.ui.upgradesContainer;
+      container.innerHTML = '';
+      this.refs.upgrades = {};
+
+      UPGRADES.forEach(u => {
+        const card = document.createElement('div');
+        card.className = 'upgrade-card';
+        card.innerHTML = `
+          <div class="upgrade-icon"><i class="fas ${u.icon}"></i></div>
+          <div class="upgrade-info">
+            <div class="upgrade-name">${u.name} <span class="tag" data-lvl>Lv 0</span></div>
+            <div class="upgrade-desc">${u.desc}</div>
+            <div class="upgrade-effect" data-eff></div>
+          </div>
+          <div class="upgrade-action">
+            <span class="upgrade-cost" data-cost>0 GOLD</span>
+            <button class="btn btn-primary btn-small" data-buy>Upgrade</button>
+          </div>
+        `;
+        const btn = card.querySelector('[data-buy]');
+        btn.addEventListener('click', () => this.buyUpgrade(u.id));
+        container.appendChild(card);
+        this.refs.upgrades[u.id] = {
+          card,
+          lvl: card.querySelector('[data-lvl]'),
+          eff: card.querySelector('[data-eff]'),
+          cost: card.querySelector('[data-cost]'),
+          btn
+        };
+      });
+      this.refreshUpgrades();
+    }
+
+    refreshUpgrades() {
+      UPGRADES.forEach(u => {
+        const r = this.refs.upgrades[u.id];
+        if (!r) return;
+        const lvl = this.upgrades[u.id] || 0;
+        const maxed = u.max && lvl >= u.max;
+        const cost = this.getUpgradeCost(u.id);
+        r.lvl.textContent = `Lv ${lvl}`;
+        r.eff.textContent = maxed
+          ? `Maxed · ${u.benefit(lvl)}`
+          : `Now: ${u.benefit(lvl)} → Next: ${u.benefit(lvl + 1)}`;
+        r.cost.textContent = maxed ? 'MAX' : `${fmtNum(cost, 0)} GOLD`;
+        r.btn.disabled = maxed || this.user.balance < cost;
+        r.btn.textContent = maxed ? 'Maxed' : 'Upgrade';
+      });
+    }
+
+    /* ── booster cards ── */
+    renderBoosters() {
+      const container = this.ui.boostersContainer;
+      container.innerHTML = '';
+      this.refs.boosters = {};
+
+      BOOSTERS.forEach(b => {
+        const card = document.createElement('div');
+        card.className = 'upgrade-card';
+        card.innerHTML = `
+          <div class="upgrade-icon"><i class="fas ${b.icon}"></i></div>
+          <div class="upgrade-info">
+            <div class="upgrade-name">${b.name} <span class="tag" data-state>Ready</span></div>
+            <div class="upgrade-desc">${b.desc} · ${b.duration}s base</div>
+            <div class="mini-bar"><div class="mini-bar-fill" data-bar></div></div>
+            <div class="booster-status" data-status></div>
+          </div>
+          <div class="upgrade-action">
+            <span class="upgrade-cost">${b.cost} GOLD</span>
+            <button class="btn btn-primary btn-small" data-buy>Activate</button>
+          </div>
+        `;
+        const btn = card.querySelector('[data-buy]');
+        btn.addEventListener('click', () => this.buyBooster(b.id));
+        container.appendChild(card);
+        this.refs.boosters[b.id] = {
+          card,
+          state: card.querySelector('[data-state]'),
+          bar: card.querySelector('[data-bar]'),
+          status: card.querySelector('[data-status]'),
+          btn
+        };
+      });
+      this.refreshBoosters();
+    }
+
+    refreshBoosters() {
+      const mult = this.boosterDurationMult();
+      BOOSTERS.forEach(b => {
+        const r = this.refs.boosters[b.id];
+        if (!r) return;
+        const remaining = this.boosters[b.id] || 0;
+        const active = remaining > 0;
+        const maxDur = b.duration * mult;
+
+        r.card.classList.toggle('active-booster', active);
+        r.state.textContent = active ? 'Active' : 'Ready';
+        r.state.classList.toggle('ach-done', active);
+        r.bar.style.width = active ? clamp((remaining / maxDur) * 100, 0, 100).toFixed(1) + '%' : '0%';
+        r.status.innerHTML = active
+          ? `Active for <strong>${remaining.toFixed(1)}s</strong> · ${Math.round(maxDur)}s max per activation`
+          : 'Not active';
+        r.btn.disabled = this.user.balance < b.cost;
+        r.btn.textContent = active ? 'Extend' : 'Activate';
+      });
+    }
+
+    /* ── achievements ── */
+    renderAchievements() {
+      const container = this.ui.achievementsList;
+      container.innerHTML = '';
+      this.refs.achievements = {};
+
+      ACHIEVEMENTS.forEach(a => {
+        const card = document.createElement('div');
+        card.className = 'upgrade-card';
+        card.innerHTML = `
+          <div class="upgrade-icon"><i class="fas ${a.icon}"></i></div>
+          <div class="upgrade-info">
+            <div class="upgrade-name">${a.name} <span class="tag" data-state>Locked</span></div>
+            <div class="upgrade-desc">${a.desc}</div>
+            <div class="mini-bar"><div class="mini-bar-fill" data-bar></div></div>
+            <div class="ach-progress" data-progress></div>
+          </div>
+          <div class="upgrade-action">
+            <span class="upgrade-cost">+${a.reward} GOLD</span>
+          </div>
+        `;
+        container.appendChild(card);
+        this.refs.achievements[a.id] = {
+          card,
+          state: card.querySelector('[data-state]'),
+          bar: card.querySelector('[data-bar]'),
+          progress: card.querySelector('[data-progress]')
+        };
+      });
+      this.refreshAchievements();
+    }
+
+    refreshAchievements() {
+      ACHIEVEMENTS.forEach(a => {
+        const r = this.refs.achievements[a.id];
+        if (!r) return;
+        const unlocked = this.achievements.includes(a.id);
+        let cur = 0, target = 1;
+        try {
+          const p = a.progress(this);
+          cur = p[0]; target = p[1];
+        } catch (e) { /* ignore */ }
+        const pct = target > 0 ? clamp((cur / target) * 100, 0, 100) : 0;
+
+        r.state.textContent = unlocked ? 'Unlocked' : 'Locked';
+        r.state.classList.toggle('ach-done', unlocked);
+        r.card.style.opacity = unlocked ? '1' : '.8';
+        r.bar.style.width = (unlocked ? 100 : pct).toFixed(1) + '%';
+        r.bar.classList.toggle('green', unlocked);
+        r.progress.textContent = unlocked
+          ? 'Completed'
+          : `${fmtNum(cur, target > 100 ? 0 : 2)} / ${fmtNum(target, target > 100 ? 0 : 2)}`;
+      });
+    }
+
+    /* ── prestige ── */
+    refreshPrestige() {
+      const req = this.prestigeRequirement();
+      const pct = clamp((this.totalCoinsMined / req) * 100, 0, 100);
+      this.ui.prestigeLevel.textContent = this.prestigeLevel;
+      this.ui.prestigeMult.textContent = 'x' + this.prestigeMultiplier.toFixed(2);
+      this.ui.totalCoinsMined.textContent = fmtNum(this.totalCoinsMined, 0);
+      this.ui.prestigeBar.style.width = pct.toFixed(1) + '%';
+      this.ui.prestigeProgressText.textContent = `${fmtNum(this.totalCoinsMined, 0)} / ${fmtNum(req, 0)}`;
+      this.ui.prestigeBtn.disabled = this.totalCoinsMined < req;
+    }
+
+    /* ── stats ── */
+    buildStatsCards() {
+      const container = this.ui.statsContainer;
+      container.innerHTML = '';
+      this.refs.stats = {};
+
+      const items = [
+        { id: 'mined', label: 'Lifetime coins mined' },
+        { id: 'sold', label: 'Lifetime coins sold' },
+        { id: 'earned', label: 'Lifetime GOLD earned' },
+        { id: 'spent', label: 'Lifetime GOLD spent' },
+        { id: 'net', label: 'Lifetime net profit' },
+        { id: 'sales', label: 'Sales completed' },
+        { id: 'bestRate', label: 'Best sell rate' },
+        { id: 'upgrades', label: 'Upgrades purchased' },
+        { id: 'boosters', label: 'Boosters activated' },
+        { id: 'events', label: 'Market events seen' },
+        { id: 'streak', label: 'Login streak' },
+        { id: 'prestige', label: 'Prestige level' }
+      ];
+
+      items.forEach(it => {
+        const card = document.createElement('div');
+        card.className = 'stat-card';
+        card.innerHTML = `<div class="stat-value" data-val>0</div><div class="stat-label">${it.label}</div>`;
+        container.appendChild(card);
+        this.refs.stats[it.id] = card.querySelector('[data-val]');
+      });
+    }
+
+    refreshStats() {
+      if (!this.refs.stats || !this.refs.stats.mined) return;
+      const net = this.totalGoldEarned - this.totalGoldSpent;
+      this.refs.stats.mined.textContent = fmtNum(this.totalCoinsMined, 0);
+      this.refs.stats.sold.textContent = fmtNum(this.totalCoinsSold, 0);
+      this.refs.stats.earned.textContent = fmtNum(this.totalGoldEarned, 2);
+      this.refs.stats.spent.textContent = fmtNum(this.totalGoldSpent, 2);
+      this.refs.stats.net.textContent = (net >= 0 ? '+' : '') + fmtNum(net, 2);
+      this.refs.stats.sales.textContent = fmtNum(this.salesCount, 0);
+      this.refs.stats.bestRate.textContent = 'x' + this.bestRate.toFixed(2);
+      this.refs.stats.upgrades.textContent = fmtNum(this.upgradesPurchased, 0);
+      this.refs.stats.boosters.textContent = fmtNum(this.boostersUsed, 0);
+      this.refs.stats.events.textContent = fmtNum(this.eventsExperienced, 0);
+      this.refs.stats.streak.textContent = fmtNum(this.loginStreak, 0) + 'd';
+      this.refs.stats.prestige.textContent = fmtNum(this.prestigeLevel, 0);
+    }
+
+    /* ══════════════════════
+       SAVE
+       ══════════════════════ */
+    saveProgress(force = false) {
+      if (!force && !this.dirty) return;
+      const gms = this.user.goldMinerStats;
+      gms.hashPower = this.hashPower;
+      gms.coins = this.coins;
+      gms.exchangeRate = this.exchangeRate;
+      gms.upgrades = Object.assign({}, this.upgrades);
+      gms.boosters = {};
+      gms.achievements = this.achievements.slice();
+      gms.prestigeLevel = this.prestigeLevel;
+      gms.prestigeMultiplier = this.prestigeMultiplier;
+      gms.totalCoinsMined = this.totalCoinsMined;
+      gms.totalCoinsSold = this.totalCoinsSold;
+      gms.totalGoldEarned = this.totalGoldEarned;
+      gms.totalGoldSpent = this.totalGoldSpent;
+      gms.miningXP = this.miningXP;
+      gms.miningLevel = this.miningLevel;
+      gms.lastLoginDate = this.lastLoginDate;
+      gms.loginStreak = this.loginStreak;
+      gms.autoSell = Object.assign({}, this.autoSellConfig);
+      gms.autoSellEarnedLifetime = this.autoSellEarnedLifetime;
+      gms.salesCount = this.salesCount;
+      gms.bestRate = this.bestRate;
+      gms.upgradesPurchased = this.upgradesPurchased;
+      gms.boostersUsed = this.boostersUsed;
+      gms.eventsExperienced = this.eventsExperienced;
+      gms.storageFullReached = this.storageFullReached;
+      gms.marketHistory = this.marketHistory.slice(-180);
+      gms.lastSaved = Date.now();
+
+      storage.saveUser(this.user);
+      this.dirty = false;
+    }
+  }
+
+  /* ══════════════════════
+     BACKGROUND SPARKLES
+     ══════════════════════ */
+  function initSparkles() {
+    if (REDUCED_MOTION) return;
+    const container = document.getElementById('bgParticles');
+    if (!container) return;
+    for (let i = 0; i < 22; i++) {
+      const spark = document.createElement('div');
+      spark.className = 'gold-spark';
+      const size = Math.random() * 4 + 2;
+      spark.style.width = size + 'px';
+      spark.style.height = size + 'px';
+      spark.style.left = (Math.random() * 100) + '%';
+      spark.style.animationDelay = (Math.random() * 8) + 's';
+      spark.style.animationDuration = (Math.random() * 6 + 5) + 's';
+      container.appendChild(spark);
+    }
+  }
+
+  /* ══════════════════════
+     INIT
+     ══════════════════════ */
+  window.addEventListener('load', () => {
+    initSparkles();
+
+    try {
+      const savedSound = localStorage.getItem(SOUND_KEY);
+      if (savedSound === 'false') audio.enabled = false;
+    } catch (e) { /* ignore */ }
+
+    const user = storage.loadUser();
+    if (!user) {
+      try { window.location.href = '../../sign-in.html'; } catch (e) { /* ignore */ }
+      return;
+    }
+
+    audio.init();
+    window.game = new GoldMinerGame(user);
+  });
+})();
 </script>
 </body>
 </html>
